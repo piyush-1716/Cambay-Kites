@@ -246,3 +246,4 @@ INSERT INTO public.categories (name, slug, image_url, available, home) VALUES
 ON CONFLICT (slug) DO NOTHING;
 
 -- Done!
+

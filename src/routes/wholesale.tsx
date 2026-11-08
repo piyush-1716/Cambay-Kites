@@ -217,3 +217,4 @@ function WholesalePage() {
     </div>
   );
 }
+

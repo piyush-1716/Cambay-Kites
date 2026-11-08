@@ -205,3 +205,4 @@ function FestivalCollectionsPage() {
     </div>
   );
 }
+

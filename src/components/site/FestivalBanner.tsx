@@ -1,48 +1,57 @@
 import { Link } from "@tanstack/react-router";
-import { Sparkles, Calendar, ArrowRight } from "lucide-react";
+import { ArrowRight, Package, PhoneCall } from "lucide-react";
+import { CONTACT_PHONE } from "@/config";
 
 export function FestivalBanner() {
   return (
-    <section className="max-w-7xl mx-auto px-4 lg:px-6 my-10 sm:my-14">
-      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-orange-600 via-amber-600 to-red-600 text-white p-6 sm:p-10 md:p-12 shadow-xl">
-        {/* Subtle decorative circles */}
-        <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none" />
-        <div className="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-black/10 blur-xl pointer-events-none" />
-
-        <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-xs sm:text-sm font-semibold mb-4 border border-white/20">
-            <Sparkles className="h-4 w-4 text-yellow-300" />
-            <span>Uttarayan & Makar Sankranti Special</span>
+    <section className="max-w-7xl mx-auto px-4 lg:px-6 my-8">
+      <div className="rounded-2xl bg-[#16202E] text-white p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-md border border-slate-800">
+        <div className="max-w-2xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-900/60 text-sky-300 text-xs font-semibold mb-3 border border-sky-700/50">
+            <span>✨ Makar Sankranti & Uttarayan Bulk Booking</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display tracking-tight leading-tight mb-3">
-            Celebrate The Festival of Kites with Cambay's Finest
+          <h2
+            className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-white mb-2"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            Direct Wholesale & Festival Club Supplies
           </h2>
 
-          <p className="text-sm sm:text-base text-white/90 leading-relaxed mb-6">
-            Get tournament-ready with hand-crafted patangs, polished cotton & nylon manja, and sturdy wooden firkis. Pan-India fast delivery guaranteed before Makar Sankranti.
+          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+            Supplying kite clubs, tournament flyers, corporate events, and retailers across India with custom batches of 500 to 10,000+ kites and master manja reels.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3.5">
-            <Link
-              to="/festival-collections"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-gray-950 font-semibold text-sm hover:bg-white/90 transition-all shadow-md hover:shadow-lg"
-            >
-              <span>Explore Festival Kits</span>
-              <ArrowRight className="h-4 w-4 text-primary" />
-            </Link>
-
+          <div className="flex flex-wrap items-center gap-3">
             <Link
               to="/wholesale"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-black/20 hover:bg-black/30 border border-white/30 text-white font-medium text-sm transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2E8CDF] hover:bg-[#1B6FBF] text-white font-bold text-xs sm:text-sm transition-colors shadow-sm"
             >
-              <Calendar className="h-4 w-4" />
-              <span>Bulk / Club Bookings</span>
+              <Package className="h-4 w-4" />
+              <span>Wholesale Pricing Tiers</span>
+              <ArrowRight className="h-4 w-4" />
             </Link>
+
+            <a
+              href={`tel:+91${CONTACT_PHONE}`}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm border border-slate-700 transition-colors"
+            >
+              <PhoneCall className="h-4 w-4 text-emerald-400" />
+              <span>Call: +91 {CONTACT_PHONE}</span>
+            </a>
+          </div>
+        </div>
+
+        <div className="hidden lg:block shrink-0">
+          <div className="w-56 h-36 rounded-xl overflow-hidden border border-slate-700">
+            <img
+              src="https://images.unsplash.com/photo-1596704017254-9b121068fb31?w=400&auto=format&fit=crop&q=80"
+              alt="Festival kites"
+              className="w-full h-full object-cover"
+            />
           </div>
         </div>
       </div>
     </section>
   );
 }
-

@@ -1,5 +1,4 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { AiChat } from "@/components/site/AiChat";
 import {
   Outlet,
   Link,
@@ -88,7 +87,6 @@ function RootComponent() {
             <Outlet />
             <CartSidebar />
             <LoginModal />
-            <AiChat />
             <Toaster position="bottom-left" richColors />
           </AuthProvider>
         </CartProvider>

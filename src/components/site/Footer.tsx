@@ -1,132 +1,198 @@
 import { CONTACT_EMAIL, CONTACT_PHONE, WHATSAPP_NUMBER } from "@/config";
 import { Link } from "@tanstack/react-router";
-import { Instagram, Facebook, Youtube, Mail, Phone, MessageCircle } from "lucide-react";
-
-const shopLinks = [
-  { to: "/category/kites", label: "Kites" },
-  { to: "/category/manja-threads", label: "Manja & Threads" },
-  { to: "/category/accessories", label: "Accessories & Firki" },
-  { to: "/festival-collections", label: "Festival Packs" },
-  { to: "/wholesale", label: "Wholesale & Bulk" },
-  { to: "/kite-guide", label: "Kite Buying Guide" },
-] as const;
-
-const quickLinks = [
-  { to: "/about-us", label: "About Us" },
-  { to: "/contact-us", label: "Contact Us" },
-  { to: "/faq", label: "FAQ" },
-  { to: "/order-tracking", label: "Order Tracking" },
-  { to: "/bulk-order", label: "Bulk Inquiry" },
-] as const;
-
-const policyLinks = [
-  { to: "/privacy-policy", label: "Privacy Policy" },
-  { to: "/terms-conditions", label: "Terms & Conditions" },
-  { to: "/returns-refund-policy", label: "Returns & Refund Policy" },
-  { to: "/shipping-policy", label: "Shipping Policy" },
-] as const;
+import { Mail, Phone, MessageCircle, MapPin, ShieldCheck, Truck, CheckCircle2 } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer style={{ backgroundColor: "#1A1513", color: "#F8F3EE" }} className="mt-16">
-      <div className="max-w-7xl mx-auto px-4 lg:px-6 py-14 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10">
-        {/* Brand */}
-        <div>
-          <h3 className="text-2xl font-display font-semibold mb-3 flex items-center gap-1.5">
-            <span>🪁</span> Cambay<span className="text-primary">Kites</span>
-          </h3>
-          <p className="text-sm leading-relaxed" style={{ color: "rgba(248,243,238,0.70)" }}>
-            Premium kites, authentic Manja threads & accessories from Khambhat, Gujarat — the heartland of Indian kite culture.
-          </p>
-          <div className="flex gap-3 mt-5">
-            <a
-              href="https://www.instagram.com/cambaykites"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram"
-              className="p-2 rounded-full transition-colors bg-white/10 hover:bg-primary"
-            >
-              <Instagram className="h-4 w-4" />
-            </a>
-            <a
-              href="#"
-              aria-label="Facebook"
-              className="p-2 rounded-full transition-colors bg-white/10 hover:bg-primary"
-            >
-              <Facebook className="h-4 w-4" />
-            </a>
-            <a
-              href="#"
-              aria-label="YouTube"
-              className="p-2 rounded-full transition-colors bg-white/10 hover:bg-primary"
-            >
-              <Youtube className="h-4 w-4" />
-            </a>
-            <a
-              href={`https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20Cambay%20Kites!`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="WhatsApp"
-              className="p-2 rounded-full transition-colors bg-white/10 hover:bg-[#25D366]"
-            >
-              <MessageCircle className="h-4 w-4" />
-            </a>
+    <footer className="bg-[#16202E] text-slate-300 mt-16 border-t border-slate-800">
+      {/* PatangDori Style Trust Strip */}
+      <div className="border-b border-slate-800/80 bg-[#0F1722] py-4 px-4">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 text-xs sm:text-[13px] font-medium text-slate-300">
+          <div className="flex items-center gap-2">
+            <Truck className="h-4 w-4 text-[#2E8CDF]" />
+            <span>Free Shipping Across India (Orders ₹499+)</span>
           </div>
-        </div>
-
-        {/* Shop */}
-        <div>
-          <h4 className="text-sm uppercase tracking-wider mb-4 font-semibold text-white">Collections</h4>
-          <ul className="space-y-2 text-sm" style={{ color: "rgba(248,243,238,0.70)" }}>
-            {shopLinks.map((l) => (
-              <li key={l.to}>
-                <Link to={l.to} className="hover:text-primary transition-colors">{l.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Help & Links */}
-        <div>
-          <h4 className="text-sm uppercase tracking-wider mb-4 font-semibold text-white">Quick Links</h4>
-          <ul className="space-y-2 text-sm" style={{ color: "rgba(248,243,238,0.70)" }}>
-            {quickLinks.map((l) => (
-              <li key={l.to}>
-                <Link to={l.to} className="hover:text-primary transition-colors">{l.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Contact */}
-        <div>
-          <h4 className="text-sm uppercase tracking-wider mb-4 font-semibold text-white">Contact Us</h4>
-          <p className="text-sm mb-3" style={{ color: "rgba(248,243,238,0.70)" }}>
-            Need help choosing the right kites or placing a bulk order?
-          </p>
-          <div className="space-y-2.5 text-sm" style={{ color: "rgba(248,243,238,0.70)" }}>
-            <div className="flex items-center gap-2">
-              <Phone className="h-4 w-4 text-primary" />
-              <a href={`tel:+91${CONTACT_PHONE}`} className="hover:text-white transition-colors">+91 {CONTACT_PHONE}</a>
-            </div>
-            <div className="flex items-center gap-2">
-              <Mail className="h-4 w-4 text-primary" />
-              <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-white transition-colors">{CONTACT_EMAIL}</a>
-            </div>
-            <div className="pt-2 text-xs text-white/50">
-              📍 Khambhat (Cambay), Gujarat, India
-            </div>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+            <span>All Prices Include GST</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-sky-400" />
+            <span>Multi-layer Rigid Safe Packaging</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <MessageCircle className="h-4 w-4 text-emerald-400" />
+            <span>Instant WhatsApp Support</span>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-white/10 max-w-7xl mx-auto px-4 lg:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs" style={{ color: "rgba(248,243,238,0.50)" }}>
-        <p>© {new Date().getFullYear()} Cambay Kites. All rights reserved.</p>
-        <div className="flex flex-wrap gap-4">
-          {policyLinks.map((p) => (
-            <Link key={p.to} to={p.to} className="hover:text-white transition-colors">{p.label}</Link>
-          ))}
+      {/* Main Footer Links */}
+      <div className="max-w-7xl mx-auto px-4 lg:px-6 py-12 sm:py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
+        {/* Brand & Address */}
+        <div>
+          <div className="flex items-center gap-1.5 mb-3">
+            <span
+              className="text-2xl font-bold text-white tracking-tight"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              Cambay<span className="text-[#2E8CDF]">Kites</span>
+            </span>
+            <span className="text-xl">🪁</span>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
+            Khambhat's trusted kite house since 2010. Handcrafting tournament-grade pure cotton manja, authentic paper patangs, and seasoned sheesham firkis.
+          </p>
+
+          <div className="space-y-2 text-xs text-slate-300">
+            <div className="flex items-start gap-2">
+              <MapPin className="h-4 w-4 text-[#2E8CDF] shrink-0 mt-0.5" />
+              <span>Workshop: Ghasari Bazaar, Khambhat, Anand District, Gujarat — 388620, India</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Phone className="h-4 w-4 text-emerald-400 shrink-0" />
+              <span>Call / WhatsApp: +91 {CONTACT_PHONE}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Mail className="h-4 w-4 text-sky-400 shrink-0" />
+              <span>{CONTACT_EMAIL}</span>
+            </div>
+          </div>
         </div>
+
+        {/* Kite Flying Thread */}
+        <div>
+          <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-3">
+            Kite Flying Thread (Manja)
+          </h3>
+          <ul className="space-y-2 text-xs sm:text-sm">
+            <li>
+              <Link to="/category/$slug" params={{ slug: "manja-threads" }} className="hover:text-[#2E8CDF] transition-colors">
+                6 Cord Manja — Fine Cotton
+              </Link>
+            </li>
+            <li>
+              <Link to="/category/$slug" params={{ slug: "manja-threads" }} className="hover:text-[#2E8CDF] transition-colors">
+                9 Cord Manja — Tournament Grade
+              </Link>
+            </li>
+            <li>
+              <Link to="/category/$slug" params={{ slug: "manja-threads" }} className="hover:text-[#2E8CDF] transition-colors">
+                12 Cord Manja — Super Sharp
+              </Link>
+            </li>
+            <li>
+              <Link to="/category/$slug" params={{ slug: "manja-threads" }} className="hover:text-[#2E8CDF] transition-colors">
+                16 Cord Manja — Extra Tension
+              </Link>
+            </li>
+            <li>
+              <Link to="/category/$slug" params={{ slug: "manja-threads" }} className="hover:text-[#2E8CDF] transition-colors">
+                Surati & Bareilly Heritage Manja
+              </Link>
+            </li>
+            <li>
+              <Link to="/category/$slug" params={{ slug: "manja-threads" }} className="hover:text-[#2E8CDF] transition-colors">
+                Panda 8400 Cotton Dor
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        {/* Kites (Patang) */}
+        <div>
+          <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-3">
+            Kites (Patang) & Firkis
+          </h3>
+          <ul className="space-y-2 text-xs sm:text-sm">
+            <li>
+              <Link to="/category/$slug" params={{ slug: "kites" }} className="hover:text-[#2E8CDF] transition-colors">
+                Pauni Patang (0.75 Tawa)
+              </Link>
+            </li>
+            <li>
+              <Link to="/category/$slug" params={{ slug: "kites" }} className="hover:text-[#2E8CDF] transition-colors">
+                Addhi Patang (Half Sheet)
+              </Link>
+            </li>
+            <li>
+              <Link to="/category/$slug" params={{ slug: "kites" }} className="hover:text-[#2E8CDF] transition-colors">
+                Starter Pack of 10 Kites
+              </Link>
+            </li>
+            <li>
+              <Link to="/category/$slug" params={{ slug: "kites" }} className="hover:text-[#2E8CDF] transition-colors">
+                MultiColor Bana Tournament Kites
+              </Link>
+            </li>
+            <li>
+              <Link to="/category/$slug" params={{ slug: "accessories" }} className="hover:text-[#2E8CDF] transition-colors">
+                12 Reel Wooden Charkhis (Firki)
+              </Link>
+            </li>
+            <li>
+              <Link to="/category/$slug" params={{ slug: "accessories" }} className="hover:text-[#2E8CDF] transition-colors">
+                Foldable Kite Bags (250 Cap.)
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        {/* Customer Help & Orders */}
+        <div>
+          <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-3">
+            Customer Support & Policies
+          </h3>
+          <ul className="space-y-2 text-xs sm:text-sm">
+            <li>
+              <Link to="/order-tracking" className="hover:text-[#2E8CDF] transition-colors">
+                Track Your Shipment
+              </Link>
+            </li>
+            <li>
+              <Link to="/wholesale" className="hover:text-[#2E8CDF] transition-colors">
+                Wholesale & Bulk Inquiries
+              </Link>
+            </li>
+            <li>
+              <Link to="/shipping-policy" className="hover:text-[#2E8CDF] transition-colors">
+                Shipping & Box Packaging Policy
+              </Link>
+            </li>
+            <li>
+              <Link to="/returns-refund-policy" className="hover:text-[#2E8CDF] transition-colors">
+                Returns & Refund Policy
+              </Link>
+            </li>
+            <li>
+              <Link to="/terms-conditions" className="hover:text-[#2E8CDF] transition-colors">
+                Terms of Service
+              </Link>
+            </li>
+            <li>
+              <Link to="/privacy-policy" className="hover:text-[#2E8CDF] transition-colors">
+                Privacy Policy
+              </Link>
+            </li>
+          </ul>
+
+          <div className="mt-4 pt-3 border-t border-slate-800">
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              <span>WhatsApp Us: +91 {CONTACT_PHONE}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Copyright */}
+      <div className="border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500">
+        <p>© {new Date().getFullYear()} Cambay Kites. All rights reserved. Handcrafted with pride in Khambhat, Gujarat, India.</p>
       </div>
     </footer>
   );

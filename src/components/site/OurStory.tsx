@@ -1,71 +1,73 @@
 import { Link } from "@tanstack/react-router";
-import { useScrollReveal } from "@/hooks/useScrollReveal";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 
 export function OurStory() {
-  const { ref, isVisible } = useScrollReveal();
-
   return (
-    <section className="bg-secondary/40 py-14 sm:py-20">
+    <section className="bg-white py-14 sm:py-16 border-t border-slate-200">
       <div className="max-w-7xl mx-auto px-4 lg:px-6">
-        <div
-          ref={ref}
-          className="grid md:grid-cols-2 gap-10 lg:gap-16 items-center"
-        >
-          {/* Left side — visual illustration / festive panel */}
-          <div
-            className="relative transition-all duration-700 ease-out will-change-transform"
-            style={{
-              opacity: isVisible ? 1 : 0,
-              transform: isVisible ? "translateX(0)" : "translateX(-40px)",
-            }}
-          >
-            <div className="aspect-[4/3] rounded-3xl bg-gradient-to-tr from-amber-600 via-orange-500 to-red-600 p-8 sm:p-12 text-white flex flex-col justify-between shadow-xl relative overflow-hidden">
-              <div className="absolute right-4 bottom-4 text-8xl sm:text-9xl opacity-20 select-none">
-                🪁
-              </div>
-              <div>
-                <span className="px-3 py-1 rounded-full bg-white/20 text-xs font-semibold uppercase tracking-wider backdrop-blur-md">
-                  Heritage of Cambay (Khambhat)
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-bold font-display mt-4 leading-snug">
-                  Preserving Gujarat's Kite Craft Since 2010
-                </h3>
-              </div>
-              <p className="text-xs sm:text-sm text-white/90 max-w-sm">
-                Each kite balances decades of ancestral techniques with modern precision paper and spine geometry.
+        <div className="grid md:grid-cols-2 gap-10 lg:gap-14 items-center">
+          {/* Photo side */}
+          <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-sm aspect-[4/3] bg-slate-100">
+            <img
+              src="https://images.unsplash.com/photo-1513151233558-d860c5398176?w=900&auto=format&fit=crop&q=80"
+              alt="Artisans preparing kites in Khambhat"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-xs p-4 rounded-xl border border-slate-200 shadow-sm">
+              <p className="text-xs font-bold text-[#16202E]">
+                Traditional Khambhat (Cambay) Artisan Heritage
+              </p>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Every kite is hand-measured, aligned with natural bamboo bow tension, and cut for true wind stability.
               </p>
             </div>
           </div>
 
-          {/* Right side — story text */}
-          <div
-            className="transition-all duration-700 ease-out will-change-transform"
-            style={{
-              opacity: isVisible ? 1 : 0,
-              transform: isVisible ? "translateX(0)" : "translateX(40px)",
-            }}
-          >
-            <div className="flex items-center gap-2 text-primary font-bold text-xs sm:text-sm uppercase tracking-[0.25em] mb-2">
-              <Sparkles className="h-4 w-4" />
-              <span>Our Heritage</span>
+          {/* Text story */}
+          <div>
+            <div className="inline-block text-xs font-bold uppercase tracking-wider text-[#2E8CDF] mb-2">
+              Khambhat Kite Craft
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display mb-6 leading-tight text-foreground">
-              Born from the Skies of Khambhat
+
+            <h2
+              className="text-2xl sm:text-3xl font-bold text-[#16202E] leading-snug mb-4"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              Preserving Gujarat's Kite & Manja Tradition Since 2010
             </h2>
 
-            <p className="text-sm sm:text-base leading-relaxed text-muted-foreground mb-4">
-              Khambhat (Cambay), Gujarat is universally celebrated for its vibrant artisan communities. For generations, the skyline during Makar Sankranti has been transformed by the dance of colorful fighter kites and the thrill of cut-and-thrust battles.
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+              Khambhat (historically Cambay) is situated on the Gulf of Khambhat in Gujarat — renowned for centuries as India's premier center of kite design. Here, kite making is not an automated assembly line; it is an ancestral discipline where each bamboo reed is hand-peeled, aged, and balanced to achieve the perfect center of gravity.
             </p>
-            <p className="text-sm sm:text-base leading-relaxed text-muted-foreground mb-8">
-              Cambay Kites was established to bridge this legendary artisan craft directly to kite flyers across India. We eliminate middlemen, ensuring craftsmen receive fair value while flyers receive authentic, tested kites and tournament-ready manja right at their doorstep.
+
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
+              Our manja partners in Bareilly and Surat follow the same dedication — using pure 6, 9, and 12-cord cotton threads seasoned with organic starches and diamond glass powder for devastating cutting sharpness without the lethal hazards of Chinese plastic nylon.
             </p>
+
+            <div className="grid grid-cols-2 gap-3 mb-6 text-xs font-semibold text-[#16202E]">
+              <div className="flex items-center gap-2">
+                <Check className="h-4 w-4 text-[#2E8CDF]" />
+                <span>Peeled Seasoned Bamboo</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Check className="h-4 w-4 text-[#2E8CDF]" />
+                <span>German & Indian Butter Paper</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Check className="h-4 w-4 text-[#2E8CDF]" />
+                <span>100% Cotton Base Thread</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Check className="h-4 w-4 text-[#2E8CDF]" />
+                <span>Direct Artisan Pricing</span>
+              </div>
+            </div>
 
             <Link
               to="/about-us"
-              className="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm sm:text-base font-semibold border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-300"
+              className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#2E8CDF] hover:text-[#1B6FBF] transition-colors"
             >
-              <span>Read Full Story</span>
+              <span>Learn more about our heritage</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

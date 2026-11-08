@@ -1,21 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
-import { HeroSlider } from "@/components/site/HeroSlider";
-import { ValueProps } from "@/components/site/ValueProps";
-import { FestivalBanner } from "@/components/site/FestivalBanner";
+import { HeroSection } from "@/components/site/HeroSection";
+import { TrustBar } from "@/components/site/TrustBar";
 import { TopCategories } from "@/components/site/TopCategories";
 import { FeaturedProducts } from "@/components/site/FeaturedProducts";
-import { KiteGuide } from "@/components/site/KiteGuide";
+import { FestivalBanner } from "@/components/site/FestivalBanner";
 import { WhyChooseUs } from "@/components/site/WhyChooseUs";
+import { KiteGuide } from "@/components/site/KiteGuide";
 import { OurStory } from "@/components/site/OurStory";
 import { CustomerReviews } from "@/components/site/CustomerReviews";
-import { NumbersSection } from "@/components/site/NumbersSection";
 import { Footer } from "@/components/site/Footer";
 import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { canonical, og, twitter, SITE_URL, DEFAULT_DESCRIPTION } from "@/lib/seo";
 
-const HOME_TITLE = "Cambay Kites — Premium Kites, Manja & Accessories | Uttarayan Specials India";
+const HOME_TITLE = "Kite Shop and Manja Shop Online — Cambay Kites | Pure Cotton Manjha India";
 
 const HOME_SCHEMA = [
   {
@@ -27,7 +26,7 @@ const HOME_SCHEMA = [
     logo: { "@type": "ImageObject", url: `${SITE_URL}/web-app-manifest-512x512.png` },
     foundingDate: "2010",
     description:
-      "Handcrafted kites, tournament-grade Manja, wooden firkis and festival combo kits from Khambhat, Gujarat.",
+      "Handcrafted kites, tournament-grade pure cotton Manja, wooden firkis and festival combo kits from Khambhat, Gujarat.",
     address: {
       "@type": "PostalAddress",
       addressLocality: "Khambhat",
@@ -78,20 +77,36 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col font-sans text-slate-900">
       <JsonLd data={HOME_SCHEMA} />
       <Header />
       <main className="overflow-x-hidden">
-        <HeroSlider />
-        <ValueProps />
-        <FestivalBanner />
+        {/* PatangDori Style Dual Showcase Hero */}
+        <HeroSection />
+
+        {/* 4-Column Master Curator Trust Bar */}
+        <TrustBar />
+
+        {/* Circular Avatar Category Row */}
         <TopCategories />
+
+        {/* Product Shelves: Thread, Kites & Accessories */}
         <FeaturedProducts />
-        <KiteGuide />
+
+        {/* Direct Wholesale / Club Booking Strip */}
+        <FestivalBanner />
+
+        {/* Why Cambay Kites 3-Card Value Proposition */}
         <WhyChooseUs />
+
+        {/* Questions Flyers Ask (Accordion FAQ) */}
+        <KiteGuide />
+
+        {/* Artisan Heritage Story from Khambhat, Gujarat */}
         <OurStory />
+
+        {/* Verified Customer Reviews */}
         <CustomerReviews />
-        <NumbersSection />
       </main>
       <Footer />
       <WhatsAppFloat />

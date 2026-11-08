@@ -27,8 +27,8 @@ export const Route = createFileRoute("/checkout")({
   }),
   head: () => ({
     meta: [
-      { title: "Checkout — Cambay Crystal" },
-      { name: "description", content: "Securely complete your order for healing crystals and gemstone jewellery." },
+      { title: "Checkout — Cambay Kites" },
+      { name: "description", content: "Securely complete your order for kites and manja and gemstone jewellery." },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -287,7 +287,7 @@ function CheckoutPage() {
       // Prevents leakage via browser history, server logs, and referrer headers
       try {
         sessionStorage.setItem(
-          "gajanan_order_confirm",
+          "cambay_kites_order_confirm",
           JSON.stringify({ orderId, firstName: billing.firstName, total, payMethod: "razorpay" })
         );
       } catch { /* sessionStorage unavailable — safe to ignore */ }
@@ -298,7 +298,7 @@ function CheckoutPage() {
       // Still navigate — payment was received and verified
       try {
         sessionStorage.setItem(
-          "gajanan_order_confirm",
+          "cambay_kites_order_confirm",
           JSON.stringify({ orderId, firstName: billing.firstName, total, payMethod: "razorpay" })
         );
       } catch { /* sessionStorage unavailable — safe to ignore */ }
@@ -374,8 +374,8 @@ function CheckoutPage() {
       key: RAZORPAY_KEY,
       amount: total * 100, // paise
       currency: "INR",
-      name: "Cambay Crystal",
-      description: `Order #${orderId} — Healing Crystals & Jewellery`,
+      name: "Cambay Kites",
+      description: `Order #${orderId} — kites and manja & Jewellery`,
       // order_id ties this modal to the server-side Razorpay order
       // This is required for Standard Checkout signature verification
       order_id: rzpOrderId,

@@ -8,11 +8,13 @@ import { supabase } from "@/lib/supabase";
 import { normaliseProductForSearch, type SearchResult } from "@/lib/search";
 
 const nav = [
-  { label: "Shop",          to: "/" },
-  { label: "By Crystal",    to: "/stones" },
-  { label: "Palm Analysis", to: "/hand-analysis" },
-  { label: "Track Order",   to: "/order-tracking" },
-  { label: "Categories",    to: "/categories" },
+  { label: "Shop All",        to: "/categories" },
+  { label: "Kites",           to: "/category/kites" },
+  { label: "Manja & Threads", to: "/category/manja-threads" },
+  { label: "Accessories",     to: "/category/accessories" },
+  { label: "Festival Packs",  to: "/festival-collections" },
+  { label: "Wholesale",       to: "/wholesale" },
+  { label: "Track Order",     to: "/order-tracking" },
 ];
 
 export function Header() {
@@ -65,6 +67,18 @@ export function Header() {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
+  // Close mobile menu on Escape
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setSearchOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, []);
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
@@ -83,9 +97,10 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border">
       {/* Promo bar */}
-      <div className="overflow-hidden whitespace-nowrap text-xs sm:text-sm py-2" style={{ backgroundColor: "#3F5C45", color: "#FFFFFF" }}>
+      <div className="overflow-hidden whitespace-nowrap text-xs sm:text-sm py-2 bg-primary text-primary-foreground">
         <div className="animate-marquee inline-block">
-          Free Delivery on All Orders 🚚 · Great Prices, Delivered Free
+          🪁 Free Delivery on Orders ₹499+ &nbsp;|&nbsp; ✨ Uttarayan Specials — Shop Now &nbsp;|&nbsp; 🏭 Wholesale Enquiries Welcome &nbsp;|&nbsp; 🚀 Same-Day Dispatch Available &nbsp;&nbsp;&nbsp;&nbsp;
+          🪁 Free Delivery on Orders ₹499+ &nbsp;|&nbsp; ✨ Uttarayan Specials — Shop Now &nbsp;|&nbsp; 🏭 Wholesale Enquiries Welcome &nbsp;|&nbsp; 🚀 Same-Day Dispatch Available
         </div>
       </div>
 
@@ -98,7 +113,7 @@ export function Header() {
         {/* Logo */}
         <Link to="/" className="flex items-center flex-shrink-0">
           <span className="text-2xl lg:text-3xl font-display font-semibold tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
-            Cambay<span className="text-primary">Crystal</span>
+            🪁 Cambay<span className="text-primary">Kites</span>
           </span>
         </Link>
 
@@ -126,7 +141,7 @@ export function Header() {
                   }}
                   onFocus={() => setSearchOpen(true)}
                   className="bg-transparent outline-none flex-1 text-sm"
-                  placeholder="Search crystals, bracelets..."
+                  placeholder="Search kites, manja, accessories..."
                 />
                 {searchQuery ? (
                   <button type="button" onClick={() => { setSearchQuery(""); setSearchResults([]); }}>
@@ -190,10 +205,7 @@ export function Header() {
           <Link to="/wishlist" className="relative p-2 hidden sm:block" aria-label="Wishlist">
             <Heart className="h-5 w-5" />
             {wishlistCount > 0 && (
-              <span
-                className="absolute -top-0.5 -right-0.5 text-[10px] rounded-full h-4 w-4 flex items-center justify-center"
-                style={{ backgroundColor: "#3F5C45", color: "#FFFFFF" }}
-              >
+              <span className="absolute -top-0.5 -right-0.5 text-[10px] rounded-full h-4 w-4 flex items-center justify-center bg-primary text-primary-foreground">
                 {wishlistCount}
               </span>
             )}
@@ -206,10 +218,7 @@ export function Header() {
               className="p-1 flex items-center gap-1.5"
               aria-label="My Account"
             >
-              <span
-                className="h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold"
-                style={{ backgroundColor: "#3F5C45", color: "#FFFFFF" }}
-              >
+              <span className="h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold bg-primary text-primary-foreground">
                 {(user?.first_name?.[0] || user?.email?.[0] || "U").toUpperCase()}
               </span>
             </Link>
@@ -228,10 +237,7 @@ export function Header() {
           {/* Cart */}
           <Link to="/cart" className="relative p-2" aria-label="Shopping cart">
             <ShoppingBag className="h-5 w-5" />
-            <span
-              className="absolute -top-0.5 -right-0.5 text-[10px] rounded-full h-4 w-4 flex items-center justify-center"
-              style={{ backgroundColor: "#3F5C45", color: "#FFFFFF" }}
-            >
+            <span className="absolute -top-0.5 -right-0.5 text-[10px] rounded-full h-4 w-4 flex items-center justify-center bg-primary text-primary-foreground">
               {count}
             </span>
           </Link>
@@ -248,7 +254,7 @@ export function Header() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="bg-transparent outline-none flex-1 text-sm"
-                placeholder="Search crystals, bracelets..."
+                placeholder="Search kites, manja, accessories..."
               />
               <Search className="h-4 w-4 text-muted-foreground" />
             </div>

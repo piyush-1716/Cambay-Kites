@@ -1,12 +1,8 @@
 /**
  * src/lib/products.ts
  *
- * Product and category data fetching — now calls the Express backend via api.ts
- * instead of querying Supabase directly.
- *
- * Type definitions and client-side helpers remain here so the rest of the
- * frontend codebase (cart, wishlist, search, routes) can import from this file
- * without any changes to their import paths.
+ * Product and category data fetching — Cambay Kites.
+ * Calls the Express backend via api.ts.
  */
 
 import {
@@ -17,12 +13,8 @@ import {
   fetchAllCategories as apiFetchAllCategories,
   fetchHomeCategories as apiFetchHomeCategories,
   fetchCategoryBySlug as apiFetchCategoryBySlug,
-  fetchAllStones as apiFetchAllStones,
-  fetchStoneBySlug as apiFetchStoneBySlug,
-  fetchProductsByStone as apiFetchProductsByStone,
   type ApiProduct,
   type ApiCategory,
-  type ApiStone,
 } from "@/services/api";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -70,15 +62,17 @@ export type Product = ApiProduct & {
   categorySlug?: string;
   categoryName?: string;
   gallery: string[];
-  // Optional enrichment fields (not returned by API — set to undefined if unused)
+  // Optional enrichment fields
   tag?: string;
   rating?: number;
   reviews?: number;
-  stone?: string;
-  benefits?: string[];
   sizes?: string[];
-  // Stones (many-to-many)
-  stones?: StoneRef[];
+  // Kite-specific fields
+  kite_size?: string | null;
+  kite_type?: string | null;
+  manja_cord?: string | null;
+  is_combo?: boolean;
+  min_wholesale_qty?: number | null;
 };
 
 export type Category = {
@@ -91,22 +85,7 @@ export type Category = {
   description?: string;
 };
 
-export type StoneRef = {
-  id: number;
-  name: string;
-  slug: string;
-};
-
-export type Stone = ApiStone & {
-  id: number;
-  slug: string;
-  name: string;
-  img: string;
-  description: string | null;
-  available: boolean;
-};
-
-// ─── Slug helper (kept for any client-side slug generation) ──────────────────
+// ─── Slug helper ──────────────────────────────────────────────────────────────
 
 export function titleToSlug(title: string): string {
   return title
@@ -131,7 +110,11 @@ function adaptProduct(p: ApiProduct): Product {
     categorySlug: p.categorySlug,
     categoryName: p.categoryName,
     gallery: p.gallery ?? [],
-    stones: p.stones ?? [],
+    kite_size: p.kite_size ?? null,
+    kite_type: p.kite_type ?? null,
+    manja_cord: p.manja_cord ?? null,
+    is_combo: p.is_combo ?? false,
+    min_wholesale_qty: p.min_wholesale_qty ?? null,
   };
 }
 
@@ -198,40 +181,7 @@ export async function fetchCategoryBySlug(slug: string): Promise<Category | null
   return adaptCategory(data);
 }
 
-// ─── Stone fetching ───────────────────────────────────────────────────────────
-
-function adaptStone(s: ApiStone): Stone {
-  return {
-    id: s.id,
-    slug: s.slug,
-    name: s.name,
-    img: s.img,
-    image_url: s.image_url,
-    description: s.description ?? null,
-    available: s.available,
-    created_at: s.created_at,
-  };
-}
-
-export async function fetchAllStones(): Promise<Stone[]> {
-  const { data, error } = await apiFetchAllStones();
-  if (error || !data) return [];
-  return data.map(adaptStone);
-}
-
-export async function fetchStoneBySlug(slug: string): Promise<Stone | null> {
-  const { data, error } = await apiFetchStoneBySlug(slug);
-  if (error || !data) return null;
-  return adaptStone(data);
-}
-
-export async function fetchProductsByStone(slug: string): Promise<Product[]> {
-  const { data, error } = await apiFetchProductsByStone(slug);
-  if (error || !data) return [];
-  return data.map(adaptProduct);
-}
-
-// ─── Storage URL helper (kept for any remaining direct usage) ─────────────────
+// ─── Storage URL helper (kept for backward compatibility) ─────────────────────
 
 /** @deprecated Backend now returns full URLs. Kept for backward compatibility. */
 export function storageUrl(bucket: string, filePath: string | null | undefined): string {

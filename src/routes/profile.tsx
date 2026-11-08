@@ -26,7 +26,7 @@ import {
 export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
-      { title: "My Account — Cambay Crystal" },
+      { title: "My Account — Cambay Kites" },
       { name: "description", content: "View your profile and order history." },
       { name: "robots", content: "noindex, nofollow" },
     ],

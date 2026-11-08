@@ -1,6 +1,11 @@
 {
-  "name": "Cambay Crystal",
-  "short_name": "Cambay Crystal",
+  "name": "Cambay Kites",
+  "short_name": "CambayKites",
+  "description": "Premium kites, Manja threads & accessories for Uttarayan and Makar Sankranti",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF8F0",
+  "theme_color": "#E84A2A",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
@@ -14,10 +19,5 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "theme_color": "#3F5C45",
-  "background_color": "#ffffff",
-  "display": "standalone",
-  "start_url": "/",
-  "description": "Authentic healing crystals, gemstone bracelets & spiritual decor from Khambhat, India."
+  ]
 }

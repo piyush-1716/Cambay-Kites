@@ -27,8 +27,8 @@ export const Route = createFileRoute("/category/$slug")({
   },
   head: ({ loaderData }) => {
     const cat = loaderData?.category;
-    const title = `${cat?.name ?? "Category"} — Cambay Crystal`;
-    const description = cat?.description ?? `Shop ${cat?.name ?? "healing crystals"} at Cambay Crystal. Authentic gemstones from Khambhat, India. Free delivery on all orders.`;
+    const title = `${cat?.name ?? "Category"} — Cambay Kites`;
+    const description = cat?.description ?? `Shop ${cat?.name ?? "kites and manja"} at Cambay Kites. Authentic gemstones from Khambhat, India. Free delivery on all orders.`;
     const path = `/category/${cat?.slug ?? ""}`;
     return {
       meta: [

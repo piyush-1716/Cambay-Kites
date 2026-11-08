@@ -7,8 +7,8 @@ import { canonical, og, twitter } from "@/lib/seo";
 
 export const Route = createFileRoute("/categories")({
   head: () => {
-    const title = "All Crystal & Gemstone Categories — Cambay Crystal";
-    const description = "Browse all healing crystal & gemstone jewellery categories at Cambay Crystal. Bracelets, trees, pyramids, malas, spheres & more. Free delivery on all orders.";
+    const title = "All Crystal & Gemstone Categories — Cambay Kites";
+    const description = "Browse all healing crystal & gemstone jewellery categories at Cambay Kites. Bracelets, trees, pyramids, malas, spheres & more. Free delivery on all orders.";
     return {
       meta: [
         { title },
@@ -41,7 +41,7 @@ function CategoriesPage() {
           <div className="text-center mb-12">
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold mb-4">All Categories</h1>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Explore our complete collection of healing crystals, bracelets, and gemstone jewellery.
+              Explore our complete collection of kites and manja, bracelets, and gemstone jewellery.
             </p>
           </div>
 

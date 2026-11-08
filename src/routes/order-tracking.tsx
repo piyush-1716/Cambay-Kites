@@ -11,11 +11,11 @@ import { Search, Package, CheckCircle2, Clock, Truck, XCircle, Loader2, AlertCir
 export const Route = createFileRoute("/order-tracking")({
   head: () => ({
     meta: [
-      { title: "Order Tracking — Cambay Crystal" },
+      { title: "Order Tracking — Cambay Kites" },
       {
         name: "description",
         content:
-          "Track your Cambay Crystal order. Enter your Order ID and billing email to check your order status.",
+          "Track your Cambay Kites order. Enter your Order ID and billing email to check your order status.",
       },
       { name: "robots", content: "noindex, nofollow" },
     ],

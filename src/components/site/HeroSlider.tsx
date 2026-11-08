@@ -1,43 +1,43 @@
 import { useEffect, useState, useRef, useCallback } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useNavigate } from "@tanstack/react-router";
-
-// Desktop Landscape Images (Laptops & Desktops >= 768px)
-import braceletsLaptop from "@/assets/hero-bracelets-laptop.webp";
-import angelsLaptop from "@/assets/hero-angels-laptop.webp";
-import geodesLaptop from "@/assets/hero-geodes-laptop.webp";
-import pyramidsLaptop from "@/assets/hero-pyramids-laptop.webp";
-
-// Mobile Squarish Images (Phone screens < 768px)
-import braceletsMobile from "@/assets/hero-bracelets-mobile.webp";
-import angelsMobile from "@/assets/hero-angels-mobile.webp";
-import geodesMobile from "@/assets/hero-geodes-mobile.webp";
-import pyramidsMobile from "@/assets/hero-pyramids-mobile.webp";
+import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
 
 const slides = [
   {
-    desktopImg: braceletsLaptop,
-    mobileImg: braceletsMobile,
-    title: "Crystal Bracelets",
-    link: "/category/crystal-bracelets",
+    tag: "🎉 Uttarayan 2027 Special",
+    headline: "Fly High With Handcrafted Kites",
+    subtitle: "500+ authentic paper patangs & designer kites crafted by Gujarat's master artisans.",
+    cta: "Shop Kites Collection",
+    link: "/category/kites",
+    bgClass: "from-[#FF4E27] via-[#FF7A00] to-[#FFA800]",
+    accentEmoji: "🪁",
   },
   {
-    desktopImg: angelsLaptop,
-    mobileImg: angelsMobile,
-    title: "Crystal Angels",
-    link: "/category/angels",
+    tag: "🧵 High Performance",
+    headline: "Tournament-Grade Manja & Threads",
+    subtitle: "Precision 6-cord, 9-cord, 12-cord & 16-cord Surati & Bareilly Manja for champions.",
+    cta: "Explore Manja & Spools",
+    link: "/category/manja-threads",
+    bgClass: "from-[#8B1A1A] via-[#C93312] to-[#E85D04]",
+    accentEmoji: "🧵",
   },
   {
-    desktopImg: geodesLaptop,
-    mobileImg: geodesMobile,
-    title: "Clusters & Geodes",
-    link: "/category/geodes",
+    tag: "🎁 Complete Sets",
+    headline: "Ready-To-Fly Festival Combo Packs",
+    subtitle: "Kites, seasoned manja and wooden firki all in one sturdy package. Zero preparation needed.",
+    cta: "Browse Festival Kits",
+    link: "/festival-collections",
+    bgClass: "from-[#0D5C3A] via-[#1B8A5A] to-[#3BB273]",
+    accentEmoji: "✨",
   },
   {
-    desktopImg: pyramidsLaptop,
-    mobileImg: pyramidsMobile,
-    title: "Crystal Pyramids",
-    link: "/category/pyramid",
+    tag: "🏭 B2B & Bulk Supply",
+    headline: "Direct Wholesale & Quantity Discounts",
+    subtitle: "Supplying corporate events, retailers, and kite clubs across India with tiered pricing.",
+    cta: "Wholesale Inquiry",
+    link: "/wholesale",
+    bgClass: "from-[#1F2937] via-[#374151] to-[#4B5563]",
+    accentEmoji: "📦",
   },
 ];
 
@@ -54,13 +54,11 @@ export function HeroSlider() {
     setI((prev) => (prev - 1 + slides.length) % slides.length);
   }, []);
 
-  // Auto-play timer that resets whenever active slide changes
   useEffect(() => {
-    const t = setInterval(nextSlide, 5500);
+    const t = setInterval(nextSlide, 6000);
     return () => clearInterval(t);
   }, [i, nextSlide]);
 
-  // Touch swipe handlers for fluid mobile gestures
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
   };
@@ -69,86 +67,107 @@ export function HeroSlider() {
     if (touchStartX.current === null) return;
     const diff = touchStartX.current - e.changedTouches[0].clientX;
     if (Math.abs(diff) > 40) {
-      if (diff > 0) {
-        nextSlide();
-      } else {
-        prevSlide();
-      }
+      if (diff > 0) nextSlide();
+      else prevSlide();
     }
     touchStartX.current = null;
   };
 
   return (
     <section
-      className="group relative w-full overflow-hidden select-none bg-[#F7F4EE]"
+      className="group relative w-full overflow-hidden select-none"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      <div className="hero-slider-container relative overflow-hidden bg-[#F7F4EE]">
+      <div className="relative min-h-[380px] sm:min-h-[440px] md:min-h-[480px] lg:min-h-[520px] w-full">
         {slides.map((s, idx) => (
           <div
             key={idx}
-            onClick={() => navigate({ to: s.link })}
-            className={`absolute inset-0 cursor-pointer transition-opacity duration-500 ease-in-out ${
+            className={`absolute inset-0 transition-opacity duration-700 ease-in-out bg-gradient-to-r ${s.bgClass} flex items-center ${
               i === idx
-                ? "opacity-100 pointer-events-auto"
-                : "opacity-0 pointer-events-none"
+                ? "opacity-100 pointer-events-auto z-10"
+                : "opacity-0 pointer-events-none z-0"
             }`}
             aria-hidden={i !== idx}
           >
-            {/* Responsive picture: squarish on phones (< 768px), landscape on laptop/desktop (>= 768px) */}
-            <picture className="w-full h-full block">
-              <source media="(max-width: 767px)" srcSet={s.mobileImg} />
-              <img
-                src={s.desktopImg}
-                alt={s.title}
-                className="hero-slider-img"
-                loading={idx === 0 ? "eager" : "lazy"}
-              />
-            </picture>
+            {/* Pattern Overlay */}
+            <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />
+
+            <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 py-12 w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center relative z-10 text-white">
+              <div className="md:col-span-8 lg:col-span-7 space-y-4 sm:space-y-6">
+                <span className="inline-block text-xs sm:text-sm font-semibold tracking-wider uppercase px-3.5 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/25">
+                  {s.tag}
+                </span>
+
+                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold font-display tracking-tight leading-tight drop-shadow-sm">
+                  {s.headline}
+                </h1>
+
+                <p className="text-sm sm:text-base md:text-lg text-white/90 max-w-xl leading-relaxed">
+                  {s.subtitle}
+                </p>
+
+                <div className="pt-2 flex flex-wrap gap-4">
+                  <Link
+                    to={s.link}
+                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-white text-gray-900 font-semibold text-sm hover:bg-white/90 shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 active:translate-y-0"
+                  >
+                    <span>{s.cta}</span>
+                    <ArrowRight className="h-4 w-4 text-primary" />
+                  </Link>
+
+                  <Link
+                    to="/wholesale"
+                    className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-black/20 hover:bg-black/30 border border-white/30 text-white font-medium text-sm transition-colors"
+                  >
+                    Bulk Orders
+                  </Link>
+                </div>
+              </div>
+
+              {/* Graphic element */}
+              <div className="hidden md:flex md:col-span-4 lg:col-span-5 items-center justify-center">
+                <div className="w-56 h-56 lg:w-72 lg:h-72 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center shadow-2xl relative animate-pulse">
+                  <span className="text-7xl lg:text-9xl drop-shadow-2xl select-none">{s.accentEmoji}</span>
+                  <div className="absolute -top-3 -right-3 px-3 py-1 bg-yellow-400 text-black text-xs font-bold rounded-full shadow-md">
+                    GENUINE
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         ))}
       </div>
 
-      {/* Previous Arrow Button */}
+      {/* Nav Arrows */}
       <button
-        onClick={(e) => {
-          e.stopPropagation();
-          prevSlide();
-        }}
-        className="group/btn absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-white/75 hover:bg-white/95 text-[#2E2B26] backdrop-blur-md border border-white/60 shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer opacity-90 sm:opacity-75 sm:group-hover:opacity-100"
+        onClick={prevSlide}
+        className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-black/30 hover:bg-black/50 text-white backdrop-blur-md border border-white/20 transition-all opacity-80 hover:opacity-100"
         aria-label="Previous slide"
       >
-        <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6 transition-transform duration-200 group-hover/btn:-translate-x-0.5" strokeWidth={2} />
+        <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
       </button>
 
-      {/* Next Arrow Button */}
       <button
-        onClick={(e) => {
-          e.stopPropagation();
-          nextSlide();
-        }}
-        className="group/btn absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-white/75 hover:bg-white/95 text-[#2E2B26] backdrop-blur-md border border-white/60 shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer opacity-90 sm:opacity-75 sm:group-hover:opacity-100"
+        onClick={nextSlide}
+        className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-black/30 hover:bg-black/50 text-white backdrop-blur-md border border-white/20 transition-all opacity-80 hover:opacity-100"
         aria-label="Next slide"
       >
-        <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6 transition-transform duration-200 group-hover/btn:translate-x-0.5" strokeWidth={2} />
+        <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
       </button>
 
-      {/* Floating Dot Indicators */}
-      <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 bg-black/15 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20 shadow-sm">
+      {/* Dots */}
+      <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/30 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/20">
         {slides.map((_, idx) => (
           <button
             key={idx}
-            onClick={(e) => {
-              e.stopPropagation();
-              setI(idx);
-            }}
-            className="h-2 rounded-full transition-all duration-300 cursor-pointer"
+            onClick={() => setI(idx)}
+            className="h-2 rounded-full transition-all duration-300"
             style={{
               width: i === idx ? "1.75rem" : "0.5rem",
-              backgroundColor: i === idx ? "#3F5C45" : "rgba(255, 255, 255, 0.65)",
+              backgroundColor: i === idx ? "#FFF" : "rgba(255, 255, 255, 0.45)",
             }}
-            aria-label={`Go to slide ${idx + 1}`}
+            aria-label={`Slide ${idx + 1}`}
           />
         ))}
       </div>

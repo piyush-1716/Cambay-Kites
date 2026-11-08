@@ -10,7 +10,7 @@ import { canonical, noindex } from "@/lib/seo";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Your Cart — Cambay Crystal" },
+      { title: "Your Cart — Cambay Kites" },
       { name: "description", content: "Review the crystals and bracelets in your cart before checkout." },
       ...noindex(),
     ],

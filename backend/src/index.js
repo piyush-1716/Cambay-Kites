@@ -1,5 +1,5 @@
 /**
- * backend/src/index.js — Express App Entry Point
+ * backend/src/index.js — Express App Entry Point (Cambay Kites)
  *
  * Start: node --watch src/index.js  (or npm run dev from backend/)
  * Frontend proxy: Vite forwards /api/* → http://localhost:3001
@@ -19,7 +19,6 @@ import paymentRoutes from "./routes/payments.routes.js";
 import contactRoutes from "./routes/contact.routes.js";
 import sitemapRoutes from "./routes/sitemap.routes.js";
 import reviewRoutes from "./routes/reviews.routes.js";
-import stonesRoutes from "./routes/stones.routes.js";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -39,7 +38,6 @@ app.use("/api/payments", paymentRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/sitemap", sitemapRoutes);
 app.use("/api/reviews", reviewRoutes);
-app.use("/api/stones", stonesRoutes);
 
 // ─── Health check ─────────────────────────────────────────────────────────────
 
@@ -64,7 +62,7 @@ app.use(errorHandler);
 // They just need the Express app exported.
 if (process.env.NODE_ENV !== "production") {
   app.listen(PORT, () => {
-    console.log(`\n🚀 Cambay Crystal backend running at http://localhost:${PORT}`);
+    console.log(`\n🪁 Cambay Kites backend running at http://localhost:${PORT}`);
     console.log("   Endpoints:");
     console.log("   GET  /api/health");
     console.log("   GET  /api/products");
@@ -85,9 +83,6 @@ if (process.env.NODE_ENV !== "production") {
     console.log("   GET  /api/reviews");
     console.log("   GET  /api/reviews/:productId");
     console.log("   POST /api/reviews");
-    console.log("   GET  /api/stones");
-    console.log("   GET  /api/stones/:slug");
-    console.log("   GET  /api/stones/:slug/products");
     console.log("   POST /api/reviews/admin\n");
   });
 }

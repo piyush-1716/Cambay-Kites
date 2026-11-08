@@ -1,5 +1,5 @@
 /**
- * backend/src/controllers/sitemap.controller.js
+ * backend/src/controllers/sitemap.controller.js — Cambay Kites
  *
  * Generates a dynamic sitemap.xml by fetching all product and category
  * slugs from Supabase, then combining them with the static site pages.
@@ -9,21 +9,21 @@
 
 import { supabase } from "../lib/supabase.js";
 
-const BASE_URL = "https://www.cambaycrystal.shop";
+const BASE_URL = "https://www.cambaykites.com";
 const TODAY = new Date().toISOString().split("T")[0]; // YYYY-MM-DD
 
 // Site launch date — used as lastmod for stable static pages
-const SITE_LAUNCH = "2026-09-10";
+const SITE_LAUNCH = "2026-11-15";
 
 // -- Static pages --------------------------------------------------------------
-// lastmod = realistic date so Google doesn't think they change daily
 
 const STATIC_PAGES = [
   { path: "/",                      changefreq: "daily",   priority: "1.0", lastmod: TODAY         },
   { path: "/categories",            changefreq: "weekly",  priority: "0.9", lastmod: TODAY         },
-  { path: "/stones",                changefreq: "weekly",  priority: "0.85", lastmod: TODAY        },
-  { path: "/customized-bracelet",   changefreq: "monthly", priority: "0.8", lastmod: SITE_LAUNCH   },
-  { path: "/hand-analysis",         changefreq: "monthly", priority: "0.8", lastmod: SITE_LAUNCH   },
+  { path: "/festival-collections",  changefreq: "weekly",  priority: "0.9", lastmod: TODAY         },
+  { path: "/wholesale",             changefreq: "monthly", priority: "0.8", lastmod: SITE_LAUNCH   },
+  { path: "/combo-packs",           changefreq: "weekly",  priority: "0.8", lastmod: TODAY         },
+  { path: "/kite-guide",            changefreq: "monthly", priority: "0.75", lastmod: SITE_LAUNCH  },
   { path: "/bulk-order",            changefreq: "monthly", priority: "0.7", lastmod: SITE_LAUNCH   },
   { path: "/about-us",              changefreq: "monthly", priority: "0.6", lastmod: SITE_LAUNCH   },
   { path: "/contact-us",            changefreq: "monthly", priority: "0.6", lastmod: SITE_LAUNCH   },
@@ -45,7 +45,7 @@ function urlEntry({ loc, changefreq, priority, lastmod = TODAY }) {
   </url>`;
 }
 
-/** Return created_at as YYYY-MM-DD for lastmod (updated_at is not in schema) */
+/** Return created_at as YYYY-MM-DD for lastmod */
 function bestDate(row) {
   const raw = row.created_at;
   if (!raw) return TODAY;
@@ -80,21 +80,6 @@ export async function getSitemap(req, res) {
       throw prodErr;
     }
 
-    // Fetch all active stones slugs + timestamps (gracefully handling unmigrated db)
-    let stones = [];
-    try {
-      const { data: stoneData, error: stoneErr } = await supabase
-        .from("stones")
-        .select("slug, created_at")
-        .eq("available", true)
-        .order("slug");
-      if (!stoneErr && stoneData) {
-        stones = stoneData;
-      }
-    } catch {
-      // Ignore if stones table does not yet exist
-    }
-
     // Build URL entries
     const staticEntries = STATIC_PAGES.map((p) =>
       urlEntry({
@@ -114,15 +99,6 @@ export async function getSitemap(req, res) {
       })
     );
 
-    const stoneEntries = (stones || []).map((st) =>
-      urlEntry({
-        loc: `${BASE_URL}/stone/${st.slug}`,
-        changefreq: "weekly",
-        priority: "0.8",
-        lastmod: bestDate(st),
-      })
-    );
-
     // Products get the highest priority after the homepage
     const productEntries = (products || []).map((prod) =>
       urlEntry({
@@ -133,7 +109,7 @@ export async function getSitemap(req, res) {
       })
     );
 
-    const allEntries = [...staticEntries, ...categoryEntries, ...stoneEntries, ...productEntries];
+    const allEntries = [...staticEntries, ...categoryEntries, ...productEntries];
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"

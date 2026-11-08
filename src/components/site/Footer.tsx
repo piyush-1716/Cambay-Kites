@@ -1,6 +1,23 @@
-import { CONTACT_EMAIL, CONTACT_PHONE } from "@/config";
+import { CONTACT_EMAIL, CONTACT_PHONE, WHATSAPP_NUMBER } from "@/config";
 import { Link } from "@tanstack/react-router";
-import { Instagram, Facebook, Youtube, Mail, Phone } from "lucide-react";
+import { Instagram, Facebook, Youtube, Mail, Phone, MessageCircle } from "lucide-react";
+
+const shopLinks = [
+  { to: "/category/kites", label: "Kites" },
+  { to: "/category/manja-threads", label: "Manja & Threads" },
+  { to: "/category/accessories", label: "Accessories & Firki" },
+  { to: "/festival-collections", label: "Festival Packs" },
+  { to: "/wholesale", label: "Wholesale & Bulk" },
+  { to: "/kite-guide", label: "Kite Buying Guide" },
+] as const;
+
+const quickLinks = [
+  { to: "/about-us", label: "About Us" },
+  { to: "/contact-us", label: "Contact Us" },
+  { to: "/faq", label: "FAQ" },
+  { to: "/order-tracking", label: "Order Tracking" },
+  { to: "/bulk-order", label: "Bulk Inquiry" },
+] as const;
 
 const policyLinks = [
   { to: "/privacy-policy", label: "Privacy Policy" },
@@ -9,32 +26,69 @@ const policyLinks = [
   { to: "/shipping-policy", label: "Shipping Policy" },
 ] as const;
 
-const quickLinks = [
-  { to: "/about-us", label: "About Us" },
-  { to: "/contact-us", label: "Contact Us" },
-  { to: "/faq", label: "FAQ" },
-  { to: "/order-tracking", label: "Order Tracking" },
-  { to: "/bulk-order", label: "Bulk Order" },
-  { to: "/customized-bracelet", label: "Custom Bracelet" },
-] as const;
-
 export function Footer() {
   return (
-    <footer style={{ backgroundColor: "#24110D", color: "#F8F3EE" }} className="mt-12">
-      <div className="max-w-7xl mx-auto px-4 lg:px-6 py-14 grid md:grid-cols-4 gap-10">
+    <footer style={{ backgroundColor: "#1A1513", color: "#F8F3EE" }} className="mt-16">
+      <div className="max-w-7xl mx-auto px-4 lg:px-6 py-14 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10">
+        {/* Brand */}
         <div>
-          <h3 className="text-2xl font-display font-semibold mb-3">Cambay Crystal</h3>
+          <h3 className="text-2xl font-display font-semibold mb-3 flex items-center gap-1.5">
+            <span>🪁</span> Cambay<span className="text-primary">Kites</span>
+          </h3>
           <p className="text-sm leading-relaxed" style={{ color: "rgba(248,243,238,0.70)" }}>
-            Your trusted source for authentic healing crystals, gemstone jewellery and spiritual decor since 2012.
+            Premium kites, authentic Manja threads & accessories from Khambhat, Gujarat — the heartland of Indian kite culture.
           </p>
           <div className="flex gap-3 mt-5">
-            <a href="https://www.instagram.com/Cambay Crystal1?igsh=NGw2eWJteGhwZ25s" aria-label="Instagram" className="p-2 rounded-full transition-colors" style={{ backgroundColor: "rgba(248,243,238,0.10)" }} onMouseOver={e => (e.currentTarget.style.backgroundColor="#3F5C45")} onMouseOut={e => (e.currentTarget.style.backgroundColor="rgba(248,243,238,0.10)")}><Instagram className="h-4 w-4" /></a>
-            <a href="#" aria-label="Facebook" className="p-2 rounded-full transition-colors" style={{ backgroundColor: "rgba(248,243,238,0.10)" }} onMouseOver={e => (e.currentTarget.style.backgroundColor="#3F5C45")} onMouseOut={e => (e.currentTarget.style.backgroundColor="rgba(248,243,238,0.10)")}><Facebook className="h-4 w-4" /></a>
-            <a href="#" aria-label="YouTube" className="p-2 rounded-full transition-colors" style={{ backgroundColor: "rgba(248,243,238,0.10)" }} onMouseOver={e => (e.currentTarget.style.backgroundColor="#3F5C45")} onMouseOut={e => (e.currentTarget.style.backgroundColor="rgba(248,243,238,0.10)")}><Youtube className="h-4 w-4" /></a>
+            <a
+              href="https://www.instagram.com/cambaykites"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              className="p-2 rounded-full transition-colors bg-white/10 hover:bg-primary"
+            >
+              <Instagram className="h-4 w-4" />
+            </a>
+            <a
+              href="#"
+              aria-label="Facebook"
+              className="p-2 rounded-full transition-colors bg-white/10 hover:bg-primary"
+            >
+              <Facebook className="h-4 w-4" />
+            </a>
+            <a
+              href="#"
+              aria-label="YouTube"
+              className="p-2 rounded-full transition-colors bg-white/10 hover:bg-primary"
+            >
+              <Youtube className="h-4 w-4" />
+            </a>
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20Cambay%20Kites!`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp"
+              className="p-2 rounded-full transition-colors bg-white/10 hover:bg-[#25D366]"
+            >
+              <MessageCircle className="h-4 w-4" />
+            </a>
           </div>
         </div>
+
+        {/* Shop */}
         <div>
-          <h4 className="text-sm uppercase tracking-wider mb-4" style={{ color: "#F8F3EE" }}>Quick Links</h4>
+          <h4 className="text-sm uppercase tracking-wider mb-4 font-semibold text-white">Collections</h4>
+          <ul className="space-y-2 text-sm" style={{ color: "rgba(248,243,238,0.70)" }}>
+            {shopLinks.map((l) => (
+              <li key={l.to}>
+                <Link to={l.to} className="hover:text-primary transition-colors">{l.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Help & Links */}
+        <div>
+          <h4 className="text-sm uppercase tracking-wider mb-4 font-semibold text-white">Quick Links</h4>
           <ul className="space-y-2 text-sm" style={{ color: "rgba(248,243,238,0.70)" }}>
             {quickLinks.map((l) => (
               <li key={l.to}>
@@ -43,27 +97,36 @@ export function Footer() {
             ))}
           </ul>
         </div>
+
+        {/* Contact */}
         <div>
-          <h4 className="text-sm uppercase tracking-wider mb-4" style={{ color: "#F8F3EE" }}>Policies</h4>
-          <ul className="space-y-2 text-sm" style={{ color: "rgba(248,243,238,0.70)" }}>
-            {policyLinks.map((l) => (
-              <li key={l.to}>
-                <Link to={l.to} className="hover:text-primary transition-colors">{l.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h4 className="text-sm uppercase tracking-wider mb-4" style={{ color: "#F8F3EE" }}>Contact Us</h4>
-          <p className="text-sm mb-3" style={{ color: "rgba(248,243,238,0.70)" }}>We're here to help! Reach out to us for any queries or support.</p>
-          <div className="mt-5 space-y-2 text-sm" style={{ color: "rgba(248,243,238,0.70)" }}>
-            <div className="flex items-center gap-2"><Phone className="h-4 w-4" /><a href={`tel:+91${CONTACT_PHONE}`}>+91 {CONTACT_PHONE}</a></div>
-            <div className="flex items-center gap-2"><Mail className="h-4 w-4" /><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></div>
+          <h4 className="text-sm uppercase tracking-wider mb-4 font-semibold text-white">Contact Us</h4>
+          <p className="text-sm mb-3" style={{ color: "rgba(248,243,238,0.70)" }}>
+            Need help choosing the right kites or placing a bulk order?
+          </p>
+          <div className="space-y-2.5 text-sm" style={{ color: "rgba(248,243,238,0.70)" }}>
+            <div className="flex items-center gap-2">
+              <Phone className="h-4 w-4 text-primary" />
+              <a href={`tel:+91${CONTACT_PHONE}`} className="hover:text-white transition-colors">+91 {CONTACT_PHONE}</a>
+            </div>
+            <div className="flex items-center gap-2">
+              <Mail className="h-4 w-4 text-primary" />
+              <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-white transition-colors">{CONTACT_EMAIL}</a>
+            </div>
+            <div className="pt-2 text-xs text-white/50">
+              📍 Khambhat (Cambay), Gujarat, India
+            </div>
           </div>
         </div>
       </div>
-      <div className="py-4 text-center text-xs" style={{ borderTop: "1px solid rgba(248,243,238,0.10)", color: "rgba(248,243,238,0.50)" }}>
-        © {new Date().getFullYear()} Cambay Crystal. All rights reserved.
+
+      <div className="border-t border-white/10 max-w-7xl mx-auto px-4 lg:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs" style={{ color: "rgba(248,243,238,0.50)" }}>
+        <p>© {new Date().getFullYear()} Cambay Kites. All rights reserved.</p>
+        <div className="flex flex-wrap gap-4">
+          {policyLinks.map((p) => (
+            <Link key={p.to} to={p.to} className="hover:text-white transition-colors">{p.label}</Link>
+          ))}
+        </div>
       </div>
     </footer>
   );

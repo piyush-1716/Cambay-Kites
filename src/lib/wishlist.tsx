@@ -13,7 +13,7 @@ type WishlistCtx = {
 };
 
 const Ctx = createContext<WishlistCtx | null>(null);
-const KEY = "shubh_wishlist_v1";
+const KEY = "cambay_kites_wishlist_v1";
 
 export function WishlistProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<WishlistItem[]>([]);

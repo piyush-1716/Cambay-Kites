@@ -1,16 +1,9 @@
 User-agent: *
-
-# Block transactional / private pages
-Disallow: /checkout
-Disallow: /order-confirmation
-Disallow: /order-tracking
-Disallow: /cart
-Disallow: /profile
-Disallow: /wishlist
-Disallow: /search
-Disallow: /api/
-
-# Allow all public pages
 Allow: /
+Disallow: /api/
+Disallow: /checkout
+Disallow: /profile
+Disallow: /order-confirmation
+Disallow: /cart
 
-Sitemap: https://www.cambaycrystal.shop/sitemap.xml
+Sitemap: https://www.cambaykites.com/sitemap.xml

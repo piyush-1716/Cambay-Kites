@@ -1,5 +1,5 @@
 /**
- * backend/src/controllers/products.controller.js
+ * backend/src/controllers/products.controller.js — Cambay Kites
  *
  * Fetches products and categories from Supabase.
  * Normalizes data (builds full image URLs, slug, gallery) before sending.
@@ -49,14 +49,6 @@ function normaliseProduct(row) {
 
   const joined = row.categories ?? null;
 
-  const stones = (row.product_stones ?? [])
-    .filter((ps) => ps.stones)
-    .map((ps) => ({
-      id: ps.stones.id,
-      name: ps.stones.name,
-      slug: ps.stones.slug,
-    }));
-
   return {
     id: row.id,
     title: row.title,
@@ -78,8 +70,11 @@ function normaliseProduct(row) {
     categoryName: joined?.name ?? undefined,
     categories: joined,
     product_images: row.product_images,
-    product_stones: row.product_stones,
-    stones,
+    kite_size: row.kite_size ?? null,
+    kite_type: row.kite_type ?? null,
+    manja_cord: row.manja_cord ?? null,
+    is_combo: row.is_combo ?? false,
+    min_wholesale_qty: row.min_wholesale_qty ?? null,
   };
 }
 
@@ -105,7 +100,7 @@ export async function getProducts(req, res, next) {
 
     const { data, error } = await supabase
       .from("products")
-      .select("*, categories(*), product_images(*), product_stones(stones(*))")
+      .select("*, categories(*), product_images(*)")
       .eq("available", true)
       .order("created_at", { ascending: false });
 
@@ -173,7 +168,7 @@ export async function getProductBySlug(req, res, next) {
 
     const { data, error } = await supabase
       .from("products")
-      .select("*, categories(*), product_images(*), product_stones(stones(*))")
+      .select("*, categories(*), product_images(*)")
       .eq("slug", slug)
       .eq("available", true)
       .single();
@@ -183,7 +178,7 @@ export async function getProductBySlug(req, res, next) {
       console.log(`[products] Slug column miss — falling back to title search for: ${slug}`);
       const { data: allData, error: allError } = await supabase
         .from("products")
-        .select("*, categories(*), product_images(*), product_stones(stones(*))")
+        .select("*, categories(*), product_images(*)")
         .eq("available", true);
 
       if (allError) {
@@ -223,7 +218,7 @@ export async function getProductById(req, res, next) {
 
     const { data, error } = await supabase
       .from("products")
-      .select("*, categories(*), product_images(*), product_stones(stones(*))")
+      .select("*, categories(*), product_images(*)")
       .eq("id", id)
       .eq("available", true)
       .single();
@@ -262,7 +257,7 @@ export async function getProductsByCategory(req, res, next) {
 
     const { data, error } = await supabase
       .from("products")
-      .select("*, categories(*), product_images(*), product_stones(stones(*))")
+      .select("*, categories(*), product_images(*)")
       .eq("category_id", catData.id)
       .eq("available", true)
       .order("created_at", { ascending: false });

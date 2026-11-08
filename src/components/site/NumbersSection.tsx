@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 
 const stats = [
-  { target: 25, suffix: "+", label: "Years Experience" },
-  { target: 150, suffix: "+", label: "Gemstone Types" },
-  { target: 15000, suffix: "+", label: "Happy Customers" },
-  { target: 98, suffix: "%", label: "Positive Reviews" },
+  { target: 15, suffix: "+", label: "Years of Crafting" },
+  { target: 500, suffix: "+", label: "Kite & Spool Designs" },
+  { target: 50000, suffix: "+", label: "Kites Flown Nationwide" },
+  { target: 99, suffix: "%", label: "Safe Delivery Rate" },
 ] as const;
 
 function easeOutQuart(t: number): number {
@@ -37,7 +37,6 @@ function useCountUp(target: number, shouldStart: boolean, duration = 2000) {
     };
 
     rafId = requestAnimationFrame(animate);
-
     return () => cancelAnimationFrame(rafId);
   }, [shouldStart, target, duration]);
 
@@ -58,19 +57,13 @@ function StatBlock({
   const count = useCountUp(target, isVisible);
 
   return (
-    <div className="text-center">
-      <p
-        className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold leading-tight"
-        style={{ color: "#3F5C45" }}
-      >
+    <div className="text-center p-4">
+      <p className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold leading-tight text-primary">
         {count.toLocaleString()}
         {suffix}
       </p>
-      <div
-        className="w-8 h-0.5 mx-auto mt-3 mb-2"
-        style={{ backgroundColor: "#C8A96B" }}
-      />
-      <p className="text-sm sm:text-base text-muted-foreground mt-2">
+      <div className="w-10 h-1 mx-auto mt-3 mb-2 rounded-full bg-amber-500" />
+      <p className="text-sm sm:text-base font-medium text-muted-foreground mt-2">
         {label}
       </p>
     </div>
@@ -81,7 +74,7 @@ export function NumbersSection() {
   const { ref, isVisible } = useScrollReveal();
 
   return (
-    <section className="bg-background py-12 sm:py-16">
+    <section className="bg-card py-14 sm:py-20 border-y border-border">
       <div
         ref={ref}
         className={`max-w-7xl mx-auto px-4 lg:px-6 will-change-transform transition-all duration-700 ease-out ${

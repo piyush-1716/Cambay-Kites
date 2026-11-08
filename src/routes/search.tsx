@@ -16,8 +16,8 @@ export const Route = createFileRoute("/search")({
   validateSearch: z.object({ q: z.string().optional() }),
   head: ({ match }) => ({
     meta: [
-      { title: match.search.q ? `Search: "${match.search.q}" — Cambay Crystal` : "Search — Cambay Crystal" },
-      { name: "description", content: "Search our collection of healing crystals and gemstone jewellery." },
+      { title: match.search.q ? `Search: "${match.search.q}" — Cambay Kites` : "Search — Cambay Kites" },
+      { name: "description", content: "Search our collection of kites and manja and gemstone jewellery." },
       ...noindex(),
     ],
   }),

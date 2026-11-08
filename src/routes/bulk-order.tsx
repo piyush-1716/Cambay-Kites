@@ -4,8 +4,8 @@ import { ContactForm } from "@/components/ContactForm";
 import { StaticPageLayout } from "@/components/site/StaticPageLayout";
 import { canonical, og, twitter } from "@/lib/seo";
 
-const TITLE = "Bulk Order — Cambay Crystal";
-const DESC = "Cambay Crystal accepts bulk orders for wholesalers, retailers and businesses, with customization options for branding and packaging.";
+const TITLE = "Bulk Kite Orders & Corporate Event Supply — Cambay Kites";
+const DESC = "Order bulk kites, customized corporate branding kites, and tournament manja spools directly from Gujarat with pan-India transport.";
 
 export const Route = createFileRoute("/bulk-order")({
   head: () => ({
@@ -23,36 +23,37 @@ export const Route = createFileRoute("/bulk-order")({
 function BulkOrderPage() {
   return (
     <StaticPageLayout>
-      <PageBanner title="Bulk Order" crumb="Bulk Order" />
+      <PageBanner
+        title="Bulk & Event Orders"
+        crumb="Bulk Order"
+        subtitle="Specialist supply for schools, resident welfare associations, corporate celebrations & kite clubs."
+      />
       <div className="mx-auto max-w-3xl px-4 py-12">
         <article className="prose-policy">
           <p>
-            At Cambay Crystal, we are proud to announce that we accept bulk orders. Whether you are a
-            wholesaler, retailer, or business in need of a large quantity of products, we have the
-            capacity and expertise to fulfill your requirements.
+            Cambay Kites is Gujarat's premier partner for large-scale kite distributions and festival events. Whether you need 100 kites for a local society celebration or 50,000+ custom-printed logo kites for a corporate marketing campaign, our Khambhat manufacturing facilities are equipped to deliver.
           </p>
           <p>
-            Our streamlined supply chain and production processes ensure efficient handling of bulk
-            orders. We have the infrastructure and resources to manage large volumes of products
-            without compromising on quality or delivery times. Our experienced team is dedicated to
-            meeting your specific requirements.
+            We supply authentic hand-crafted Addhi and Pauni kites, unglazed safety cotton Saddi for beginner events, professional Bareilly/Surati competition manja, and sturdy wooden firkis.
           </p>
-          <p>
-            Customization options are also available for bulk orders. If you have specific branding
-            or packaging needs, we can work with you to create tailored solutions.
-          </p>
-          <p>
-            By accepting bulk orders, we aim to establish long-term partnerships with our customers.
-            We value your trust and loyalty, and we strive to deliver consistent quality and service.
-          </p>
+          <h4>Our Bulk Capabilities:</h4>
+          <ul>
+            <li>Custom screen-printed logos & festive artwork on paper or polyester kites</li>
+            <li>Reinforced heavy-gauge crate packing to ensure zero transit damage</li>
+            <li>Direct pan-India surface cargo and express air logistics</li>
+            <li>GST invoice compliance and formal vendor billing</li>
+          </ul>
         </article>
-        <div className="mt-8 rounded-2xl border border-border bg-card p-6">
+        <div className="mt-8 rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm">
           <h2 className="text-xl font-bold text-foreground">
-            To place a Bulk Order, kindly fill out the form below
+            Request a Bulk Quote
           </h2>
+          <p className="text-xs text-muted-foreground mt-1 mb-4">
+            Share your quantity, preferred kite sizes, manja requirements and deadline. We respond within 24 hours.
+          </p>
           <ContactForm
             messageLabel="Requirement Details"
-            messagePlaceholder="Tell us the products, quantities and any customization or packaging needs."
+            messagePlaceholder="Tell us the kite types, quantities, spool lengths, custom logo needs and delivery location..."
             submitLabel="Submit Bulk Order Request"
             inquiryType="bulk-order"
           />

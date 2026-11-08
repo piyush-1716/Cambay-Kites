@@ -4,8 +4,8 @@ import { PageBanner } from "@/components/PageBanner";
 import { StaticPageLayout } from "@/components/site/StaticPageLayout";
 import { canonical, og, twitter } from "@/lib/seo";
 
-const TITLE = "Returns & Refund Policy — Cambay Crystal";
-const DESC = "Cambay Crystal returns and refund policy: eligibility, return shipping, inspection, refund timeframe and non-returnable items.";
+const TITLE = "Returns & Refund Policy — Cambay Kites";
+const DESC = "Cambay Kites returns and refund policy: eligibility, return shipping, inspection, refund timeframe and non-returnable items.";
 
 export const Route = createFileRoute("/returns-refund-policy")({
   head: () => ({
@@ -26,7 +26,7 @@ function ReturnsPage() {
       <PageBanner title="Returns and Refund Policy" crumb="Returns and Refund Policy" />
       <article className="prose-policy mx-auto max-w-3xl px-4 py-12">
         <p>
-          Thank you for shopping with Cambay Crystal. We appreciate your business and want to ensure
+          Thank you for shopping with Cambay Kites. We appreciate your business and want to ensure
           your satisfaction with our products. Please review our return and refund policy carefully.
         </p>
         <h4>1. Return Eligibility</h4>
@@ -90,7 +90,7 @@ function ReturnsPage() {
         </p>
         <p>
           Note: This return and refund policy is subject to change without notice. Please check our
-          website for the most up-to-date policy information. Thank you for choosing Cambay Crystal.
+          website for the most up-to-date policy information. Thank you for choosing Cambay Kites.
         </p>
       </article>
     </StaticPageLayout>

@@ -6,9 +6,9 @@ import { canonical, og, twitter } from "@/lib/seo";
 
 export const Route = createFileRoute("/privacy-policy")({
   head: () => {
-    const title = "Privacy Policy — Cambay Crystal";
+    const title = "Privacy Policy — Cambay Kites";
     const description =
-      "How Cambay Crystal collects, uses, shares and protects your personal information when you use our website or make a purchase.";
+      "How Cambay Kites collects, uses, shares and protects your personal information when you use our website or make a purchase.";
     return {
       meta: [
         { title },
@@ -81,7 +81,7 @@ function PrivacyPage() {
         <h2>Links to Other Sites</h2>
         <p>
           Our website links to other websites that may collect personally identifiable information
-          about you. Cambay Crystal is not responsible for the privacy practices or content of those
+          about you. Cambay Kites is not responsible for the privacy practices or content of those
           linked websites.
         </p>
         <h2>Security Precautions</h2>

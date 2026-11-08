@@ -3,8 +3,8 @@ import { PageBanner } from "@/components/PageBanner";
 import { StaticPageLayout } from "@/components/site/StaticPageLayout";
 import { canonical, og, twitter } from "@/lib/seo";
 
-const TITLE = "Shipping Policy — Cambay Crystal";
-const DESC = "Cambay Crystal shipping policy: nationwide and global delivery via reputed courier services, shipped within 3-7 working days.";
+const TITLE = "Shipping Policy — Cambay Kites";
+const DESC = "Cambay Kites shipping policy: nationwide and global delivery via reputed courier services, shipped within 3-7 working days.";
 
 export const Route = createFileRoute("/shipping-policy")({
   head: () => ({
@@ -26,7 +26,7 @@ function ShippingPage() {
       <article className="prose-policy mx-auto max-w-3xl px-4 py-12">
         <p>All products are carefully packaged as we deliver products nationally and globally.</p>
         <p>
-          Cambay Crystal sends all packages via reputed courier services such as Fedex, Delhivery, Blue
+          Cambay Kites sends all packages via reputed courier services such as Fedex, Delhivery, Blue
           Dart, First Flight, India Post etc.
         </p>
         <p>Shipping charges would be applicable depending upon the location the order has been placed from.</p>

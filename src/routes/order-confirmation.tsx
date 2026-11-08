@@ -14,8 +14,8 @@ export const Route = createFileRoute("/order-confirmation")({
   }),
   head: () => ({
     meta: [
-      { title: "Order Confirmed — Cambay Crystal" },
-      { name: "description", content: "Your Cambay Crystal order has been placed successfully." },
+      { title: "Order Confirmed — Cambay Kites" },
+      { name: "description", content: "Your Cambay Kites order has been placed successfully." },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -40,12 +40,12 @@ function OrderConfirmationPage() {
   useEffect(() => {
     // Read confirmation data from sessionStorage (written by checkout.tsx)
     try {
-      const raw = sessionStorage.getItem("gajanan_order_confirm");
+      const raw = sessionStorage.getItem("cambay_kites_order_confirm");
       if (raw) {
         const parsed: ConfirmData = JSON.parse(raw);
         setConfirmData(parsed);
         // Clear after reading — it's a one-time use token
-        sessionStorage.removeItem("gajanan_order_confirm");
+        sessionStorage.removeItem("cambay_kites_order_confirm");
       } else if (urlOrderId) {
         // Fallback: use URL orderId if sessionStorage is unavailable
         setConfirmData({ orderId: urlOrderId });

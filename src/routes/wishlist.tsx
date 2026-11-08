@@ -8,8 +8,8 @@ import { Heart, ShoppingBag, Trash2 } from "lucide-react";
 export const Route = createFileRoute("/wishlist")({
   head: () => ({
     meta: [
-      { title: "Wishlist — Cambay Crystal" },
-      { name: "description", content: "Your saved crystals and gemstone bracelets on Cambay Crystal." },
+      { title: "Wishlist — Cambay Kites" },
+      { name: "description", content: "Your saved crystals and kite accessories on Cambay Kites." },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

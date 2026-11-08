@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL } from "@/config";
+import { CONTACT_EMAIL, CONTACT_PHONE } from "@/config";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageBanner } from "@/components/PageBanner";
 import { StaticPageLayout } from "@/components/site/StaticPageLayout";
@@ -6,9 +6,9 @@ import { canonical, og, twitter } from "@/lib/seo";
 
 export const Route = createFileRoute("/about-us")({
   head: () => {
-    const title = "About Us — Cambay Crystal | Khambhat's Authentic Gemstone Store";
+    const title = "About Us — Cambay Kites | Khambhat's Authentic Kite Makers";
     const description =
-      "Cambay Crystal is rooted in Khambhat — India's agate capital. Authentic healing crystals, gemstones & spiritual products since 2010. Direct from artisans.";
+      "Cambay Kites is rooted in Khambhat, Gujarat — crafting authentic paper patangs, tournament-grade Manja and Makar Sankranti festival kits since 2010.";
     return {
       meta: [
         { title },
@@ -25,69 +25,44 @@ export const Route = createFileRoute("/about-us")({
 function AboutPage() {
   return (
     <StaticPageLayout>
-      <PageBanner title="About Us" crumb="About Us" />
+      <PageBanner
+        title="About Cambay Kites"
+        crumb="About Us"
+        subtitle="Heritage craftsmanship, balanced flight, and the vibrant spirit of Uttarayan."
+      />
       <article className="prose-policy mx-auto max-w-3xl px-4 py-12">
         <h2>What We Do</h2>
         <p>
-          Cambay Crystal is a one stop destination for all your affordable Spiritual &amp; Holistic
-          Healing requirements. Our extensive product line includes everything from Reiki products,
-          Crystals, Healing stone accessories, Gem Trees, Angels, Yantras, Pyramids, Jap Malas,
-          precious and semi precious items, and much more each piece handcrafted with care and
-          authenticity.
+          Cambay Kites is India's dedicated online destination for authentic handcrafted kites, competition-grade Manja, and comprehensive festival kits. We cater to everyone from rooftop holiday flyers to tournament champion kite fighters, shipping direct from the artisan workshops of Gujarat and Bareilly.
         </p>
 
-        <h2>Rooted in Khambhat — India's Agate Capital</h2>
+        <h2>Rooted in Khambhat (Cambay), Gujarat</h2>
         <p>
-          Cambay Crystal is proudly based in Khambhat, Gujarat the historic heartland of agate and
-          gemstone craftsmanship. Khambhat has been the central hub for agate and healing stone
-          products for centuries. Nearly every agate product you find across India and around the
-          world passes through Khambhat, where generations of skilled artisans hand craft these
-          beautiful stones with unmatched expertise.
+          Khambhat (historically known as Cambay) has been a vital center of Indian handicraft, maritime commerce and festival culture for centuries. Every year, as winter winds announce the arrival of Makar Sankranti, our narrow lanes come alive with the rustle of tissue paper, the aroma of boiled rice paste, and the rhythmic balancing of seasoned bamboo canes (kamani).
         </p>
         <p>
-          Being rooted in Khambhat means we have direct access to the finest raw materials and
-          master craftspeople, allowing us to offer you authentic, high quality products at fair
-          prices without any middlemen.
+          By maintaining workshops right here in Khambhat, we directly preserve ancestral kite-making techniques while ensuring fair compensation for master artisans.
         </p>
 
-        <h2>Our Story</h2>
+        <h2>Our Core Offerings</h2>
+        <ul>
+          <li><strong>Traditional Indian Paper Kites:</strong> Hand-cut tissue paper Addhi, Pauni, Bana and Cheel patangs.</li>
+          <li><strong>Manja &amp; Flying Threads:</strong> 6-cord, 9-cord, 12-cord and 16-cord Surati and Bareilly glass-glazed cotton &amp; synthetic threads.</li>
+          <li><strong>Firki &amp; Reels:</strong> Smooth-bearing wooden charkhis and heavy-duty polymer reels.</li>
+          <li><strong>Ready-To-Fly Kits:</strong> Curated family and party packs containing kites, thread, and safety accessories.</li>
+          <li><strong>Wholesale &amp; Custom Branding:</strong> Supplying retail shops, event planners and corporate campaigns with custom-printed kites.</li>
+        </ul>
+
+        <h2>Quality &amp; Safe Delivery Commitment</h2>
         <p>
-          Cambay Crystal was founded in 2010 with a clear vision: to bring genuine, handcrafted
-          healing crystals and spiritual products to customers across India and the world. What
-          began as a local endeavour in Khambhat has grown into a trusted name that exports
-          products globally, reaching customers across continents who seek authentic healing stones
-          and spiritual accessories.
-        </p>
-        <p>
-          Over the years, we have built lasting relationships with artisans, wholesalers, and
-          individual customers alike always staying true to our commitment of quality,
-          authenticity, and affordability.
+          Paper kites are delicate by nature. To solve the age-old problem of transit tearing, Cambay Kites developed custom multi-layer corrugated box packaging. Every single order is padded, bound, and inspected before leaving our facility, ensuring your kites arrive pristine and ready to take to the skies.
         </p>
 
-        <h2>About Chunara Mayank</h2>
+        <h2>Contact Us</h2>
         <p>
-          Cambay Crystal is led by <strong>Chunara Mayank</strong>, whose deep roots in Khambhat's
-          gemstone industry have shaped the brand from its very beginning. With a hands on
-          understanding of every step from raw stone to finished product Mayank has built
-          Cambay Crystal on a foundation of trust, craftsmanship, and a genuine passion for healing
-          crystals. His dedication ensures that every product leaving our workshop meets the
-          highest standards of quality and authenticity.
-        </p>
-
-        <h2>Our Showroom &amp; Global Reach</h2>
-        <p>
-          Our showroom is located in Khambhat, Gujarat, where you are welcome to visit, touch,
-          and feel our products before making a purchase. Beyond our local presence, we ship
-          products nationwide across India and export to customers all over the world bringing
-          the finest of Khambhat's craftsmanship to every corner of the globe.
-        </p>
-
-        <h2>How to Make a Purchase</h2>
-        <p>
-          If you are looking for something specific or have a custom requirement, please write to
-          us at{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary underline">{CONTACT_EMAIL}</a>
-          . You are also welcome to visit our showroom in Khambhat, Gujarat.
+          Have questions or want to partner for wholesale distribution? Reach out to us at{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary font-semibold underline">{CONTACT_EMAIL}</a>
+          {" "}or call us at <strong>+91 {CONTACT_PHONE}</strong>.
         </p>
       </article>
     </StaticPageLayout>

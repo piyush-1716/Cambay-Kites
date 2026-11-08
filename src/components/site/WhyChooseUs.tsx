@@ -1,23 +1,23 @@
 import { Link } from "@tanstack/react-router";
-import { CheckCircle } from "lucide-react";
+import { CheckCircle, ArrowRight } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 
 const features = [
-  "100% Natural Gemstones",
-  "Carefully Handpicked",
-  "Premium Quality Finish",
-  "Secure Packaging",
-  "Trusted by Thousands",
-  "Affordable Pricing",
-  "Fast Shipping",
-  "Expert Customer Support",
+  "Crafted with Authentic Gujarat Bamboo",
+  "Balanced Aerodynamics for Effortless Flight",
+  "High Tensile Strength Glass-Coated Manja",
+  "Damage-Resistant Reinforced Packaging",
+  "Direct Artisan Sourcing with No Middlemen",
+  "Dedicated B2B Wholesale Pricing Tiers",
+  "Rapid Same-Day & Next-Day Dispatch",
+  "Friendly WhatsApp & Phone Customer Support",
 ] as const;
 
-const images = [
-  { src: "/images/homepage/gemologist-inspecting.jpg", alt: "Gemologist inspecting a gemstone" },
-  { src: "/images/homepage/bracelet-crafting.jpg", alt: "Artisan crafting a bracelet" },
-  { src: "/images/homepage/agate-polishing.jpg", alt: "Agate stone being polished" },
-  { src: "/images/homepage/stone-cutting.jpg", alt: "Precision stone cutting" },
+const highlightCards = [
+  { title: "Direct Artisan Workshops", desc: "Crafted in Khambhat, Bareilly & Surat", bg: "from-orange-500/20 to-red-500/10", border: "border-orange-500/30", emoji: "🏮" },
+  { title: "Zero Transit Damage", desc: "Reinforced corrugated kite protection", bg: "from-amber-500/20 to-yellow-500/10", border: "border-amber-500/30", emoji: "📦" },
+  { title: "Tested Wind Balance", desc: "True symmetrical spines for stability", bg: "from-emerald-500/20 to-teal-500/10", border: "border-emerald-500/30", emoji: "🪁" },
+  { title: "Festival-Scale Ready", desc: "Supplying 100,000+ kites each season", bg: "from-blue-500/20 to-indigo-500/10", border: "border-blue-500/30", emoji: "🚀" },
 ] as const;
 
 function FeatureItem({ text, index }: { text: string; index: number }) {
@@ -30,13 +30,10 @@ function FeatureItem({ text, index }: { text: string; index: number }) {
       style={{
         opacity: isVisible ? 1 : 0,
         transform: isVisible ? "translateY(0)" : "translateY(12px)",
-        transitionDelay: `${index * 80}ms`,
+        transitionDelay: `${index * 60}ms`,
       }}
     >
-      <CheckCircle
-        className="h-5 w-5 shrink-0"
-        style={{ color: "#3F5C45" }}
-      />
+      <CheckCircle className="h-5 w-5 shrink-0 text-primary" />
       <span className="text-sm sm:text-base font-medium text-foreground">
         {text}
       </span>
@@ -48,11 +45,11 @@ export function WhyChooseUs() {
   const { ref: sectionRef, isVisible: sectionVisible } = useScrollReveal();
 
   return (
-    <section className="bg-background py-12 sm:py-16">
+    <section className="bg-background py-14 sm:py-20 border-t border-border">
       <div className="max-w-7xl mx-auto px-4 lg:px-6">
         <div
           ref={sectionRef}
-          className="grid md:grid-cols-2 gap-8 lg:gap-16 items-center"
+          className="grid md:grid-cols-2 gap-10 lg:gap-16 items-center"
         >
           {/* Left column — text */}
           <div
@@ -62,11 +59,11 @@ export function WhyChooseUs() {
               transform: sectionVisible ? "translateX(0)" : "translateX(-30px)",
             }}
           >
-            <p className="text-xs sm:text-sm uppercase tracking-[0.3em] text-primary mb-2">
-              Why Choose Us
+            <p className="text-xs sm:text-sm uppercase tracking-[0.25em] text-primary font-bold mb-2">
+              The Cambay Difference
             </p>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold font-display mb-6 sm:mb-8 leading-tight">
-              Why Choose Cambay Crystal?
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display mb-6 sm:mb-8 leading-tight text-foreground">
+              Why Fly With Cambay Kites?
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -75,42 +72,41 @@ export function WhyChooseUs() {
               ))}
             </div>
 
-            <div className="mt-8 sm:mt-10">
+            <div className="mt-8 sm:mt-10 flex flex-wrap gap-4">
               <Link
                 to="/categories"
-                className="inline-flex items-center justify-center gap-2 rounded-full px-5 sm:px-6 py-3 text-sm sm:text-base font-medium min-h-[44px] transition-colors ease-out cursor-pointer"
-                style={{ backgroundColor: "#3F5C45", color: "#FFFFFF" }}
-                onMouseOver={(e) =>
-                  (e.currentTarget.style.backgroundColor = "#56785D")
-                }
-                onMouseOut={(e) =>
-                  (e.currentTarget.style.backgroundColor = "#3F5C45")
-                }
+                className="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm sm:text-base font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-md hover:shadow-lg"
               >
-                Explore Collection →
+                <span>Explore Catalog</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/kite-guide"
+                className="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm sm:text-base font-semibold border border-border bg-card text-foreground hover:bg-secondary transition-colors"
+              >
+                Read Buying Guide
               </Link>
             </div>
           </div>
 
-          {/* Right column — 2×2 image grid */}
+          {/* Right column — 2×2 highlight card grid */}
           <div
-            className="grid grid-cols-2 gap-2 sm:gap-3 transition-all duration-700 ease-out will-change-transform"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-4 transition-all duration-700 ease-out will-change-transform"
             style={{
               opacity: sectionVisible ? 1 : 0,
               transform: sectionVisible ? "translateX(0)" : "translateX(30px)",
             }}
           >
-            {images.map((img) => (
+            {highlightCards.map((card) => (
               <div
-                key={img.src}
-                className="group aspect-square rounded-xl overflow-hidden"
+                key={card.title}
+                className={`p-6 rounded-2xl bg-gradient-to-br ${card.bg} border ${card.border} backdrop-blur-sm shadow-sm hover:shadow-md transition-all flex flex-col justify-between min-h-[160px]`}
               >
-                <img
-                  src={img.src}
-                  alt={img.alt}
-                  loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out will-change-transform"
-                />
+                <div className="text-3xl mb-3">{card.emoji}</div>
+                <div>
+                  <h3 className="font-bold text-foreground text-base mb-1">{card.title}</h3>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{card.desc}</p>
+                </div>
               </div>
             ))}
           </div>

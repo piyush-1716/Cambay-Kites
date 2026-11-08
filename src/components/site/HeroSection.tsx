@@ -62,9 +62,13 @@ export function HeroSection() {
           {/* Image half */}
           <div className="flex-1 relative min-h-[220px] sm:min-h-full bg-slate-50 overflow-hidden">
             <img
-              src="https://images.unsplash.com/photo-1607344645866-009c320c5ab8?w=800&auto=format&fit=crop&q=80"
+              src="/images/homepage/maharana-heritage-manja.jpg"
               alt="Maharana Heritage Manja Wooden Charkhi Reel"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src =
+                  "https://hdzresjxhnakbzcmzqbr.supabase.co/storage/v1/object/public/products/maharana-heritage-manja-reel.jpg";
+              }}
             />
             <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-white/80 via-transparent to-transparent pointer-events-none" />
             <div className="absolute top-3 right-3 bg-[#16202E]/80 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-full">

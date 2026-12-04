@@ -1,0 +1,106 @@
+/**
+ * backend/src/controllers/admin.controller.js — admin-only product & order management.
+ * Mounted behind requireAuth + requireAdmin (see routes/admin.routes.js).
+ */
+
+import { supabase } from "../lib/supabase.js";
+
+const PRODUCT_BUCKET = process.env.PRODUCT_BUCKET || "products";
+const ORDER_STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancelled"];
+
+// Only these columns can be written; anything else in the body is ignored.
+const PRODUCT_FIELDS = [
+  "title", "slug", "description", "price", "old_price", "image_url", "category_id",
+  "available", "bestseller", "kite_size", "kite_type", "manja_cord", "is_combo", "min_wholesale_qty",
+];
+
+const slugify = (s) => s.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-");
+
+function pickProduct(body, { partial }) {
+  const out = {};
+  for (const k of PRODUCT_FIELDS) if (body[k] !== undefined) out[k] = body[k] === "" ? null : body[k];
+  if (!partial) {
+    if (!out.title || !(Number(out.price) >= 0) || !out.image_url) return { error: "title, price and image_url are required" };
+    out.slug = out.slug || slugify(out.title);
+  }
+  if (out.price !== undefined && !(Number(out.price) >= 0)) return { error: "price must be a number >= 0" };
+  return { data: out };
+}
+
+const fail = (res, error) => res.status(error.code === "23505" ? 409 : 500).json({ error: error.message });
+
+// ── Products ──────────────────────────────────────────────────────────────────
+
+export async function listProducts(_req, res, next) {
+  try {
+    const { data, error } = await supabase
+      .from("products").select("*, categories(id, name, slug)").order("id", { ascending: false });
+    if (error) return fail(res, error);
+    res.json(data);
+  } catch (e) { next(e); }
+}
+
+export async function createProduct(req, res, next) {
+  try {
+    const { data, error: bad } = pickProduct(req.body, { partial: false });
+    if (bad) return res.status(400).json({ error: bad });
+    const { data: row, error } = await supabase.from("products").insert(data).select().single();
+    if (error) return fail(res, error);
+    res.status(201).json(row);
+  } catch (e) { next(e); }
+}
+
+export async function updateProduct(req, res, next) {
+  try {
+    const { data, error: bad } = pickProduct(req.body, { partial: true });
+    if (bad) return res.status(400).json({ error: bad });
+    const { data: row, error } = await supabase.from("products").update(data).eq("id", req.params.id).select().single();
+    if (error) return fail(res, error);
+    res.json(row);
+  } catch (e) { next(e); }
+}
+
+export async function deleteProduct(req, res, next) {
+  try {
+    // order_items.product_id is ON DELETE SET NULL, so past orders keep their title/price snapshot.
+    const { error } = await supabase.from("products").delete().eq("id", req.params.id);
+    if (error) return fail(res, error);
+    res.json({ success: true });
+  } catch (e) { next(e); }
+}
+
+/** POST /api/admin/upload-url { filename } → signed URL so the browser uploads straight to Storage. */
+export async function createUploadUrl(req, res, next) {
+  try {
+    const ext = String(req.body.filename ?? "").split(".").pop().toLowerCase();
+    if (!["jpg", "jpeg", "png", "webp"].includes(ext)) return res.status(400).json({ error: "Only jpg, png or webp images" });
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { data, error } = await supabase.storage.from(PRODUCT_BUCKET).createSignedUploadUrl(path);
+    if (error) return fail(res, error);
+    res.json({ path, token: data.token, bucket: PRODUCT_BUCKET });
+  } catch (e) { next(e); }
+}
+
+// ── Orders ────────────────────────────────────────────────────────────────────
+
+/** GET /api/admin/orders?status= — shortcut: no pagination (capped at 500), add it when orders grow. */
+export async function listOrders(req, res, next) {
+  try {
+    let q = supabase.from("orders").select("*, order_items(id, title, qty, price, size, slug)")
+      .order("created_at", { ascending: false }).limit(500);
+    if (req.query.status) q = q.eq("status", req.query.status);
+    const { data, error } = await q;
+    if (error) return fail(res, error);
+    res.json(data);
+  } catch (e) { next(e); }
+}
+
+export async function setOrderStatus(req, res, next) {
+  try {
+    const { status } = req.body;
+    if (!ORDER_STATUSES.includes(status)) return res.status(400).json({ error: `status must be one of ${ORDER_STATUSES.join(", ")}` });
+    const { error } = await supabase.from("orders").update({ status }).eq("id", req.params.id);
+    if (error) return fail(res, error);
+    res.json({ success: true });
+  } catch (e) { next(e); }
+}

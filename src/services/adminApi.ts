@@ -1,0 +1,42 @@
+/** Admin API calls. Every request carries the admin's Supabase JWT; the backend enforces the role. */
+import { supabase } from "@/lib/supabase";
+import type { ApiProduct } from "./api";
+
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:3001";
+
+async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const { data } = await supabase.auth.getSession();
+  const res = await fetch(`${BASE_URL}/api/admin${path}`, {
+    method,
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token ?? ""}` },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(json?.error ?? `Request failed (${res.status})`);
+  return json as T;
+}
+
+export type AdminProduct = Omit<ApiProduct, "gallery" | "img"> & { categories?: { id: number; name: string } | null };
+export type AdminOrder = {
+  id: number; status: string; created_at: string; first_name: string; last_name: string; email: string; phone: string;
+  address: string; city: string; state: string; pin: string; notes: string | null;
+  subtotal: number; shipping: number; total: number; payment_method: string;
+  order_items: Array<{ id: number; title: string; qty: number; price: number; size: string | null }>;
+};
+
+export const adminApi = {
+  products: () => call<AdminProduct[]>("/products"),
+  saveProduct: (id: number | null, p: Record<string, unknown>) =>
+    id ? call<AdminProduct>(`/products/${id}`, "PATCH", p) : call<AdminProduct>("/products", "POST", p),
+  deleteProduct: (id: number) => call<{ success: boolean }>(`/products/${id}`, "DELETE"),
+  orders: (status = "") => call<AdminOrder[]>(`/orders${status ? `?status=${status}` : ""}`),
+  setOrderStatus: (id: number, status: string) => call<{ success: boolean }>(`/orders/${id}/status`, "PATCH", { status }),
+
+  /** Uploads via a backend-signed URL and returns the storage path to save as image_url. */
+  async uploadImage(file: File): Promise<string> {
+    const { path, token, bucket } = await call<{ path: string; token: string; bucket: string }>("/upload-url", "POST", { filename: file.name });
+    const { error } = await supabase.storage.from(bucket).uploadToSignedUrl(path, token, file);
+    if (error) throw new Error(error.message);
+    return path;
+  },
+};

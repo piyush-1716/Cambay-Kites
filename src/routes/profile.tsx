@@ -5,6 +5,7 @@ import DOMPurify from "dompurify";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useAuth } from "@/lib/auth";
+import { AUTH_ENABLED } from "@/config/features";
 import { getOrdersByUser } from "@/services/api";
 import {
   User,
@@ -254,6 +255,30 @@ function ProfilePage() {
     });
 
   // ── Auth gate ─────────────────────────────────────────────────────────────
+
+  // Accounts are switched off (config/features.ts): point visitors to order tracking instead.
+  if (!AUTH_ENABLED) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Header />
+        <main className="flex-1 flex items-center justify-center px-4 py-16">
+          <div className="max-w-md w-full text-center">
+            <h1 className="text-2xl font-semibold mb-2">Accounts are not available right now</h1>
+            <p className="text-muted-foreground text-sm mb-8">
+              You can shop without an account. To check an order, use order tracking with your Order ID and email.
+            </p>
+            <Link
+              to="/order-tracking"
+              className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground rounded-full px-8 py-3 text-sm font-semibold hover:bg-primary/90 transition-colors"
+            >
+              Track your order
+            </Link>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (!isLoggedIn) {
     return (

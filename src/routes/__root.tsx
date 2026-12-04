@@ -8,6 +8,7 @@ import {
 
 import { CartSidebar } from "@/components/site/CartSidebar";
 import { LoginModal } from "@/components/site/LoginModal";
+import { AUTH_ENABLED } from "@/config/features";
 import { CartProvider } from "@/lib/cart";
 import { AuthProvider } from "@/lib/auth";
 import { WishlistProvider } from "@/lib/wishlist";
@@ -86,7 +87,8 @@ function RootComponent() {
           <AuthProvider>
             <Outlet />
             <CartSidebar />
-            <LoginModal />
+            {/* Login popup is only mounted when login is enabled (config/features.ts) */}
+            {AUTH_ENABLED && <LoginModal />}
             <Toaster position="bottom-left" richColors />
           </AuthProvider>
         </CartProvider>

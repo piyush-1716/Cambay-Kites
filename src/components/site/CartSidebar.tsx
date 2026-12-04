@@ -1,5 +1,6 @@
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
+import { AUTH_ENABLED } from "@/config/features";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Minus, Plus, Trash2, ShoppingBag, X, ArrowRight } from "lucide-react";
 import { useEffect } from "react";
@@ -178,7 +179,8 @@ export function CartSidebar() {
             </div>
 
             {/* Checkout button */}
-            {isLoggedIn ? (
+            {/* Guest checkout: login is only required when AUTH_ENABLED (see config/features.ts) */}
+            {!AUTH_ENABLED || isLoggedIn ? (
               <Link
                 to="/checkout"
                 onClick={closeSidebar}

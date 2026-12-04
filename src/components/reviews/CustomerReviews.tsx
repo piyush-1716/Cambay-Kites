@@ -7,6 +7,7 @@ import { ReviewCard } from "./ReviewCard";
 import { ReviewModal } from "./ReviewModal";
 import { PhotoLightboxModal } from "./PhotoLightboxModal";
 import { fetchReviews, type ApiReview } from "@/services/api";
+import { AUTH_ENABLED } from "@/config/features";
 
 interface CustomerReviewsProps {
   productId: number;
@@ -113,14 +114,17 @@ export function CustomerReviews({
 
           {/* Action Buttons following site theme */}
           <div className="flex items-center gap-3 flex-wrap">
-            <button
-              type="button"
-              onClick={() => setReviewModalOpen(true)}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98]"
-            >
-              <PenLine className="w-4 h-4" />
-              Write a review
-            </button>
+            {/* Reviews need a logged-in verified buyer, so hide while AUTH_ENABLED is false */}
+            {AUTH_ENABLED && (
+              <button
+                type="button"
+                onClick={() => setReviewModalOpen(true)}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98]"
+              >
+                <PenLine className="w-4 h-4" />
+                Write a review
+              </button>
+            )}
             <Link
               to="/contact-us"
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground text-sm font-medium transition-all active:scale-[0.98]"
@@ -216,7 +220,7 @@ export function CustomerReviews({
                   >
                     Show all reviews
                   </button>
-                ) : (
+                ) : AUTH_ENABLED ? (
                   <button
                     type="button"
                     onClick={() => setReviewModalOpen(true)}
@@ -224,7 +228,7 @@ export function CustomerReviews({
                   >
                     Write the first review
                   </button>
-                )}
+                ) : null}
               </div>
             </div>
           ) : (

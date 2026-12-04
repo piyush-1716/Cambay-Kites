@@ -10,6 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
+import { AUTH_ENABLED } from "@/config/features";
 import { ShieldCheck, Truck, CreditCard, Lock, AlertCircle } from "lucide-react";
 import DOMPurify from "dompurify";
 import {
@@ -227,9 +228,10 @@ function CheckoutPage() {
     }
   }, [user, setValue]);
 
-  // Show login modal if not logged in
+  // Show login modal if not logged in — only when login is enabled (config/features.ts).
+  // Guests check out with the details typed into the form; userId is sent as null.
   useEffect(() => {
-    if (!isLoggedIn) {
+    if (AUTH_ENABLED && !isLoggedIn) {
       showLoginModal(() => navigate({ to: "/checkout" }));
     }
   }, [isLoggedIn, showLoginModal, navigate]);
@@ -505,7 +507,7 @@ function CheckoutPage() {
 
   // ── Auth gate ─────────────────────────────────────────────────────────────
 
-  if (!isLoggedIn) {
+  if (AUTH_ENABLED && !isLoggedIn) {
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <Header />

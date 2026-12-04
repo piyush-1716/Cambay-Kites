@@ -6,6 +6,7 @@ import { PageBanner } from "@/components/PageBanner";
 import { StaticPageLayout } from "@/components/site/StaticPageLayout";
 import { trackOrder } from "@/services/api";
 import { useAuth } from "@/lib/auth";
+import { AUTH_ENABLED } from "@/config/features";
 import { Search, Package, CheckCircle2, Clock, Truck, XCircle, Loader2, AlertCircle, RotateCcw } from "lucide-react";
 
 export const Route = createFileRoute("/order-tracking")({
@@ -218,7 +219,9 @@ function OrderTrackingPage() {
   // Determine if this is an actionable status that needs special handling
   const isActionableStatus = order && statusCfg && statusCfg.actionable;
 
-  if (!isLoggedIn) {
+  // Login wall only when AUTH_ENABLED. Guests track with Order ID + billing email
+  // (backend /api/orders/track works without a user id).
+  if (AUTH_ENABLED && !isLoggedIn) {
     return (
       <StaticPageLayout>
         <PageBanner title="Order Tracking" crumb="Order Tracking" />

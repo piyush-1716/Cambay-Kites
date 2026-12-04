@@ -1,0 +1,25 @@
+# Schema Overview
+
+Reconstructed from the SQL scripts in the repo on 2026-12-05 — **not compared against the live database**. 
+Most complete scripts: `../../sql queries/cambay_kites_setup.sql` and `../../sql queries/database schema.sql`. Verify against Supabase before relying on column details, then keep this file updated via the changelog.
+
+| Table | Purpose | Notes |
+|---|---|---|
+| `categories` | Product categories | has `available`, `home` (show on home) |
+| `products` | Catalogue | `slug`, `price`, `available`, `bestseller` |
+| `product_images` | Extra gallery images per product | |
+| `orders` | One row per order | billing fields, `subtotal/shipping/total`, `status`, `payment_*`; **`user_id` nullable → guest orders allowed** |
+| `order_items` | Line items | snapshot of title/price/qty/size |
+| `payment_attempts` | Each Razorpay attempt | linked to `orders` |
+| `profiles` / `users` / `customers` / `users_legacy` | User data (auth-related) | only used when login is enabled |
+| `reviews` / `review_images` | Customer reviews | verified buyers only |
+| `contact_submissions` | Contact form | |
+| `special_inquiries` | Special/bulk enquiries | |
+| `wholesale_tiers`, `discount_codes` | Pricing helpers | |
+| `carts` / `cart_items` | Saved carts | |
+| `stones`, `product_stones` | Legacy (GajananGems) | likely unused |
+
+Edge function: `../functions/send-order-email`.
+
+## Order status flow
+`payment_pending → (paid/confirmed) → shipped → delivered`, or `payment_failed` / `payment_cancelled`. Client may only set the last two; paid status is set by the server after payment verification.

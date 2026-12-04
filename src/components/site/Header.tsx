@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
 import { useAuth } from "@/lib/auth";
+import { AUTH_ENABLED } from "@/config/features";
 import { supabase } from "@/lib/supabase";
 import { normaliseProductForSearch, type SearchResult } from "@/lib/search";
 import { CONTACT_PHONE, WHATSAPP_NUMBER } from "@/config";
@@ -271,8 +272,8 @@ export function Header() {
             )}
           </Link>
 
-          {/* User Account / Login */}
-          {isLoggedIn ? (
+          {/* User Account / Login — hidden while AUTH_ENABLED is false (config/features.ts) */}
+          {!AUTH_ENABLED ? null : isLoggedIn ? (
             <Link
               to="/profile"
               className="p-1 flex items-center gap-1.5"

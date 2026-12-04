@@ -3,6 +3,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
+import { AUTH_ENABLED } from "@/config/features";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 
 import { canonical, noindex } from "@/lib/seo";
@@ -88,7 +89,8 @@ function CartPage() {
               <div className="border-t border-border pt-4 flex justify-between font-semibold text-lg">
                 <span>Total</span><span>₹{total.toLocaleString()}</span>
               </div>
-              {isLoggedIn ? (
+              {/* Guest checkout: login is only required when AUTH_ENABLED (see config/features.ts) */}
+              {!AUTH_ENABLED || isLoggedIn ? (
                 <Link to="/checkout" className="block text-center bg-primary text-primary-foreground rounded-full py-3 text-sm font-medium hover:bg-primary/90">
                   Proceed to Checkout
                 </Link>

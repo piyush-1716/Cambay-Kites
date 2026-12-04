@@ -33,11 +33,11 @@ export function TrustBar() {
           {trustItems.map((item) => {
             const Content = (
               <div className="flex items-start gap-3.5 p-2 rounded-xl">
-                <div className="h-10 w-10 rounded-full flex items-center justify-center shrink-0 bg-sky-100 text-[#2E8CDF] mt-0.5">
+                <div className="h-10 w-10 rounded-full flex items-center justify-center shrink-0 bg-orange-100 text-[#E8590C] mt-0.5">
                   <item.icon className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#16202E] leading-tight">
+                  <h3 className="text-sm font-bold text-[#2B1B17] leading-tight">
                     {item.title}
                   </h3>
                   <p className="text-xs text-[#4A5460] mt-1 leading-relaxed">

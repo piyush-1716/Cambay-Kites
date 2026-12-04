@@ -112,7 +112,7 @@ function FestivalCollectionsPage() {
           </div>
 
           {/* Makar Sankranti */}
-          <div className="rounded-3xl p-8 sm:p-10 bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-600 text-white flex flex-col justify-between shadow-xl min-h-[360px] relative overflow-hidden">
+          <div className="rounded-3xl p-8 sm:p-10 bg-gradient-to-br from-emerald-600 via-teal-600 to-orange-600 text-white flex flex-col justify-between shadow-xl min-h-[360px] relative overflow-hidden">
             <div className="relative z-10">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold uppercase tracking-wider backdrop-blur-md mb-4">
                 <Sparkles className="h-3.5 w-3.5 text-yellow-300" />

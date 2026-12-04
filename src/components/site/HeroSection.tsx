@@ -6,7 +6,7 @@ export function HeroSection() {
     <section className="max-w-7xl mx-auto px-4 lg:px-6 pt-5 pb-8">
       {/* Authentic Title matching PatangDori */}
       <h1
-        className="text-[19px] sm:text-[22px] font-bold text-[#16202E] tracking-tight mb-4"
+        className="text-[19px] sm:text-[22px] font-bold text-[#2B1B17] tracking-tight mb-4"
         style={{ fontFamily: "var(--font-display)" }}
       >
         Kite shop and manja shop online — Cambay Kites
@@ -29,7 +29,7 @@ export function HeroSection() {
               </div>
 
               <h2
-                className="text-xl sm:text-2xl font-extrabold text-[#16202E] leading-snug tracking-tight mb-3 group-hover:text-[#2E8CDF] transition-colors"
+                className="text-xl sm:text-2xl font-extrabold text-[#2B1B17] leading-snug tracking-tight mb-3 group-hover:text-[#E8590C] transition-colors"
                 style={{ fontFamily: "var(--font-display)" }}
               >
                 Beat Chinese Manja — Maharana Heritage Manja
@@ -37,15 +37,15 @@ export function HeroSection() {
 
               <ul className="space-y-2 mb-6 text-xs sm:text-[13.5px] font-medium text-[#4A5460]">
                 <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#2E8CDF] shrink-0" />
+                  <Check className="h-4 w-4 text-[#E8590C] shrink-0" />
                   <span>Tournament Quality — Super Diamond Sharp</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#2E8CDF] shrink-0" />
+                  <Check className="h-4 w-4 text-[#E8590C] shrink-0" />
                   <span>6, 9, 12 & 16 Cord pure cotton thread</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#2E8CDF] shrink-0" />
+                  <Check className="h-4 w-4 text-[#E8590C] shrink-0" />
                   <span>1000m to 6000m length on seasoned wooden charkhi</span>
                 </li>
               </ul>
@@ -71,7 +71,7 @@ export function HeroSection() {
               }}
             />
             <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-white/80 via-transparent to-transparent pointer-events-none" />
-            <div className="absolute top-3 right-3 bg-[#16202E]/80 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+            <div className="absolute top-3 right-3 bg-[#2B1B17]/80 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
               From ₹650
             </div>
           </div>
@@ -86,12 +86,12 @@ export function HeroSection() {
           {/* Text half */}
           <div className="flex-1 p-6 sm:p-8 flex flex-col justify-between z-10 bg-white/95 sm:bg-transparent">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 text-[#1B6FBF] text-xs font-bold mb-3 border border-sky-200">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 text-[#C2410C] text-xs font-bold mb-3 border border-orange-200">
                 <span>🪁 Ready To Fly Kits</span>
               </div>
 
               <h2
-                className="text-xl sm:text-2xl font-extrabold text-[#16202E] leading-snug tracking-tight mb-3 group-hover:text-[#2E8CDF] transition-colors"
+                className="text-xl sm:text-2xl font-extrabold text-[#2B1B17] leading-snug tracking-tight mb-3 group-hover:text-[#E8590C] transition-colors"
                 style={{ fontFamily: "var(--font-display)" }}
               >
                 Enjoy Your First Flight — Starter Pack of 10 Kites
@@ -99,15 +99,15 @@ export function HeroSection() {
 
               <ul className="space-y-2 mb-6 text-xs sm:text-[13.5px] font-medium text-[#4A5460]">
                 <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#2E8CDF] shrink-0" />
+                  <Check className="h-4 w-4 text-[#E8590C] shrink-0" />
                   <span>5 Addhi Patang + 5 Manjoli Patang</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#2E8CDF] shrink-0" />
+                  <Check className="h-4 w-4 text-[#E8590C] shrink-0" />
                   <span>Crafted with seasoned bamboo spines & German butter paper</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#2E8CDF] shrink-0" />
+                  <Check className="h-4 w-4 text-[#E8590C] shrink-0" />
                   <span>Heavy-duty rigid corrugated packing (Zero-Damage Guarantee)</span>
                 </li>
               </ul>

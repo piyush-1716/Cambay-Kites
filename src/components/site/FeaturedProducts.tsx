@@ -22,7 +22,7 @@ function ProductCard({ p }: { p: Product }) {
   };
 
   return (
-    <div className="group bg-white rounded-xl border border-slate-200 hover:border-sky-300 hover:shadow-lg transition-all duration-200 flex flex-col overflow-hidden">
+    <div className="group bg-white rounded-xl border border-slate-200 hover:border-orange-300 hover:shadow-lg transition-all duration-200 flex flex-col overflow-hidden">
       <Link to="/product/$slug" params={{ slug: p.slug }} className="block relative aspect-square overflow-hidden bg-slate-50">
         <img
           src={p.img}
@@ -78,7 +78,7 @@ function ProductCard({ p }: { p: Product }) {
           <Link
             to="/product/$slug"
             params={{ slug: p.slug }}
-            className="text-xs sm:text-[13.5px] font-semibold text-[#16202E] hover:text-[#2E8CDF] line-clamp-2 leading-snug transition-colors"
+            className="text-xs sm:text-[13.5px] font-semibold text-[#2B1B17] hover:text-[#E8590C] line-clamp-2 leading-snug transition-colors"
           >
             {p.name}
           </Link>
@@ -88,7 +88,7 @@ function ProductCard({ p }: { p: Product }) {
         <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
           <div className="flex flex-col">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-base sm:text-lg font-bold text-[#16202E]">
+              <span className="text-base sm:text-lg font-bold text-[#2B1B17]">
                 ₹{p.price}
               </span>
               {p.old && (
@@ -151,7 +151,7 @@ export function FeaturedProducts() {
         <div className="flex items-end justify-between mb-6 pb-2 border-b border-slate-200">
           <div>
             <h2
-              className="text-xl sm:text-2xl font-bold text-[#16202E]"
+              className="text-xl sm:text-2xl font-bold text-[#2B1B17]"
               style={{ fontFamily: "var(--font-display)" }}
             >
               Manja and dor — kite flying thread
@@ -163,7 +163,7 @@ export function FeaturedProducts() {
           <Link
             to="/category/$slug"
             params={{ slug: "manja-threads" }}
-            className="text-xs sm:text-sm font-bold text-[#2E8CDF] hover:text-[#1B6FBF] whitespace-nowrap"
+            className="text-xs sm:text-sm font-bold text-[#E8590C] hover:text-[#C2410C] whitespace-nowrap"
           >
             View all thread →
           </Link>
@@ -189,7 +189,7 @@ export function FeaturedProducts() {
         <div className="flex items-end justify-between mb-6 pb-2 border-b border-slate-200">
           <div>
             <h2
-              className="text-xl sm:text-2xl font-bold text-[#16202E]"
+              className="text-xl sm:text-2xl font-bold text-[#2B1B17]"
               style={{ fontFamily: "var(--font-display)" }}
             >
               Kites — patang
@@ -201,7 +201,7 @@ export function FeaturedProducts() {
           <Link
             to="/category/$slug"
             params={{ slug: "kites" }}
-            className="text-xs sm:text-sm font-bold text-[#2E8CDF] hover:text-[#1B6FBF] whitespace-nowrap"
+            className="text-xs sm:text-sm font-bold text-[#E8590C] hover:text-[#C2410C] whitespace-nowrap"
           >
             View all kites →
           </Link>
@@ -227,7 +227,7 @@ export function FeaturedProducts() {
         <div className="flex items-end justify-between mb-6 pb-2 border-b border-slate-200">
           <div>
             <h2
-              className="text-xl sm:text-2xl font-bold text-[#16202E]"
+              className="text-xl sm:text-2xl font-bold text-[#2B1B17]"
               style={{ fontFamily: "var(--font-display)" }}
             >
               Kite flying accessories & firkis
@@ -239,7 +239,7 @@ export function FeaturedProducts() {
           <Link
             to="/category/$slug"
             params={{ slug: "accessories" }}
-            className="text-xs sm:text-sm font-bold text-[#2E8CDF] hover:text-[#1B6FBF] whitespace-nowrap"
+            className="text-xs sm:text-sm font-bold text-[#E8590C] hover:text-[#C2410C] whitespace-nowrap"
           >
             View accessories →
           </Link>

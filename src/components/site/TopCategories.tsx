@@ -13,7 +13,7 @@ export function TopCategories() {
       <div className="max-w-7xl mx-auto px-4 lg:px-6">
         <div className="text-center mb-8">
           <h2
-            className="text-2xl sm:text-3xl font-bold text-[#16202E]"
+            className="text-2xl sm:text-3xl font-bold text-[#2B1B17]"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Explore Kite & Manja Categories
@@ -41,7 +41,7 @@ export function TopCategories() {
                 params={{ slug: c.slug }}
                 className="group flex flex-col items-center w-24 sm:w-32 text-center"
               >
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-[#F4FBFE] border-2 border-slate-200 group-hover:border-[#2E8CDF] group-hover:shadow-lg transition-all duration-300 p-0.5">
+                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-[#F4FBFE] border-2 border-slate-200 group-hover:border-[#E8590C] group-hover:shadow-lg transition-all duration-300 p-0.5">
                   <img
                     src={c.img}
                     alt={c.name}
@@ -49,7 +49,7 @@ export function TopCategories() {
                     className="w-full h-full object-cover rounded-full group-hover:scale-108 transition-transform duration-300"
                   />
                 </div>
-                <span className="mt-2.5 text-xs sm:text-sm font-semibold text-[#16202E] group-hover:text-[#2E8CDF] transition-colors leading-tight">
+                <span className="mt-2.5 text-xs sm:text-sm font-semibold text-[#2B1B17] group-hover:text-[#E8590C] transition-colors leading-tight">
                   {c.name}
                 </span>
               </Link>

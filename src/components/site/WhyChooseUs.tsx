@@ -8,7 +8,7 @@ export function WhyChooseUs() {
       <div className="max-w-7xl mx-auto px-4 lg:px-6">
         <div className="text-center max-w-2xl mx-auto mb-10">
           <h2
-            className="text-2xl sm:text-3xl font-bold text-[#16202E]"
+            className="text-2xl sm:text-3xl font-bold text-[#2B1B17]"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Why Cambay Kites?
@@ -22,17 +22,17 @@ export function WhyChooseUs() {
           {/* Card 1 */}
           <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between">
             <div>
-              <div className="h-10 w-10 rounded-full bg-sky-100 text-[#2E8CDF] flex items-center justify-center mb-4">
+              <div className="h-10 w-10 rounded-full bg-orange-100 text-[#E8590C] flex items-center justify-center mb-4">
                 <ShieldCheck className="h-5 w-5" />
               </div>
-              <h3 className="text-base font-bold text-[#16202E] mb-2">
+              <h3 className="text-base font-bold text-[#2B1B17] mb-2">
                 Curated Directly from Master Workshops
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 We source directly from seasoned coaters in Khambhat, Bareilly, and Surat. You receive freshly coated tournament batches with optimal glass sharpness, not stale warehouse surplus.
               </p>
             </div>
-            <div className="mt-4 pt-4 border-t border-slate-100 text-xs font-semibold text-[#2E8CDF]">
+            <div className="mt-4 pt-4 border-t border-slate-100 text-xs font-semibold text-[#E8590C]">
               0% Plastic Nylon • 100% Legal Cotton
             </div>
           </div>
@@ -43,7 +43,7 @@ export function WhyChooseUs() {
               <div className="h-10 w-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
                 <MessageCircle className="h-5 w-5" />
               </div>
-              <h3 className="text-base font-bold text-[#16202E] mb-2">
+              <h3 className="text-base font-bold text-[#2B1B17] mb-2">
                 Honest WhatsApp Flyer Support
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -68,7 +68,7 @@ export function WhyChooseUs() {
               <div className="h-10 w-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
                 <PackageCheck className="h-5 w-5" />
               </div>
-              <h3 className="text-base font-bold text-[#16202E] mb-2">
+              <h3 className="text-base font-bold text-[#2B1B17] mb-2">
                 Rigid Damage-Proof Packaging
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">

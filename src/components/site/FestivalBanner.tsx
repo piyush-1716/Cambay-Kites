@@ -5,9 +5,9 @@ import { CONTACT_PHONE } from "@/config";
 export function FestivalBanner() {
   return (
     <section className="max-w-7xl mx-auto px-4 lg:px-6 my-8">
-      <div className="rounded-2xl bg-[#16202E] text-white p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-md border border-slate-800">
+      <div className="rounded-2xl bg-[#2B1B17] text-white p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-md border border-slate-800">
         <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-900/60 text-sky-300 text-xs font-semibold mb-3 border border-sky-700/50">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-900/60 text-orange-300 text-xs font-semibold mb-3 border border-orange-700/50">
             <span>✨ Makar Sankranti & Uttarayan Bulk Booking</span>
           </div>
 
@@ -25,7 +25,7 @@ export function FestivalBanner() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to="/wholesale"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2E8CDF] hover:bg-[#1B6FBF] text-white font-bold text-xs sm:text-sm transition-colors shadow-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#E8590C] hover:bg-[#C2410C] text-white font-bold text-xs sm:text-sm transition-colors shadow-sm"
             >
               <Package className="h-4 w-4" />
               <span>Wholesale Pricing Tiers</span>

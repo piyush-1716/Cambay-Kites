@@ -32,7 +32,7 @@ export function KiteGuide() {
       <div className="max-w-4xl mx-auto px-4 lg:px-6">
         <div className="text-center mb-10">
           <h2
-            className="text-2xl sm:text-3xl font-bold text-[#16202E]"
+            className="text-2xl sm:text-3xl font-bold text-[#2B1B17]"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Questions flyers ask
@@ -51,11 +51,11 @@ export function KiteGuide() {
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
                   className="w-full flex items-center justify-between gap-4 text-left group"
                 >
-                  <h3 className="text-sm sm:text-base font-bold text-[#16202E] group-hover:text-[#2E8CDF] transition-colors">
+                  <h3 className="text-sm sm:text-base font-bold text-[#2B1B17] group-hover:text-[#E8590C] transition-colors">
                     {faq.q}
                   </h3>
                   <ChevronDown
-                    className={`h-5 w-5 text-slate-400 group-hover:text-[#2E8CDF] transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180 text-[#2E8CDF]" : ""
+                    className={`h-5 w-5 text-slate-400 group-hover:text-[#E8590C] transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180 text-[#E8590C]" : ""
                       }`}
                   />
                 </button>

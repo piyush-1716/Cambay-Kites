@@ -123,10 +123,10 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-xs">
       {/* Top Announcement Bar — PatangDori Clean Style */}
-      <div className="bg-[#16202E] text-slate-100 text-[12px] sm:text-[13px] py-1.5 px-4 font-normal tracking-wide">
+      <div className="bg-[#2B1B17] text-slate-100 text-[12px] sm:text-[13px] py-1.5 px-4 font-normal tracking-wide">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 truncate">
-            <span className="font-medium text-sky-400">🪁 Free Shipping Across India</span>
+            <span className="font-medium text-orange-400">🪁 Free Shipping Across India</span>
             <span className="text-slate-400 hidden md:inline">|</span>
             <span className="hidden md:inline text-slate-300">Orders above ₹499 packed in rigid box cartons</span>
             <span className="text-slate-400 hidden sm:inline">|</span>
@@ -165,8 +165,8 @@ export function Header() {
         {/* Brand Logo & Tagline */}
         <Link to="/" className="flex flex-col shrink-0 group">
           <div className="flex items-center gap-1.5">
-            <span className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#16202E]" style={{ fontFamily: "var(--font-display)" }}>
-              Cambay<span className="text-[#2E8CDF]">Kites</span>
+            <span className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#2B1B17]" style={{ fontFamily: "var(--font-display)" }}>
+              Cambay<span className="text-[#E8590C]">Kites</span>
             </span>
             <span className="text-xl">🪁</span>
           </div>
@@ -186,12 +186,12 @@ export function Header() {
                 setSearchOpen(true);
               }}
               onFocus={() => setSearchOpen(true)}
-              className="w-full bg-[#F4FBFE] text-[#16202E] placeholder-slate-400 text-sm rounded-full pl-4 pr-12 py-2.5 border border-[#E2E8F0] focus:border-[#2E8CDF] focus:bg-white focus:outline-hidden transition-all shadow-xs"
+              className="w-full bg-[#F4FBFE] text-[#2B1B17] placeholder-slate-400 text-sm rounded-full pl-4 pr-12 py-2.5 border border-[#E2E8F0] focus:border-[#E8590C] focus:bg-white focus:outline-hidden transition-all shadow-xs"
               placeholder="Search 6 cord, 9 cord, 12 cord, Pauni patang, wooden firki..."
             />
             <button
               type="submit"
-              className="absolute right-1.5 p-2 bg-[#2E8CDF] hover:bg-[#1B6FBF] text-white rounded-full transition-colors flex items-center justify-center shadow-xs"
+              className="absolute right-1.5 p-2 bg-[#E8590C] hover:bg-[#C2410C] text-white rounded-full transition-colors flex items-center justify-center shadow-xs"
               aria-label="Search"
             >
               <Search className="h-4 w-4" />
@@ -210,7 +210,7 @@ export function Header() {
                       <li key={r.slug}>
                         <button
                           onClick={() => handleResultClick(r.slug)}
-                          className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-sky-50/60 transition-colors text-left"
+                          className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-orange-50/60 transition-colors text-left"
                         >
                           <img
                             src={r.img}
@@ -218,9 +218,9 @@ export function Header() {
                             className="h-11 w-11 rounded-lg object-cover shrink-0 bg-slate-100 border border-slate-200"
                           />
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-semibold text-[#16202E] line-clamp-1">{r.name}</p>
+                            <p className="text-sm font-semibold text-[#2B1B17] line-clamp-1">{r.name}</p>
                             <div className="flex items-center gap-2 mt-0.5">
-                              <span className="text-sm font-bold text-[#2E8CDF]">₹{r.price}</span>
+                              <span className="text-sm font-bold text-[#E8590C]">₹{r.price}</span>
                               {r.old && (
                                 <span className="text-xs text-slate-400 line-through">₹{r.old}</span>
                               )}
@@ -232,7 +232,7 @@ export function Header() {
                   </ul>
                   <button
                     onClick={handleSearchSubmit as unknown as React.MouseEventHandler}
-                    className="w-full py-2.5 text-xs font-semibold text-[#2E8CDF] bg-[#F4FBFE] hover:bg-sky-100/70 transition-colors border-t border-slate-200 text-center"
+                    className="w-full py-2.5 text-xs font-semibold text-[#E8590C] bg-[#F4FBFE] hover:bg-orange-100/70 transition-colors border-t border-slate-200 text-center"
                   >
                     View all results for "{searchQuery}" →
                   </button>
@@ -251,7 +251,7 @@ export function Header() {
           {/* Mobile search toggle */}
           <Link
             to="/search"
-            className="md:hidden p-2 text-slate-700 hover:text-[#2E8CDF] transition-colors"
+            className="md:hidden p-2 text-slate-700 hover:text-[#E8590C] transition-colors"
             aria-label="Search"
           >
             <Search className="h-5 w-5" />
@@ -260,12 +260,12 @@ export function Header() {
           {/* Wishlist */}
           <Link
             to="/wishlist"
-            className="relative p-2 text-slate-700 hover:text-[#2E8CDF] transition-colors hidden sm:flex items-center"
+            className="relative p-2 text-slate-700 hover:text-[#E8590C] transition-colors hidden sm:flex items-center"
             aria-label="Wishlist"
           >
             <Heart className="h-5 w-5" />
             {wishlistCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center bg-[#2E8CDF] text-white">
+              <span className="absolute -top-0.5 -right-0.5 text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center bg-[#E8590C] text-white">
                 {wishlistCount}
               </span>
             )}
@@ -278,14 +278,14 @@ export function Header() {
               className="p-1 flex items-center gap-1.5"
               aria-label="My Account"
             >
-              <span className="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold bg-[#16202E] text-white">
+              <span className="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold bg-[#2B1B17] text-white">
                 {(user?.first_name?.[0] || user?.email?.[0] || "U").toUpperCase()}
               </span>
             </Link>
           ) : (
             <button
               onClick={() => showLoginModal()}
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#2E8CDF] py-1.5 px-3 rounded-full border border-slate-200 hover:border-[#2E8CDF] transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#E8590C] py-1.5 px-3 rounded-full border border-slate-200 hover:border-[#E8590C] transition-colors"
               aria-label="Log in"
             >
               <span>Login</span>
@@ -295,7 +295,7 @@ export function Header() {
           {/* Cart Button with Count Badge & Subtotal (PatangDori Style) */}
           <button
             onClick={() => openSidebar()}
-            className="flex items-center gap-2 bg-[#2E8CDF] hover:bg-[#1B6FBF] text-white px-3.5 py-2 rounded-full font-semibold text-xs sm:text-sm shadow-xs transition-colors"
+            className="flex items-center gap-2 bg-[#E8590C] hover:bg-[#C2410C] text-white px-3.5 py-2 rounded-full font-semibold text-xs sm:text-sm shadow-xs transition-colors"
             aria-label="Open Shopping Cart"
           >
             <div className="relative">
@@ -325,14 +325,14 @@ export function Header() {
                 key={n.label}
                 to={n.to}
                 params={"params" in n ? n.params : undefined}
-                className="hover:text-[#2E8CDF] transition-colors whitespace-nowrap"
+                className="hover:text-[#E8590C] transition-colors whitespace-nowrap"
               >
                 {n.label}
               </Link>
             ))}
             <Link
               to="/categories"
-              className="ml-auto text-[13px] font-bold text-[#2E8CDF] hover:text-[#1B6FBF] flex items-center gap-1 transition-colors"
+              className="ml-auto text-[13px] font-bold text-[#E8590C] hover:text-[#C2410C] flex items-center gap-1 transition-colors"
             >
               All Categories →
             </Link>
@@ -362,7 +362,7 @@ export function Header() {
                 to={n.to}
                 params={"params" in n ? n.params : undefined}
                 onClick={() => setMenuOpen(false)}
-                className="py-2.5 hover:text-[#2E8CDF] transition-colors"
+                className="py-2.5 hover:text-[#E8590C] transition-colors"
               >
                 {n.label}
               </Link>
@@ -370,7 +370,7 @@ export function Header() {
             <Link
               to="/categories"
               onClick={() => setMenuOpen(false)}
-              className="py-2.5 text-[#2E8CDF] font-bold"
+              className="py-2.5 text-[#E8590C] font-bold"
             >
               Browse All Categories →
             </Link>

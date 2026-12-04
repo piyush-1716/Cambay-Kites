@@ -58,8 +58,8 @@
   --color-peach: var(--peach);
   --color-peach-foreground: var(--peach-foreground);
   --color-gold: var(--gold);
-  --font-display: "Baloo 2", "Lexend", sans-serif;
-  --font-sans: "Lexend", system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", "DM Sans", sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
 }
 
 :root {
@@ -71,62 +71,62 @@
   --background: oklch(1.000 0.000 0.0);
 
   /* Primary text: Deep Charcoal Ink (#16202E) */
-  --foreground: oklch(0.200 0.025 240.0);
+  --foreground: oklch(0.200 0.025 50.0);
 
   /* Card background: Pure White */
   --card: oklch(1.000 0.000 0.0);
-  --card-foreground: oklch(0.200 0.025 240.0);
+  --card-foreground: oklch(0.200 0.025 50.0);
 
   /* Popover */
   --popover: oklch(1.000 0.000 0.0);
-  --popover-foreground: oklch(0.200 0.025 240.0);
+  --popover-foreground: oklch(0.200 0.025 50.0);
 
   /* Primary brand blue: #1B6FBF / #2E8CDF (classic sky & kite blue) */
-  --primary: oklch(0.530 0.160 250.0);
+  --primary: oklch(0.640 0.205 40.0);
   --primary-foreground: oklch(1.000 0.000 0.0);
 
   /* Secondary: Soft sky tint (#F4FBFE) */
-  --secondary: oklch(0.985 0.012 230.0);
-  --secondary-foreground: oklch(0.200 0.025 240.0);
+  --secondary: oklch(0.985 0.012 55.0);
+  --secondary-foreground: oklch(0.200 0.025 50.0);
 
   /* Peach / Warm accent */
   --peach: oklch(0.970 0.020 60.0);
-  --peach-foreground: oklch(0.200 0.025 240.0);
+  --peach-foreground: oklch(0.200 0.025 50.0);
 
   /* Gold / Star rating / badges */
   --gold: oklch(0.780 0.160 75.0);
 
   /* Muted background (#F8FAFC) */
-  --muted: oklch(0.980 0.005 240.0);
+  --muted: oklch(0.980 0.005 50.0);
   /* Muted text (#4A5460) */
-  --muted-foreground: oklch(0.480 0.020 240.0);
+  --muted-foreground: oklch(0.480 0.020 50.0);
 
   /* Accent hover: Soft Sky */
-  --accent: oklch(0.965 0.020 240.0);
-  --accent-foreground: oklch(0.200 0.025 240.0);
+  --accent: oklch(0.965 0.020 50.0);
+  --accent-foreground: oklch(0.200 0.025 50.0);
 
   /* Destructive */
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
 
   /* Borders & Inputs: Clean light slate (#E2E8F0) */
-  --border: oklch(0.920 0.010 240.0);
-  --input: oklch(0.920 0.010 240.0);
+  --border: oklch(0.920 0.010 50.0);
+  --input: oklch(0.920 0.010 50.0);
 
   /* Focus Ring */
-  --ring: oklch(0.530 0.160 250.0);
+  --ring: oklch(0.640 0.205 40.0);
 
   /* Charts */
-  --chart-1: oklch(0.530 0.160 250.0);
+  --chart-1: oklch(0.640 0.205 40.0);
   --chart-2: oklch(0.780 0.160 75.0);
   --chart-3: oklch(0.600 0.180 150.0);
   --chart-4: oklch(0.700 0.150 200.0);
   --chart-5: oklch(0.650 0.180 320.0);
 
   /* Sidebar */
-  --sidebar: oklch(0.985 0.012 230.0);
-  --sidebar-foreground: oklch(0.200 0.025 240.0);
-  --sidebar-primary: oklch(0.530 0.160 250.0);
+  --sidebar: oklch(0.985 0.012 55.0);
+  --sidebar-foreground: oklch(0.200 0.025 50.0);
+  --sidebar-primary: oklch(0.640 0.205 40.0);
   --sidebar-primary-foreground: oklch(1.000 0.000 0.0);
   --sidebar-accent: oklch(1.000 0.000 0.0);
   --sidebar-accent-foreground: oklch(0.200 0.025 240.0);

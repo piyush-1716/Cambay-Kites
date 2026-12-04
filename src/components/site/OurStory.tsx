@@ -14,7 +14,7 @@ export function OurStory() {
               className="w-full h-full object-cover"
             />
             <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-xs p-4 rounded-xl border border-slate-200 shadow-sm">
-              <p className="text-xs font-bold text-[#16202E]">
+              <p className="text-xs font-bold text-[#2B1B17]">
                 Traditional Khambhat (Cambay) Artisan Heritage
               </p>
               <p className="text-[11px] text-slate-500 mt-0.5">
@@ -25,12 +25,12 @@ export function OurStory() {
 
           {/* Text story */}
           <div>
-            <div className="inline-block text-xs font-bold uppercase tracking-wider text-[#2E8CDF] mb-2">
+            <div className="inline-block text-xs font-bold uppercase tracking-wider text-[#E8590C] mb-2">
               Khambhat Kite Craft
             </div>
 
             <h2
-              className="text-2xl sm:text-3xl font-bold text-[#16202E] leading-snug mb-4"
+              className="text-2xl sm:text-3xl font-bold text-[#2B1B17] leading-snug mb-4"
               style={{ fontFamily: "var(--font-display)" }}
             >
               Preserving Gujarat's Kite & Manja Tradition Since 2010
@@ -44,28 +44,28 @@ export function OurStory() {
               Our manja partners in Bareilly and Surat follow the same dedication — using pure 6, 9, and 12-cord cotton threads seasoned with organic starches and diamond glass powder for devastating cutting sharpness without the lethal hazards of Chinese plastic nylon.
             </p>
 
-            <div className="grid grid-cols-2 gap-3 mb-6 text-xs font-semibold text-[#16202E]">
+            <div className="grid grid-cols-2 gap-3 mb-6 text-xs font-semibold text-[#2B1B17]">
               <div className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-[#2E8CDF]" />
+                <Check className="h-4 w-4 text-[#E8590C]" />
                 <span>Peeled Seasoned Bamboo</span>
               </div>
               <div className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-[#2E8CDF]" />
+                <Check className="h-4 w-4 text-[#E8590C]" />
                 <span>German & Indian Butter Paper</span>
               </div>
               <div className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-[#2E8CDF]" />
+                <Check className="h-4 w-4 text-[#E8590C]" />
                 <span>100% Cotton Base Thread</span>
               </div>
               <div className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-[#2E8CDF]" />
+                <Check className="h-4 w-4 text-[#E8590C]" />
                 <span>Direct Artisan Pricing</span>
               </div>
             </div>
 
             <Link
               to="/about-us"
-              className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#2E8CDF] hover:text-[#1B6FBF] transition-colors"
+              className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#E8590C] hover:text-[#C2410C] transition-colors"
             >
               <span>Learn more about our heritage</span>
               <ArrowRight className="h-4 w-4" />

@@ -36,9 +36,9 @@ export const Route = createFileRoute("/product/$slug")({
     };
   },
   loader: async ({ params }) => {
-    const product = await fetchProductBySlug(params.slug);
+    // run both requests at once instead of one after the other
+    const [product, allProducts] = await Promise.all([fetchProductBySlug(params.slug), fetchProducts()]);
     if (!product) throw notFound();
-    const allProducts = await fetchProducts();
     const related = allProducts.filter((p) => p.slug !== params.slug).slice(0, 4);
     return { product, related };
   },

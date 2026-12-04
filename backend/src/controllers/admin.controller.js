@@ -34,28 +34,49 @@ const fail = (res, error) => res.status(error.code === "23505" ? 409 : 500).json
 export async function listProducts(_req, res, next) {
   try {
     const { data, error } = await supabase
-      .from("products").select("*, categories(id, name, slug)").order("id", { ascending: false });
+      .from("products").select("*, categories(id, name, slug), product_images(id, image_url, sort_order)").order("id", { ascending: false });
     if (error) return fail(res, error);
     res.json(data);
   } catch (e) { next(e); }
 }
 
+/**
+ * body.images = ordered storage paths; the first is the main image (products.image_url),
+ * the rest go to product_images. Omit `images` to leave images untouched.
+ */
+async function saveImages(productId, images) {
+  const { error: delErr } = await supabase.from("product_images").delete().eq("product_id", productId);
+  if (delErr) return delErr;
+  const extras = images.slice(1).map((image_url, i) => ({ product_id: productId, image_url, sort_order: i + 1 }));
+  if (!extras.length) return null;
+  const { error } = await supabase.from("product_images").insert(extras);
+  return error;
+}
+
+const cleanImages = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && x) : null);
+
 export async function createProduct(req, res, next) {
   try {
+    const images = cleanImages(req.body.images);
+    if (images?.length) req.body.image_url = images[0];
     const { data, error: bad } = pickProduct(req.body, { partial: false });
     if (bad) return res.status(400).json({ error: bad });
     const { data: row, error } = await supabase.from("products").insert(data).select().single();
     if (error) return fail(res, error);
+    if (images) { const e = await saveImages(row.id, images); if (e) return fail(res, e); }
     res.status(201).json(row);
   } catch (e) { next(e); }
 }
 
 export async function updateProduct(req, res, next) {
   try {
+    const images = cleanImages(req.body.images);
+    if (images?.length) req.body.image_url = images[0];
     const { data, error: bad } = pickProduct(req.body, { partial: true });
     if (bad) return res.status(400).json({ error: bad });
     const { data: row, error } = await supabase.from("products").update(data).eq("id", req.params.id).select().single();
     if (error) return fail(res, error);
+    if (images?.length) { const e = await saveImages(row.id, images); if (e) return fail(res, e); }
     res.json(row);
   } catch (e) { next(e); }
 }

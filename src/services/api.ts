@@ -360,7 +360,7 @@ export type ApiReviewEligibility = {
 };
 
 export async function fetchReviews(
-  productId: number,
+  productId: number | undefined, // undefined = general reviews (all products)
   page = 1,
   limit = 10,
   onlyPictures = false
@@ -371,7 +371,7 @@ export async function fetchReviews(
     ...(onlyPictures ? { onlyPictures: "true" } : {}),
   });
   console.log(`[api/reviews] Fetching reviews for product: ${productId} (page=${page}, picturesOnly=${onlyPictures})`);
-  return apiFetch<ApiReviewsResponse>(`/api/reviews/${productId}?${params.toString()}`);
+  return apiFetch<ApiReviewsResponse>(`/api/reviews/${productId ?? "all"}?${params.toString()}`);
 }
 
 export async function checkReviewEligibility(productId: number, token?: string) {

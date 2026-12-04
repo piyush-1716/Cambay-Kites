@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useState, useCallback } from "react";
-import { Star, Heart, Minus, Plus, Truck, ShieldCheck, Sparkles, ChevronRight, ChevronLeft, ShoppingBag, ArrowRight } from "lucide-react";
+import { Star, Heart, Minus, Plus, Truck, ShieldCheck, Sparkles, ChevronRight, ChevronLeft, ShoppingBag, ArrowRight, Ruler } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CustomerReviews } from "@/components/reviews/CustomerReviews";
@@ -173,7 +173,6 @@ function ProductPage() {
 
   const [qty, setQty] = useState(1);
   const [size, setSize] = useState<string | undefined>(product.sizes?.[0]);
-  const [tab, setTab] = useState<"desc" | "tips">("desc");
 
   const isWishlisted = isWishlistedCheck(product.slug);
 
@@ -251,6 +250,15 @@ function ProductPage() {
                     {product.rating} ({product.reviews} reviews)
                   </span>
                 </a>
+              )}
+
+              {/* Kite size — prominent */}
+              {product.kite_size && (
+                <div className="inline-flex items-center gap-2 mb-4 rounded-xl border-2 border-primary/30 bg-primary/5 px-4 py-2">
+                  <Ruler className="h-5 w-5 text-primary" />
+                  <span className="text-sm text-muted-foreground">Kite Size</span>
+                  <span className="text-lg font-bold text-primary">{product.kite_size}</span>
+                </div>
               )}
 
               {/* Price */}
@@ -366,11 +374,6 @@ function ProductPage() {
                     )}
                   </p>
                 )}
-                {product.kite_size && (
-                  <p>
-                    <span className="font-semibold text-foreground">Kite Size:</span> {product.kite_size}
-                  </p>
-                )}
                 {product.manja_cord && (
                   <p>
                     <span className="font-semibold text-foreground">Manja Cord:</span> {product.manja_cord}
@@ -381,55 +384,18 @@ function ProductPage() {
           </div>
         </section>
 
-        {/* Product Details & Flying Tips */}
+        {/* Product Description */}
         <section className="max-w-7xl mx-auto px-4 lg:px-6 pb-6">
-          <div className="border-b border-border flex gap-6">
-            {[
-              { id: "desc", label: "Product Description" },
-              { id: "tips", label: "Specifications & Flying Tips" },
-            ].map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setTab(t.id as "desc" | "tips")}
-                className={`py-3 text-sm font-semibold whitespace-nowrap border-b-2 -mb-px transition ${
-                  tab === t.id
-                    ? "border-primary text-primary"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="py-6 prose max-w-none">
-            {tab === "tips" ? (
-              <div className="space-y-4 text-sm sm:text-base text-foreground/85">
-                <h3 className="text-lg font-bold text-foreground">
-                  Pro Tips for Flying & Handling {product.name}
-                </h3>
-                <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
-                  <li><strong>Bridal Knot (Kanni):</strong> Tie the top hole about 3 finger-widths below the top arch and the bottom hole 4 finger-widths above the tail. Ensure equal diagonal tension.</li>
-                  <li><strong>Wind Assessment:</strong> If the kite spins violently, check the bow curvature or slightly curve the bamboo tips backward.</li>
-                  <li><strong>Finger Safety:</strong> Always apply cloth protective tape around index fingers before engaging in high-tension kite cutting.</li>
-                </ul>
-              </div>
-            ) : (
-              <div className="space-y-4 text-sm sm:text-base text-foreground/85">
-                <p className="text-muted-foreground leading-relaxed">{product.description ?? "Crafted with handpicked Gujarat bamboo and lightweight tissue paper for superior aerodynamic balance."}</p>
-              </div>
-            )}
-          </div>
+          <h2 className="border-b border-border py-3 text-sm font-semibold text-primary">Product Description</h2>
+          <p className="py-6 text-sm sm:text-base text-muted-foreground leading-relaxed">
+            {product.description ?? "Crafted with handpicked Gujarat bamboo and lightweight tissue paper for superior aerodynamic balance."}
+          </p>
         </section>
 
         {/* Customer Reviews Section */}
         <div id="customer-reviews" className="scroll-mt-16">
-          <CustomerReviews
-            productId={product.id}
-            productName={product.name}
-            initialRating={product.rating ?? 4.8}
-            initialReviewsCount={product.reviews ?? 0}
-          />
+          {/* General reviews: shown the same on every product page */}
+          <CustomerReviews />
         </div>
 
         {/* Related */}

@@ -124,7 +124,7 @@ export function HeroSection() {
           {/* Image half */}
           <div className="flex-1 relative min-h-[220px] sm:min-h-full bg-slate-50 overflow-hidden">
             <img
-              src="https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=800&auto=format&fit=crop&q=80"
+              src="https://hdzresjxhnakbzcmzqbr.supabase.co/storage/v1/object/public/products/kite-832ab19f.jpg"
               alt="Starter Pack of 10 Handcrafted Kites"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />

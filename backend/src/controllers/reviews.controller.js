@@ -97,14 +97,16 @@ export async function checkEligibility(req, res, next) {
 
 export async function getReviews(req, res, next) {
   try {
-    const productId = parseInt(req.params.productId, 10);
+    // "all" = general reviews across every product
+    const allProducts = req.params.productId === "all";
+    const productId = allProducts ? null : parseInt(req.params.productId, 10);
     const page = Math.max(1, parseInt(req.query.page ?? "1", 10));
     const limit = Math.max(1, Math.min(50, parseInt(req.query.limit ?? String(PAGE_SIZE), 10)));
     const onlyPictures = req.query.onlyPictures === "true";
     const from = (page - 1) * limit;
     const to = from + limit - 1;
 
-    if (!productId || isNaN(productId)) {
+    if (!allProducts && (!productId || isNaN(productId))) {
       return res.status(400).json({ error: "Invalid productId" });
     }
 
@@ -117,8 +119,8 @@ export async function getReviews(req, res, next) {
     let reviewsQuery = supabase
       .from("reviews")
       .select(selectStr, { count: "exact" })
-      .eq("product_id", productId)
       .order("created_at", { ascending: false });
+    if (!allProducts) reviewsQuery = reviewsQuery.eq("product_id", productId);
 
     const { data: reviews, error, count } = await reviewsQuery.range(from, to);
 
@@ -137,12 +139,13 @@ export async function getReviews(req, res, next) {
 
     // Fetch all customer photos across all reviews for this product (for photo strip)
     let allPhotos = [];
-    const { data: photoRows } = await supabase
+    let photoQuery = supabase
       .from("review_images")
       .select("image_url, review_id, reviews!inner(product_id)")
-      .eq("reviews.product_id", productId)
       .order("created_at", { ascending: false })
       .limit(30);
+    if (!allProducts) photoQuery = photoQuery.eq("reviews.product_id", productId);
+    const { data: photoRows } = await photoQuery;
 
     if (photoRows) {
       allPhotos = photoRows.map((p) => p.image_url).filter(Boolean);
@@ -157,10 +160,9 @@ export async function getReviews(req, res, next) {
     }));
 
     // Compute average rating across all reviews for this product
-    const { data: stats } = await supabase
-      .from("reviews")
-      .select("rating")
-      .eq("product_id", productId);
+    let statsQuery = supabase.from("reviews").select("rating");
+    if (!allProducts) statsQuery = statsQuery.eq("product_id", productId);
+    const { data: stats } = await statsQuery;
 
     const totalCount = count ?? 0;
     const avgRating = stats?.length

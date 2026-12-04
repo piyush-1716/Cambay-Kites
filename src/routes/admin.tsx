@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { adminApi, type AdminProduct, type AdminOrder } from "@/services/adminApi";
+import { adminApi, productImages, type AdminProduct, type AdminOrder } from "@/services/adminApi";
 import { fetchAllCategories, type ApiCategory } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -87,6 +87,7 @@ function Login({ denied }: { denied: boolean }) {
 // ─── Products ─────────────────────────────────────────────────────────────────
 
 type Form = Record<string, string | boolean>;
+type Editing = { id: number | null; form: Form; images: string[] };
 const EMPTY: Form = {
   title: "", slug: "", description: "", price: "", old_price: "", image_url: "", category_id: "",
   kite_size: "", kite_type: "", manja_cord: "", min_wholesale_qty: "", available: true, bestseller: false, is_combo: false,
@@ -96,7 +97,7 @@ function Products() {
   const [rows, setRows] = useState<AdminProduct[]>([]);
   const [cats, setCats] = useState<ApiCategory[]>([]);
   const [q, setQ] = useState("");
-  const [editing, setEditing] = useState<{ id: number | null; form: Form } | null>(null);
+  const [editing, setEditing] = useState<Editing | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(() => adminApi.products().then(setRows).catch((e) => toast.error(errMsg(e))), []);
@@ -105,23 +106,30 @@ function Products() {
   const edit = (p?: AdminProduct) =>
     setEditing({
       id: p?.id ?? null,
+      images: p ? productImages(p) : [],
       form: p ? Object.fromEntries(Object.keys(EMPTY).map((k) => [k, (p as Record<string, unknown>)[k] ?? (typeof EMPTY[k] === "boolean" ? false : "")])) as Form : { ...EMPTY },
     });
 
   const set = (k: string, v: string | boolean) => setEditing((s) => s && { ...s, form: { ...s.form, [k]: v } });
 
-  const upload = async (file?: File) => {
-    if (!file) return;
-    try { set("image_url", await adminApi.uploadImage(file)); toast.success("Image uploaded"); } catch (e) { toast.error(errMsg(e)); }
+  const setImages = (fn: (imgs: string[]) => string[]) => setEditing((s) => s && { ...s, images: fn(s.images) });
+
+  const upload = async (files: FileList | null) => {
+    if (!files?.length) return;
+    try {
+      const paths = await Promise.all([...files].map((f) => adminApi.uploadImage(f)));
+      setImages((imgs) => [...imgs, ...paths]);
+    } catch (e) { toast.error(errMsg(e)); }
   };
 
   const save = async () => {
     if (!editing) return;
     setBusy(true);
     try {
-      const f = editing.form;
+      const { form: f, images } = editing;
+      if (!images.length) { toast.error("Add at least one image"); setBusy(false); return; }
       const num = (v: string | boolean) => (v === "" ? null : Number(v));
-      await adminApi.saveProduct(editing.id, { ...f, price: num(f.price), old_price: num(f.old_price), category_id: num(f.category_id), min_wholesale_qty: num(f.min_wholesale_qty) });
+      await adminApi.saveProduct(editing.id, { ...f, images, price: num(f.price), old_price: num(f.old_price), category_id: num(f.category_id), min_wholesale_qty: num(f.min_wholesale_qty) });
       toast.success("Saved");
       setEditing(null);
       load();
@@ -164,36 +172,47 @@ function Products() {
       </Table>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>{editing?.id ? "Edit product" : "New product"}</DialogTitle></DialogHeader>
           {f && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {([["title", "Title *"], ["slug", "Slug (auto if empty)"], ["price", "Price *"], ["old_price", "Old price"],
                 ["kite_size", "Kite size"], ["kite_type", "Kite type"], ["manja_cord", "Manja cord"], ["min_wholesale_qty", "Min wholesale qty"]] as const).map(([k, label]) => (
-                <div key={k} className={k === "title" ? "col-span-2" : ""}>
+                <div key={k} className={k === "title" ? "col-span-full" : ""}>
                   <Label>{label}</Label>
                   <Input value={String(f[k])} onChange={(e) => set(k, e.target.value)} />
                 </div>
               ))}
-              <div className="col-span-2"><Label>Description</Label><Textarea value={String(f.description)} onChange={(e) => set("description", e.target.value)} /></div>
-              <div className="col-span-2">
+              <div className="col-span-full"><Label>Description</Label><Textarea value={String(f.description)} onChange={(e) => set("description", e.target.value)} /></div>
+              <div className="col-span-full">
                 <Label>Category</Label>
                 <select className="w-full border rounded-md h-9 px-2 bg-background" value={String(f.category_id)} onChange={(e) => set("category_id", e.target.value)}>
                   <option value="">— none —</option>
                   {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
-              <div className="col-span-2">
-                <Label>Main image * </Label>
-                {f.image_url && <div className="mb-2"><Thumb src={String(f.image_url)} size="h-32 w-32" /></div>}
-                <Input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => upload(e.target.files?.[0])} />
+              <div className="col-span-full">
+                <Label>Images * (first one is the main image)</Label>
+                <div className="flex flex-wrap gap-2 my-2">
+                  {editing!.images.map((img, i) => (
+                    <div key={img} className="relative">
+                      <Thumb src={img} size="h-24 w-24" />
+                      {i === 0 && <span className="absolute top-1 left-1 text-[10px] bg-primary text-primary-foreground rounded px-1">Main</span>}
+                      <div className="flex gap-1 mt-1 text-xs">
+                        {i > 0 && <button type="button" className="underline" onClick={() => setImages((a) => [img, ...a.filter((x) => x !== img)])}>Make main</button>}
+                        <button type="button" className="underline text-destructive" onClick={() => setImages((a) => a.filter((x) => x !== img))}>Remove</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <Input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
               </div>
               {(["available", "bestseller", "is_combo"] as const).map((k) => (
                 <label key={k} className="flex items-center gap-2 text-sm capitalize">
                   <input type="checkbox" checked={!!f[k]} onChange={(e) => set(k, e.target.checked)} />{k.replace("_", " ")}
                 </label>
               ))}
-              <Button className="col-span-2" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save"}</Button>
+              <Button className="col-span-full" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save"}</Button>
             </div>
           )}
         </DialogContent>
@@ -238,7 +257,7 @@ function Orders() {
       </Table>
 
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Order #{open?.id}</DialogTitle></DialogHeader>
           {open && (
             <div className="space-y-3 text-sm">

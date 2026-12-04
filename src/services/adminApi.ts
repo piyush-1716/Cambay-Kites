@@ -17,6 +17,9 @@ async function call<T>(path: string, method = "GET", body?: unknown): Promise<T>
 }
 
 export type AdminProduct = Omit<ApiProduct, "gallery" | "img"> & { categories?: { id: number; name: string } | null };
+/** All images of a product, main first. */
+export const productImages = (p: AdminProduct) =>
+  [p.image_url, ...(p.product_images ?? []).sort((a, b) => a.sort_order - b.sort_order).map((i) => i.image_url)].filter(Boolean) as string[];
 export type AdminOrder = {
   id: number; status: string; created_at: string; first_name: string; last_name: string; email: string; phone: string;
   address: string; city: string; state: string; pin: string; notes: string | null;

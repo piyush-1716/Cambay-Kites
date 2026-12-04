@@ -9,7 +9,7 @@ export function OurStory() {
           {/* Photo side */}
           <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-sm aspect-[4/3] bg-slate-100">
             <img
-              src="https://images.unsplash.com/photo-1513151233558-d860c5398176?w=900&auto=format&fit=crop&q=80"
+              src="https://hdzresjxhnakbzcmzqbr.supabase.co/storage/v1/object/public/products/kite-c5020f57.jpg"
               alt="Artisans preparing kites in Khambhat"
               className="w-full h-full object-cover"
             />

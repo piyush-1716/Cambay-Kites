@@ -10,8 +10,8 @@ import { fetchReviews, type ApiReview } from "@/services/api";
 import { AUTH_ENABLED } from "@/config/features";
 
 interface CustomerReviewsProps {
-  productId: number;
-  productName: string;
+  productId?: number; // omit for general reviews across all products
+  productName?: string;
   initialRating?: number;
   initialReviewsCount?: number;
 }
@@ -115,7 +115,7 @@ export function CustomerReviews({
           {/* Action Buttons following site theme */}
           <div className="flex items-center gap-3 flex-wrap">
             {/* Reviews need a logged-in verified buyer, so hide while AUTH_ENABLED is false */}
-            {AUTH_ENABLED && (
+            {AUTH_ENABLED && productId !== undefined && (
               <button
                 type="button"
                 onClick={() => setReviewModalOpen(true)}
@@ -288,13 +288,15 @@ export function CustomerReviews({
       )}
 
       {/* ─── Modals ───────────────────────────────────────────────────── */}
-      <ReviewModal
-        isOpen={reviewModalOpen}
-        onClose={() => setReviewModalOpen(false)}
-        productId={productId}
-        productName={productName}
-        onReviewSubmitted={() => loadReviewsData(1, false, onlyPictures)}
-      />
+      {productId !== undefined && (
+        <ReviewModal
+          isOpen={reviewModalOpen}
+          onClose={() => setReviewModalOpen(false)}
+          productId={productId}
+          productName={productName ?? ""}
+          onReviewSubmitted={() => loadReviewsData(1, false, onlyPictures)}
+        />
+      )}
 
       <PhotoLightboxModal
         isOpen={lightboxOpen}

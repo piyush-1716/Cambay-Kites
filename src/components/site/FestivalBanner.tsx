@@ -45,7 +45,7 @@ export function FestivalBanner() {
         <div className="hidden lg:block shrink-0">
           <div className="w-56 h-36 rounded-xl overflow-hidden border border-slate-700">
             <img
-              src="https://images.unsplash.com/photo-1596704017254-9b121068fb31?w=400&auto=format&fit=crop&q=80"
+              src="https://hdzresjxhnakbzcmzqbr.supabase.co/storage/v1/object/public/products/kite-384e1fe0.jpg"
               alt="Festival kites"
               className="w-full h-full object-cover"
             />

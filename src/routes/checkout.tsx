@@ -29,7 +29,7 @@ export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
       { title: "Checkout — Cambay Kites" },
-      { name: "description", content: "Securely complete your order for kites and manja and gemstone jewellery." },
+      { name: "description", content: "Securely complete your order for kites and manja." },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -274,6 +274,8 @@ function CheckoutPage() {
       // The backend apiVerifyPayment endpoint now handles marking the payment attempt
       // as success and the order as confirmed securely.
 
+      clear(); // paid and verified — empty the cart so it can't be re-ordered by accident
+
       // ── Step 2: Send Confirmation Email via Supabase Edge Function ────────
       supabase.functions.invoke("send-order-email", {
         body: { 
@@ -362,6 +364,7 @@ function CheckoutPage() {
     orderId: number,
     attemptNumber: number,
     rzpOrderId: string,
+    amountPaise: number,
     billing: BillingFormData
   ) => {
     const RAZORPAY_KEY = import.meta.env.VITE_RAZORPAY_KEY_ID as string | undefined;
@@ -374,10 +377,10 @@ function CheckoutPage() {
 
     const options: RazorpayOptions = {
       key: RAZORPAY_KEY,
-      amount: total * 100, // paise
+      amount: amountPaise, // server-computed from DB prices, not the cart's cached prices
       currency: "INR",
       name: "Cambay Kites",
-      description: `Order #${orderId} — kites and manja & Jewellery`,
+      description: `Order #${orderId} — Kites & Manja`,
       // order_id ties this modal to the server-side Razorpay order
       // This is required for Standard Checkout signature verification
       order_id: rzpOrderId,
@@ -490,7 +493,7 @@ function CheckoutPage() {
       console.log(`[checkout] Razorpay order created: ${rzpOrderId}, attempt: ${attemptNumber}`);
 
       // ── Step 3: Open Razorpay modal ─────────────────────────────────────────
-      openRazorpay(orderId, attemptNumber, rzpOrderId, billing);
+      openRazorpay(orderId, attemptNumber, rzpOrderId, rzpData.amount, billing);
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : "Something went wrong. Please try again.";
       console.error("Checkout error:", err);

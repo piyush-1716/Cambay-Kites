@@ -34,7 +34,7 @@ serve(async (req) => {
         Authorization: `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: "Cambay Crystal <onboarding@resend.dev>", // Make sure you verify this domain in Resend
+        from: "Cambay Kites <onboarding@resend.dev>", // Make sure you verify this domain in Resend
         to: [email],
         subject: `Order Confirmation - Order #${orderId}`,
         html: `
@@ -47,7 +47,7 @@ serve(async (req) => {
             <p>We are getting everything ready. We will notify you once your order is shipped.</p>
             <br/>
             <p>Best regards,</p>
-            <p><strong>Cambay Crystal Team</strong></p>
+            <p><strong>Cambay Kites Team</strong></p>
           </div>
         `,
       }),

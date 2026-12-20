@@ -52,7 +52,7 @@ function ProductCard({ p }: { p: SearchResult }) {
             src={p.img}
             alt={p.name}
             loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className="product-photo"
           />
           {discount > 0 && (
             <span

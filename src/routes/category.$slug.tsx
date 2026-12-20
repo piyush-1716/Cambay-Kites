@@ -165,7 +165,7 @@ function CategoryPage() {
                             src={p.img}
                             alt={p.name}
                             loading="lazy"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            className="product-photo"
                           />
                           {p.tag && (
                             <span className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-primary text-primary-foreground text-[10px] uppercase tracking-wider px-2 py-1 rounded-full">

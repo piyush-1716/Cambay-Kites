@@ -28,7 +28,7 @@ function ProductCard({ p }: { p: Product }) {
           src={p.img}
           alt={p.name}
           loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          className="product-photo"
         />
 
         {/* Badges */}

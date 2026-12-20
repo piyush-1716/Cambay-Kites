@@ -91,7 +91,7 @@ function ProductGallery({ gallery, productName, hasDiscount }: {
   if (gallery.length === 1) {
     return (
       <div className="relative aspect-square rounded-2xl overflow-hidden bg-secondary">
-        <img src={gallery[0]} alt={productName} className="w-full h-full object-cover" />
+        <img src={gallery[0]} alt={productName} className="product-photo" />
         {hasDiscount && (
           <span className="absolute top-4 left-4 bg-primary text-primary-foreground text-xs uppercase tracking-wider px-3 py-1 rounded-full font-bold">
             Sale
@@ -111,7 +111,7 @@ function ProductGallery({ gallery, productName, hasDiscount }: {
         <img
           src={gallery[active]}
           alt={`${productName} — photo ${active + 1}`}
-          className="w-full h-full object-cover transition-opacity duration-200"
+          className="product-photo transition-opacity duration-200"
         />
 
         {hasDiscount && (
@@ -155,7 +155,7 @@ function ProductGallery({ gallery, productName, hasDiscount }: {
             aria-label={`View photo ${i + 1}`}
             className={`relative flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition ${active === i ? "border-primary" : "border-transparent opacity-60 hover:opacity-100"}`}
           >
-            <img src={src} alt="" className="w-full h-full object-cover" />
+            <img src={src} alt="" className="product-photo" />
           </button>
         ))}
       </div>
@@ -406,7 +406,7 @@ function ProductPage() {
               {related.map((r) => (
                 <Link key={r.id} to="/product/$slug" params={{ slug: r.slug }} className="group bg-card rounded-2xl overflow-hidden border border-border hover:shadow-xl transition">
                   <div className="aspect-square overflow-hidden bg-secondary">
-                    <img src={r.img} alt={r.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <img src={r.img} alt={r.name} loading="lazy" className="product-photo" />
                   </div>
                   <div className="p-3 sm:p-4">
                     <h3 className="text-xs sm:text-sm font-semibold line-clamp-2 min-h-[2.5rem] text-foreground">{r.name}</h3>

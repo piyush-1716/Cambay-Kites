@@ -4,7 +4,7 @@ import { Star, Heart, Minus, Plus, Truck, ShieldCheck, Sparkles, ChevronRight, C
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CustomerReviews } from "@/components/reviews/CustomerReviews";
-import { fetchProductBySlug, fetchProducts, type Product } from "@/lib/products";
+import { fetchProductBySlug, productsQuery, type Product } from "@/lib/products";
 import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -35,9 +35,11 @@ export const Route = createFileRoute("/product/$slug")({
       links: [canonical(path)],
     };
   },
-  loader: async ({ params }) => {
-    // run both requests at once instead of one after the other
-    const [product, allProducts] = await Promise.all([fetchProductBySlug(params.slug), fetchProducts()]);
+  loader: async ({ params, context }) => {
+    const [product, { products: allProducts }] = await Promise.all([
+      fetchProductBySlug(params.slug),
+      context.queryClient.ensureQueryData(productsQuery),
+    ]);
     if (!product) throw notFound();
     const related = allProducts.filter((p) => p.slug !== params.slug).slice(0, 4);
     return { product, related };
@@ -166,9 +168,9 @@ function ProductGallery({ gallery, productName, hasDiscount }: {
 // ─── Main Page ───────────────────────────────────────────────────────────────
 
 function ProductPage() {
-  const { product, related } = Route.useLoaderData();
+  const { product, related }: { product: Product; related: Product[] } = Route.useLoaderData();
   const navigate = useNavigate();
-  const { add: addToCart, openSidebar } = useCart();
+  const { add: addToCart } = useCart();
   const { toggle: wishlistToggle, has: isWishlistedCheck } = useWishlist();
 
   const [qty, setQty] = useState(1);
@@ -178,12 +180,12 @@ function ProductPage() {
 
   const handleAddToCart = () => {
     addToCart(product.slug, qty, size);
-    openSidebar();
   };
 
   const handleOrderNow = () => {
-    addToCart(product.slug, qty, size);
-    navigate({ to: "/checkout" });
+    if (addToCart(product.slug, qty, size, { openSidebar: false })) {
+      navigate({ to: "/checkout" });
+    }
   };
 
   return (

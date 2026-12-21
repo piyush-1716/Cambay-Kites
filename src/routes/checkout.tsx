@@ -185,7 +185,7 @@ function Field({
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 function CheckoutPage() {
-  const { items, subtotal, clear, getProduct } = useCart();
+  const { items, subtotal, clear, getProduct, isLoading } = useCart();
   const navigate = useNavigate();
   const { retry, resume } = Route.useSearch();
   const razorpayReady = useRazorpayScript();
@@ -567,6 +567,12 @@ function CheckoutPage() {
                 Shop now
               </Link>
             </div>
+          ) : items.some((item) => !getProduct(item.slug)) ? (
+            <p role="status">
+              {isLoading
+                ? "Loading your order…"
+                : "We couldn’t verify your cart. Please refresh the page to try again."}
+            </p>
           ) : (
             <form onSubmit={handleSubmit(onSubmit)} className="grid lg:grid-cols-3 gap-8">
               {/* ── Left: Billing details ───────────────────────────────────── */}

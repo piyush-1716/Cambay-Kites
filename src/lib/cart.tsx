@@ -1,17 +1,19 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { fetchProducts, type Product } from "./products";
+import { productsQuery, type Product } from "./products";
 
 export type CartItem = { slug: string; qty: number; size?: string };
 
 type CartCtx = {
   items: CartItem[];
-  add: (slug: string, qty?: number, size?: string) => void;
+  add: (slug: string, qty?: number, size?: string, options?: { openSidebar?: boolean }) => boolean;
   remove: (slug: string, size?: string) => void;
   setQty: (slug: string, qty: number, size?: string) => void;
   clear: () => void;
   count: number;
   subtotal: number;
+  isLoading: boolean;
   getProduct: (slug: string) => Product | undefined;
   // NEW: Sidebar management
   sidebarOpen: boolean;
@@ -34,7 +36,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return [];
   });
   
-  const [productCache, setProductCache] = useState<Product[]>([]);
+  const { data: catalog, isPending } = useQuery(productsQuery);
+  // A fallback catalog cannot confirm stock or invalidate saved cart entries.
+  const products = catalog?.isFallback ? undefined : catalog?.products;
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [removedItems, setRemovedItems] = useState<Array<{ name: string; reason: string }>>([]);
 
@@ -45,59 +49,47 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } catch {}
   }, [items]);
 
-  // Pre-fetch all products once so cart can resolve slugs → product details
   useEffect(() => {
-    fetchProducts()
-      .then((products) => {
-        setProductCache(products);
-        
-        // Check for unavailable items in cart
-        setItems((prevItems) => {
-          const removed: Array<{ name: string; reason: string }> = [];
-          const filtered = prevItems.filter((item) => {
-            const product = products.find((p) => p.slug === item.slug);
-            if (!product) {
-              removed.push({ name: item.slug, reason: "Product is no longer available" });
-              return false;
-            }
-            if (!product.available) {
-              removed.push({ name: product.name, reason: "Product went out of stock" });
-              return false;
-            }
-            return true;
-          });
-
-          if (removed.length > 0) {
-            setRemovedItems(removed);
-            // Show notification
-            removed.forEach((item) => {
-              toast.error(`${item.name} - ${item.reason}`, {
-                description: "Removed from your cart",
-              });
-            });
-          }
-
-          return filtered;
-        });
-      })
-      .catch((e) => console.error("CartProvider: failed to fetch products", e));
-  }, []);
+    if (!products) return;
+    const removed: Array<{ name: string; reason: string }> = [];
+    const filtered = items.filter((item) => {
+      const product = products.find((p) => p.slug === item.slug);
+      if (product?.available) return true;
+      removed.push({
+        name: product?.name ?? item.slug,
+        reason: product ? "Product went out of stock" : "Product is no longer available",
+      });
+      return false;
+    });
+    if (!removed.length) return;
+    setItems(filtered);
+    setRemovedItems(removed);
+    removed.forEach((item) => {
+      toast.error(`${item.name} - ${item.reason}`, { description: "Removed from your cart" });
+    });
+  }, [products, items]);
 
   const getProduct = (slug: string): Product | undefined =>
-    productCache.find((p) => p.slug === slug && p.available);
+    products?.find((p) => p.slug === slug && p.available);
 
-  const add: CartCtx["add"] = (slug, qty = 1, size) => {
-    const product = productCache.find((x) => x.slug === slug);
-    
-    // Check if product is available before adding
+  const add: CartCtx["add"] = (slug, qty = 1, size, { openSidebar = true } = {}) => {
+    if (!products) {
+      toast.error(
+        isPending
+          ? "Products are still loading. Please try again."
+          : "Unable to check stock. Please refresh and try again.",
+      );
+      return false;
+    }
+    const product = products.find((p) => p.slug === slug);
     if (!product) {
       toast.error("Product not found");
-      return;
+      return false;
     }
 
     if (!product.available) {
       toast.error(`${product.name} is out of stock`);
-      return;
+      return false;
     }
 
     setItems((prev) => {
@@ -111,8 +103,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
 
     toast.success(`${product.name} added to cart`);
-    // Auto-open sidebar when item is added
-    setSidebarOpen(true);
+    setSidebarOpen(openSidebar);
+    return true;
   };
 
   const remove: CartCtx["remove"] = (slug, size) =>
@@ -145,6 +137,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       clear,
       count,
       subtotal,
+      isLoading: isPending,
       getProduct,
       sidebarOpen,
       openSidebar: () => setSidebarOpen(true),

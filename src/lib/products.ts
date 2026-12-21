@@ -6,6 +6,7 @@
  * so the store always presents a complete, high-quality, PatangDori-style catalogue.
  */
 
+import { queryOptions } from "@tanstack/react-query";
 import {
   fetchAllProducts,
   fetchProductBySlug as apiFetchProductBySlug,
@@ -54,6 +55,8 @@ export type CategoryRow = {
 
 export type Product = {
   id: number;
+  // Only live catalog entries have confirmed stock.
+  available?: boolean;
   title: string;
   name: string;
   slug: string;
@@ -466,17 +469,21 @@ function adaptCategory(c: ApiCategory): Category {
 
 // ─── Product fetching ─────────────────────────────────────────────────────────
 
-export async function fetchProducts(): Promise<Product[]> {
-  try {
-    const { data } = await fetchAllProducts();
-    if (data && data.length > 0) {
-      return data.map(adaptProduct);
-    }
-  } catch {
-    // fallback below
-  }
-  return FALLBACK_PRODUCTS;
+async function fetchCatalog() {
+  const { data } = await fetchAllProducts();
+  if (data?.length) return { products: data.map(adaptProduct), isFallback: false };
+  return { products: FALLBACK_PRODUCTS, isFallback: true };
 }
+
+export async function fetchProducts(): Promise<Product[]> {
+  return (await fetchCatalog()).products;
+}
+
+export const productsQuery = queryOptions({
+  queryKey: ["products"],
+  queryFn: fetchCatalog,
+  staleTime: 30_000,
+});
 
 export async function fetchProductBySlug(slug: string): Promise<Product | null> {
   try {

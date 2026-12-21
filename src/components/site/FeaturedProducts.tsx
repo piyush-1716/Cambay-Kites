@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { fetchProducts, type Product } from "@/lib/products";
+import { productsQuery, type Product } from "@/lib/products";
 import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
 import { Heart, Star, ShoppingBag, Check } from "lucide-react";
 import { useState } from "react";
 
 function ProductCard({ p }: { p: Product }) {
-  const { add, openSidebar } = useCart();
+  const { add } = useCart();
   const { toggle, has } = useWishlist();
   const [added, setAdded] = useState(false);
   const wished = has(p.slug);
@@ -16,7 +16,7 @@ function ProductCard({ p }: { p: Product }) {
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    add(p, 1);
+    if (!add(p.slug)) return;
     setAdded(true);
     setTimeout(() => setAdded(false), 1400);
   };
@@ -127,10 +127,8 @@ function ProductCard({ p }: { p: Product }) {
 }
 
 export function FeaturedProducts() {
-  const { data: products = [], isLoading: loading } = useQuery({
-    queryKey: ["products"],
-    queryFn: fetchProducts,
-  });
+  const { data, isLoading: loading } = useQuery(productsQuery);
+  const products = data?.products ?? [];
 
   const manjaProducts = products.filter(
     (p) => p.categorySlug === "manja-threads" || p.manja_cord

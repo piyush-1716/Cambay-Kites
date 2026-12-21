@@ -12,13 +12,8 @@ import { FALLBACK_PRODUCTS } from "@/lib/products";
 
 const navItems = [
   { label: "Home", to: "/" },
-  { label: "6 Cord Manja", to: "/category/$slug", params: { slug: "manja-threads" } },
-  { label: "9 Cord Manja", to: "/category/$slug", params: { slug: "manja-threads" } },
-  { label: "12 Cord Manja", to: "/category/$slug", params: { slug: "manja-threads" } },
   { label: "Kites & Patang", to: "/category/$slug", params: { slug: "kites" } },
-  { label: "Firkis & Accessories", to: "/category/$slug", params: { slug: "accessories" } },
-  { label: "Festival Packs", to: "/festival-collections" },
-  { label: "Wholesale", to: "/wholesale" },
+  { label: "Manja", to: "/category/$slug", params: { slug: "manja-threads" } },
 ];
 
 export function Header() {
@@ -331,12 +326,6 @@ export function Header() {
                 {n.label}
               </Link>
             ))}
-            <Link
-              to="/categories"
-              className="ml-auto text-[13px] font-bold text-[#E8590C] hover:text-[#C2410C] flex items-center gap-1 transition-colors"
-            >
-              All Categories →
-            </Link>
           </nav>
         </div>
       </div>
@@ -368,20 +357,6 @@ export function Header() {
                 {n.label}
               </Link>
             ))}
-            <Link
-              to="/categories"
-              onClick={() => setMenuOpen(false)}
-              className="py-2.5 text-[#E8590C] font-bold"
-            >
-              Browse All Categories →
-            </Link>
-            <Link
-              to="/wholesale"
-              onClick={() => setMenuOpen(false)}
-              className="py-2.5 font-bold text-amber-600"
-            >
-              🏭 Wholesale & Bulk Orders
-            </Link>
           </nav>
         </div>
       )}

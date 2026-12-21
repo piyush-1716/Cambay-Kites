@@ -558,6 +558,17 @@ export async function fetchCategoryBySlug(slug: string): Promise<Category | null
   } catch {
     // fallback below
   }
+  // The navigation groups all cord types and patang sizes under two category pages.
+  if (slug === "manja-threads" || slug === "kites") {
+    return {
+      id: slug === "kites" ? 6 : 9,
+      name: slug === "kites" ? "Kites & Patang" : "Manja",
+      slug,
+      img: CATEGORY_IMG[slug],
+      available: true,
+      home: true,
+    };
+  }
   return FALLBACK_CATEGORIES.find((c) => c.slug === slug) ?? null;
 }
 

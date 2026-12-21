@@ -1,7 +1,7 @@
 {
-  "name": "Cambay Crystal-backend",
+  "name": "khambhati-kites-backend",
   "version": "1.0.0",
-  "description": "Express backend for Cambay Crystal ecommerce",
+  "description": "Express backend for Khambhati Kites ecommerce",
   "type": "module",
   "main": "src/index.js",
   "scripts": {

@@ -14,8 +14,8 @@ export const Route = createFileRoute("/order-confirmation")({
   }),
   head: () => ({
     meta: [
-      { title: "Order Confirmed — Cambay Kites" },
-      { name: "description", content: "Your Cambay Kites order has been placed successfully." },
+      { title: "Order Confirmed — Khambhati Kites" },
+      { name: "description", content: "Your Khambhati Kites order has been placed successfully." },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

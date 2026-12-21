@@ -16,8 +16,8 @@ export const Route = createFileRoute("/search")({
   validateSearch: z.object({ q: z.string().optional() }),
   head: ({ match }) => ({
     meta: [
-      { title: match.search.q ? `Search: "${match.search.q}" — Cambay Kites` : "Search — Cambay Kites" },
-      { name: "description", content: "Search our collection of kites and manja and gemstone jewellery." },
+      { title: match.search.q ? `Search: "${match.search.q}" — Khambhati Kites` : "Search — Khambhati Kites" },
+      { name: "description", content: "Search our collection of kites, manja and accessories." },
       ...noindex(),
     ],
   }),
@@ -146,7 +146,7 @@ function SearchPage() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search crystals, bracelets, gemstones..."
+              placeholder="Search kites, manja, firkis..."
               className="w-full bg-card border border-border rounded-full pl-12 pr-6 py-3.5 text-sm lg:text-base focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary shadow-sm"
             />
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -236,7 +236,7 @@ function SearchPage() {
           <div className="text-center py-20">
             <Search className="h-16 w-16 mx-auto text-muted-foreground/40 mb-4" />
             <h2 className="text-xl font-semibold mb-2 text-muted-foreground">What are you looking for?</h2>
-            <p className="text-sm text-muted-foreground">Search for crystals, bracelets, gemstones and more</p>
+            <p className="text-sm text-muted-foreground">Search for kites, manja, firkis and more</p>
           </div>
         )}
       </main>

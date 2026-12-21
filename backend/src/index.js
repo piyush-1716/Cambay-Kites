@@ -1,5 +1,5 @@
 /**
- * backend/src/index.js — Express App Entry Point (Cambay Kites)
+ * backend/src/index.js — Express App Entry Point (Khambhati Kites)
  *
  * Start: node --watch src/index.js  (or npm run dev from backend/)
  * Frontend proxy: Vite forwards /api/* → http://localhost:3001
@@ -64,7 +64,7 @@ app.use(errorHandler);
 // They just need the Express app exported.
 if (process.env.NODE_ENV !== "production") {
   app.listen(PORT, () => {
-    console.log(`\n🪁 Cambay Kites backend running at http://localhost:${PORT}`);
+    console.log(`\n🪁 Khambhati Kites backend running at http://localhost:${PORT}`);
     console.log("   Endpoints:");
     console.log("   GET  /api/health");
     console.log("   GET  /api/products");

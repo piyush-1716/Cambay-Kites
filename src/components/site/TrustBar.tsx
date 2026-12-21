@@ -21,7 +21,7 @@ const trustItems = [
     icon: MessageCircle,
     title: "Flyer Advice on WhatsApp",
     desc: "Unsure between 6 cord or 9 cord? Chat with kite masters directly.",
-    link: `https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20Cambay%20Kites!%20Need%20guidance%20choosing%20kites%20or%20manja.`,
+    link: `https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20Khambhati%20Kites!%20Need%20guidance%20choosing%20kites%20or%20manja.`,
   },
 ];
 

@@ -11,7 +11,7 @@ export function WhyChooseUs() {
             className="text-2xl sm:text-3xl font-bold text-[#2B1B17]"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            Why Cambay Kites?
+            Why Khambhati Kites?
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Real craftsmanship from Gujarat and Bareilly — no middlemen, no synthetic nylon
@@ -72,7 +72,7 @@ export function WhyChooseUs() {
                 Rigid Damage-Proof Packaging
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Kites are vulnerable in regular parcels. Every Cambay Kites shipment is packed inside reinforced hardboard shells and heavy carton tubes so every kite arrives crisp and ready to fly.
+                Kites are vulnerable in regular parcels. Every Khambhati Kites shipment is packed inside reinforced hardboard shells and heavy carton tubes so every kite arrives crisp and ready to fly.
               </p>
             </div>
             <div className="mt-4 pt-4 border-t border-slate-100 text-xs font-semibold text-amber-700">

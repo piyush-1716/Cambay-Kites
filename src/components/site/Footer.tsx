@@ -36,7 +36,7 @@ export function Footer() {
               className="text-2xl font-bold text-white tracking-tight"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Cambay<span className="text-[#E8590C]">Kites</span>
+              Khambhati<span className="text-[#E8590C]">Kites</span>
             </span>
             <span className="text-xl">🪁</span>
           </div>
@@ -192,7 +192,7 @@ export function Footer() {
 
       {/* Copyright */}
       <div className="border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500">
-        <p>© {new Date().getFullYear()} Cambay Kites. All rights reserved. Handcrafted with pride in Khambhat, Gujarat, India.</p>
+        <p>© {new Date().getFullYear()} Khambhati Kites. All rights reserved. Handcrafted with pride in Khambhat, Gujarat, India.</p>
       </div>
     </footer>
   );

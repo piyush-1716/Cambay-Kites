@@ -12,16 +12,17 @@ import { CustomerReviews } from "@/components/site/CustomerReviews";
 import { Footer } from "@/components/site/Footer";
 import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { canonical, og, twitter, SITE_URL, DEFAULT_DESCRIPTION } from "@/lib/seo";
+import { CONTACT_EMAIL } from "@/config";
+import { canonical, og, twitter, SITE_URL, SITE_NAME, DEFAULT_DESCRIPTION } from "@/lib/seo";
 
-const HOME_TITLE = "Kite Shop and Manja Shop Online — Cambay Kites | Pure Cotton Manjha India";
+const HOME_TITLE = "Kite Shop and Manja Shop Online — Khambhati Kites | Pure Cotton Manjha India";
 
 const HOME_SCHEMA = [
   {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
-    name: "Cambay Kites",
+    name: SITE_NAME,
     url: SITE_URL,
     logo: { "@type": "ImageObject", url: `${SITE_URL}/web-app-manifest-512x512.png` },
     foundingDate: "2010",
@@ -37,7 +38,7 @@ const HOME_SCHEMA = [
       "@type": "ContactPoint",
       telephone: "+91-9724617640",
       contactType: "customer service",
-      email: "info@cambaykites.com",
+      email: CONTACT_EMAIL,
     },
     sameAs: [
       "https://www.instagram.com/cambaykites",
@@ -49,7 +50,7 @@ const HOME_SCHEMA = [
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     url: SITE_URL,
-    name: "Cambay Kites",
+    name: SITE_NAME,
     publisher: { "@id": `${SITE_URL}/#organization` },
     potentialAction: {
       "@type": "SearchAction",
@@ -96,7 +97,7 @@ function Index() {
         {/* Direct Wholesale / Club Booking Strip */}
         <FestivalBanner />
 
-        {/* Why Cambay Kites 3-Card Value Proposition */}
+        {/* Why Khambhati Kites 3-Card Value Proposition */}
         <WhyChooseUs />
 
         {/* Questions Flyers Ask (Accordion FAQ) */}

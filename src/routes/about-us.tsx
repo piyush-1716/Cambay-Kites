@@ -6,9 +6,9 @@ import { canonical, og, twitter } from "@/lib/seo";
 
 export const Route = createFileRoute("/about-us")({
   head: () => {
-    const title = "About Us — Cambay Kites | Khambhat's Authentic Kite Makers";
+    const title = "About Us — Khambhati Kites | Khambhat's Authentic Kite Makers";
     const description =
-      "Cambay Kites is rooted in Khambhat, Gujarat — crafting authentic paper patangs, tournament-grade Manja and Makar Sankranti festival kits since 2010.";
+      "Khambhati Kites is rooted in Khambhat, Gujarat — crafting authentic paper patangs, tournament-grade Manja and Makar Sankranti festival kits since 2010.";
     return {
       meta: [
         { title },
@@ -26,14 +26,14 @@ function AboutPage() {
   return (
     <StaticPageLayout>
       <PageBanner
-        title="About Cambay Kites"
+        title="About Khambhati Kites"
         crumb="About Us"
         subtitle="Heritage craftsmanship, balanced flight, and the vibrant spirit of Uttarayan."
       />
       <article className="prose-policy mx-auto max-w-3xl px-4 py-12">
         <h2>What We Do</h2>
         <p>
-          Cambay Kites is India's dedicated online destination for authentic handcrafted kites, competition-grade Manja, and comprehensive festival kits. We cater to everyone from rooftop holiday flyers to tournament champion kite fighters, shipping direct from the artisan workshops of Gujarat and Bareilly.
+          Khambhati Kites is India's dedicated online destination for authentic handcrafted kites, competition-grade Manja, and comprehensive festival kits. We cater to everyone from rooftop holiday flyers to tournament champion kite fighters, shipping direct from the artisan workshops of Gujarat and Bareilly.
         </p>
 
         <h2>Rooted in Khambhat (Cambay), Gujarat</h2>
@@ -55,7 +55,7 @@ function AboutPage() {
 
         <h2>Quality &amp; Safe Delivery Commitment</h2>
         <p>
-          Paper kites are delicate by nature. To solve the age-old problem of transit tearing, Cambay Kites developed custom multi-layer corrugated box packaging. Every single order is padded, bound, and inspected before leaving our facility, ensuring your kites arrive pristine and ready to take to the skies.
+          Paper kites are delicate by nature. To solve the age-old problem of transit tearing, Khambhati Kites developed custom multi-layer corrugated box packaging. Every single order is padded, bound, and inspected before leaving our facility, ensuring your kites arrive pristine and ready to take to the skies.
         </p>
 
         <h2>Contact Us</h2>

@@ -8,7 +8,7 @@ const faqs = [
   },
   {
     q: "How do you package kites so they don't get creased or torn in transit?",
-    a: "Kites cannot be shipped in regular soft parcel bags. Every Cambay Kites order is carefully layered between rigid multi-ply corrugated stiffeners inside a reinforced heavy-duty box or rigid shipping tube. They arrive as crisp, flat, and fly-ready as they were in the Khambhat workshop.",
+    a: "Kites cannot be shipped in regular soft parcel bags. Every Khambhati Kites order is carefully layered between rigid multi-ply corrugated stiffeners inside a reinforced heavy-duty box or rigid shipping tube. They arrive as crisp, flat, and fly-ready as they were in the Khambhat workshop.",
   },
   {
     q: "Why do you never sell Chinese nylon manja?",

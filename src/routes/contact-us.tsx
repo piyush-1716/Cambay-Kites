@@ -8,8 +8,8 @@ import { canonical, og, twitter } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact-us")({
   head: () => {
-    const title = "Contact Us — Cambay Kites | Khambhat Workshop & Support";
-    const description = `Contact Cambay Kites via email ${CONTACT_EMAIL}, phone +91 ${CONTACT_PHONE}, or visit our workshop in Khambhat, Gujarat, India.`;
+    const title = "Contact Us — Khambhati Kites | Khambhat Workshop & Support";
+    const description = `Contact Khambhati Kites via email ${CONTACT_EMAIL}, phone +91 ${CONTACT_PHONE}, or visit our workshop in Khambhat, Gujarat, India.`;
     return {
       meta: [
         { title },
@@ -33,7 +33,7 @@ function ContactPage() {
   return (
     <StaticPageLayout>
       <PageBanner
-        title="Contact Cambay Kites"
+        title="Contact Khambhati Kites"
         crumb="Contact Us"
         subtitle="Get in touch for custom festival packs, wholesale bulk queries, or general support."
       />

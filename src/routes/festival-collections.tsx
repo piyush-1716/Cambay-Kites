@@ -10,18 +10,18 @@ import { WHATSAPP_NUMBER } from "@/config";
 export const Route = createFileRoute("/festival-collections")({
   head: () => ({
     meta: [
-      { title: "Uttarayan & Makar Sankranti Kite Specials — Cambay Kites" },
+      { title: "Uttarayan & Makar Sankranti Kite Specials — Khambhati Kites" },
       {
         name: "description",
         content:
           "Shop exclusive Uttarayan 2027 and Makar Sankranti festival kite collections. Ready-to-fly kits, combo packs, tournament manja and celebratory gift boxes.",
       },
       ...og({
-        title: "Uttarayan & Makar Sankranti Kite Specials — Cambay Kites",
+        title: "Uttarayan & Makar Sankranti Kite Specials — Khambhati Kites",
         description: "Celebrate the international kite festival with authentic Gujarat kites.",
       }),
       ...twitter({
-        title: "Uttarayan & Makar Sankranti Kite Specials — Cambay Kites",
+        title: "Uttarayan & Makar Sankranti Kite Specials — Khambhati Kites",
         description: "Celebrate the international kite festival with authentic Gujarat kites.",
       }),
     ],

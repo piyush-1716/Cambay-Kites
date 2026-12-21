@@ -278,7 +278,7 @@ export function ReviewModal({
                 <h4 className="font-semibold text-foreground text-base">Verified Buyers Only</h4>
                 <p className="text-sm text-muted-foreground mt-1 max-w-sm mx-auto leading-relaxed">
                   {eligibilityMessage ||
-                    "Only customers who have ordered and received this product can write a review. This guarantees 100% genuine customer reviews on Cambay Crystal."}
+                    "Only customers who have ordered and received this product can write a review. This guarantees 100% genuine customer reviews on Khambhati Kites."}
                 </p>
               </div>
               <div className="pt-2">
@@ -324,7 +324,7 @@ export function ReviewModal({
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Packing was soo good, genuine crystals!"
+                  placeholder="e.g. The kites arrived in perfect condition!"
                   className="w-full px-4 py-2.5 text-sm rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
                   maxLength={100}
                 />
@@ -338,7 +338,7 @@ export function ReviewModal({
                 <textarea
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
-                  placeholder="What did you like or dislike? How does the energy of the crystal feel?"
+                  placeholder="What did you like or dislike about this product?"
                   rows={4}
                   className="w-full px-4 py-2.5 text-sm rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition resize-none"
                   maxLength={1000}

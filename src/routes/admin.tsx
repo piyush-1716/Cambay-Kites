@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Admin — Cambay Kites" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [{ title: "Admin — Khambhati Kites" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: AdminPage,
 });
 
@@ -46,7 +46,7 @@ function AdminPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b px-4 py-3 flex items-center gap-4">
-        <h1 className="font-semibold">Cambay Kites Admin</h1>
+        <h1 className="font-semibold">Khambhati Kites Admin</h1>
         {(["products", "orders"] as const).map((t) => (
           <Button key={t} size="sm" variant={tab === t ? "default" : "ghost"} onClick={() => setTab(t)} className="capitalize">{t}</Button>
         ))}

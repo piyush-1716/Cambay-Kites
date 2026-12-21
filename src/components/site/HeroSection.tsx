@@ -9,7 +9,7 @@ export function HeroSection() {
         className="text-[19px] sm:text-[22px] font-bold text-[#2B1B17] tracking-tight mb-4"
         style={{ fontFamily: "var(--font-display)" }}
       >
-        Kite shop and manja shop online — Cambay Kites
+        Kite shop and manja shop online — Khambhati Kites
       </h1>
 
       {/* Dual Hero Cards */}

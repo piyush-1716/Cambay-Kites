@@ -1,7 +1,7 @@
 /**
  * scripts/prerender.mjs
  *
- * Post-build static prerender script for Cambay Kites.
+ * Post-build static prerender script for Khambhati Kites.
  *
  * Run AFTER `vite build`. Reads dist/index.html as a template and writes
  * one HTML file per route with the correct page-specific:
@@ -20,7 +20,7 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const DIST = path.resolve(ROOT, "dist");
-const SITE_URL = "https://www.cambaykites.com";
+const SITE_URL = "https://www.khambhatikites.shop";
 const DEFAULT_DESC =
   "Buy handcrafted kites, tournament-grade pure cotton Manja & wooden firkis from Khambhat, Gujarat. Free delivery across India on orders over ₹499.";
 
@@ -75,73 +75,78 @@ function writeRoute(urlPath, html) {
 const STATIC_ROUTES = [
   {
     path: "/",
-    title: "Kite Shop and Manja Shop Online — Cambay Kites | Pure Cotton Manjha India",
+    title: "Kite Shop and Manja Shop Online — Khambhati Kites | Pure Cotton Manjha India",
     description: DEFAULT_DESC,
   },
   {
     path: "/categories",
-    title: "All Kite & Manja Categories — Cambay Kites",
+    title: "All Kite & Manja Categories — Khambhati Kites",
     description: "Browse 6 cord, 9 cord, 12 cord manja, Addhi & Pauni patangs, wooden firkis, and combo kits.",
   },
   {
     path: "/faq",
-    title: "FAQ — Cambay Kites | Questions Flyers Ask",
+    title: "FAQ — Khambhati Kites | Questions Flyers Ask",
     description: "Answers about manja cord strengths, rigid box packaging, shipping times, and kite sizes.",
   },
   {
     path: "/about-us",
-    title: "About Us — Cambay Kites | Khambhat's Authentic Kite House",
+    title: "About Us — Khambhati Kites | Khambhat's Authentic Kite House",
     description: "Preserving Gujarat's kite craft since 2010. Handcrafted paper kites and tournament cotton thread.",
   },
   {
     path: "/contact-us",
-    title: "Contact Us — Cambay Kites | Phone & WhatsApp",
-    description: "Reach Cambay Kites at info@cambaykites.com or WhatsApp +91 9724617640.",
+    title: "Contact Us — Khambhati Kites | Phone & WhatsApp",
+    description: "Contact Khambhati Kites for order support and wholesale enquiries by phone or WhatsApp at +91 9724617640.",
   },
   {
     path: "/wholesale",
-    title: "Wholesale & Bulk Kite Orders — Cambay Kites",
+    title: "Wholesale & Bulk Kite Orders — Khambhati Kites",
     description: "Tiered wholesale discounts for kite clubs, retail stores, and corporate Uttarayan events.",
   },
   {
+    path: "/bulk-order",
+    title: "Bulk Kite Orders & Corporate Event Supply — Khambhati Kites",
+    description: "Order bulk kites, customized corporate branding kites, and tournament manja spools directly from Gujarat with pan-India transport.",
+  },
+  {
     path: "/festival-collections",
-    title: "Makar Sankranti & Uttarayan Festival Kits — Cambay Kites",
+    title: "Makar Sankranti & Uttarayan Festival Kits — Khambhati Kites",
     description: "Ready-to-fly complete kite packages with firki and sharpened cotton manja.",
   },
   {
     path: "/order-tracking",
-    title: "Track Your Order — Cambay Kites",
-    description: "Check live delivery status for your Cambay Kites package.",
+    title: "Track Your Order — Khambhati Kites",
+    description: "Check live delivery status for your Khambhati Kites package.",
   },
   {
     path: "/kite-guide",
-    title: "Kite & Manja Guide — Cambay Kites",
+    title: "Kite & Manja Guide — Khambhati Kites",
     description: "Learn how to choose between 6, 9, 12 cord manja and Addhi vs Pauni kites.",
   },
   {
     path: "/privacy-policy",
-    title: "Privacy Policy — Cambay Kites",
-    description: "How Cambay Kites protects your privacy and personal information.",
+    title: "Privacy Policy — Khambhati Kites",
+    description: "How Khambhati Kites protects your privacy and personal information.",
   },
   {
     path: "/terms-conditions",
-    title: "Terms & Conditions — Cambay Kites",
-    description: "Terms and conditions for purchasing from Cambay Kites.",
+    title: "Terms & Conditions — Khambhati Kites",
+    description: "Terms and conditions for purchasing from Khambhati Kites.",
   },
   {
     path: "/shipping-policy",
-    title: "Shipping & Damage-Proof Packaging Policy — Cambay Kites",
+    title: "Shipping & Damage-Proof Packaging Policy — Khambhati Kites",
     description: "Free shipping over ₹499 across India with rigid hardboard kite carton packaging.",
   },
   {
     path: "/returns-refund-policy",
-    title: "Returns & Refund Policy — Cambay Kites",
+    title: "Returns & Refund Policy — Khambhati Kites",
     description: "Our policy on returns, refunds, and damaged transit replacements.",
   },
 ];
 
 async function main() {
-  console.log("\n--- Cambay Kites Static Prerender ---\n");
+  console.log("\n--- Khambhati Kites Static Prerender ---\n");
 
   const templatePath = path.join(DIST, "index.html");
   if (!fs.existsSync(templatePath)) {
@@ -155,7 +160,7 @@ async function main() {
     const html = injectMeta(template, {
       title: route.title,
       description: route.description,
-      canonical: `${SITE_URL}${route.path === "/" ? "" : route.path}`,
+      canonical: `${SITE_URL}${route.path}`,
     });
     writeRoute(route.path, html);
   }

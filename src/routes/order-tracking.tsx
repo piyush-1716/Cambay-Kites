@@ -12,11 +12,11 @@ import { Search, Package, CheckCircle2, Clock, Truck, XCircle, Loader2, AlertCir
 export const Route = createFileRoute("/order-tracking")({
   head: () => ({
     meta: [
-      { title: "Order Tracking — Cambay Kites" },
+      { title: "Order Tracking — Khambhati Kites" },
       {
         name: "description",
         content:
-          "Track your Cambay Kites order. Enter your Order ID and billing email to check your order status.",
+          "Track your Khambhati Kites order. Enter your Order ID and billing email to check your order status.",
       },
       { name: "robots", content: "noindex, nofollow" },
     ],
@@ -151,7 +151,7 @@ const STATUS_CONFIG: Record<
     color: "text-green-700",
     bg: "bg-green-50 border-green-200",
     icon: CheckCircle2,
-    description: "Your order has been delivered. Enjoy your crystals! 💎 If there's any issue, contact us within 48 hours.",
+    description: "Your order has been delivered. Enjoy flying! If there's any issue, contact us within 48 hours.",
     isTerminal: true,
     actionable: false,
   },

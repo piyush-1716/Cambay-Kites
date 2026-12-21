@@ -28,7 +28,7 @@ export const Route = createFileRoute("/checkout")({
   }),
   head: () => ({
     meta: [
-      { title: "Checkout — Cambay Kites" },
+      { title: "Checkout — Khambhati Kites" },
       { name: "description", content: "Securely complete your order for kites and manja." },
       { name: "robots", content: "noindex, nofollow" },
     ],
@@ -379,7 +379,7 @@ function CheckoutPage() {
       key: RAZORPAY_KEY,
       amount: amountPaise, // server-computed from DB prices, not the cart's cached prices
       currency: "INR",
-      name: "Cambay Kites",
+      name: "Khambhati Kites",
       description: `Order #${orderId} — Kites & Manja`,
       // order_id ties this modal to the server-side Razorpay order
       // This is required for Standard Checkout signature verification

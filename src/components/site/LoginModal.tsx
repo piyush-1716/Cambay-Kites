@@ -144,7 +144,7 @@ function EmailConfirmationScreen({
         {/* Steps */}
         <ol className="text-left w-full space-y-2 mb-5">
           {[
-            "Open the email from Cambay Crystal",
+            "Open the email from Khambhati Kites",
             "Click \"Confirm your email\"",
             "You'll be signed in automatically",
           ].map((step, i) => (
@@ -302,14 +302,14 @@ export function LoginModal() {
                 : <Gem className="h-7 w-7 text-primary" />}
             </div>
             <DialogTitle className="text-xl font-bold tracking-tight text-center">
-              {pendingEmail ? "Verify your email" : "Welcome to Cambay Crystal"}
+              {pendingEmail ? "Verify your email" : "Welcome to Khambhati Kites"}
             </DialogTitle>
             <DialogDescription className="text-muted-foreground text-center">
               {pendingEmail
                 ? "One last step — confirm your email to activate your account"
                 : activeTab === "login"
                   ? "Sign in to your account to continue shopping"
-                  : "Create an account to start your gemstone journey"}
+                  : "Create an account to save your favourite kites"}
             </DialogDescription>
           </DialogHeader>
         </div>

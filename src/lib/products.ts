@@ -1,7 +1,7 @@
 /**
  * src/lib/products.ts
  *
- * Product and category data fetching — Cambay Kites.
+ * Product and category data fetching — Khambhati Kites.
  * Fetches from the backend API, with fallback to curated authentic kite products
  * so the store always presents a complete, high-quality, PatangDori-style catalogue.
  */

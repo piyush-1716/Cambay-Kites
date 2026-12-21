@@ -1,5 +1,5 @@
 /**
- * backend/src/controllers/products.controller.js — Cambay Kites
+ * backend/src/controllers/products.controller.js — Khambhati Kites
  *
  * Fetches products and categories from Supabase.
  * Normalizes data (builds full image URLs, slug, gallery) before sending.

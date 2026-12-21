@@ -13,10 +13,10 @@ import { canonical, og, twitter, productSchema, breadcrumbSchema, SITE_URL } fro
 export const Route = createFileRoute("/product/$slug")({
   head: ({ loaderData }: { loaderData?: { product?: Product; related?: Product[] } }) => {
     const product = loaderData?.product as Product | undefined;
-    const title = product ? `${product.name} — Cambay Kites` : "Product — Cambay Kites";
+    const title = product ? `${product.name} — Khambhati Kites` : "Product — Khambhati Kites";
     const description = product?.shortDescription
       ? product.shortDescription.slice(0, 160)
-      : "Shop premium authentic kites, tournament-grade Manja, and festival kits from Cambay Kites. Free delivery on orders above ₹499!";
+      : "Shop premium authentic kites, tournament-grade Manja, and festival kits from Khambhati Kites. Free delivery on orders above ₹499!";
     const path = `/product/${product?.slug ?? ""}`;
     return {
       meta: [

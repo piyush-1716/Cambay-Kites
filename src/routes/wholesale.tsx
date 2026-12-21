@@ -53,18 +53,18 @@ const tiers = [
 export const Route = createFileRoute("/wholesale")({
   head: () => ({
     meta: [
-      { title: "Wholesale Kites & Manja — Cambay Kites | Direct Bulk Sourcing India" },
+      { title: "Wholesale Kites & Manja — Khambhati Kites | Direct Bulk Sourcing India" },
       {
         name: "description",
         content:
           "Buy kites and manja threads at factory wholesale rates. Tiered bulk discounts for retailers, corporate events & Uttarayan festivals with pan-India transport.",
       },
       ...og({
-        title: "Wholesale Kites & Manja — Cambay Kites",
+        title: "Wholesale Kites & Manja — Khambhati Kites",
         description: "Direct factory wholesale pricing on kites, manja and firkis.",
       }),
       ...twitter({
-        title: "Wholesale Kites & Manja — Cambay Kites",
+        title: "Wholesale Kites & Manja — Khambhati Kites",
         description: "Direct factory wholesale pricing on kites, manja and firkis.",
       }),
     ],

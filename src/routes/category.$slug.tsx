@@ -27,8 +27,8 @@ export const Route = createFileRoute("/category/$slug")({
   },
   head: ({ loaderData }) => {
     const cat = loaderData?.category;
-    const title = `${cat?.name ?? "Category"} — Cambay Kites`;
-    const description = cat?.description ?? `Shop ${cat?.name ?? "kites and manja"} at Cambay Kites. Authentic gemstones from Khambhat, India. Free delivery on all orders.`;
+    const title = `${cat?.name ?? "Category"} — Khambhati Kites`;
+    const description = cat?.description ?? `Shop ${cat?.name ?? "kites and manja"} at Khambhati Kites. Explore kite supplies from Khambhat, Gujarat.`;
     const path = `/category/${cat?.slug ?? ""}`;
     return {
       meta: [
@@ -96,7 +96,7 @@ function CategoryPage() {
             <nav className="flex items-center gap-1 text-xs sm:text-sm text-muted-foreground mb-3">
               <Link to="/" className="hover:text-primary">Home</Link>
               <ChevronRight className="h-3 w-3" />
-              <span>Jewellery</span>
+              <Link to="/categories" className="hover:text-primary">All Categories</Link>
               <ChevronRight className="h-3 w-3" />
               <span className="text-foreground font-medium">{category.name}</span>
             </nav>

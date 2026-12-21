@@ -208,7 +208,7 @@ export function CustomerReviews({
                 <p className="text-sm text-muted-foreground max-w-sm mx-auto mt-1">
                   {onlyPictures
                     ? "No customer reviews with pictures found. Try switching off the picture filter."
-                    : "Be the first verified customer to share your experience with this crystal!"}
+                    : "Be the first verified customer to review this product!"}
                 </p>
               </div>
               <div className="pt-2">
@@ -273,7 +273,7 @@ export function CustomerReviews({
           <div>
             <h4 className="text-lg font-semibold text-foreground">Have a question about this item?</h4>
             <p className="text-sm text-muted-foreground max-w-md mx-auto mt-1">
-              Have doubts about bead sizing, gemstone authenticity, or cleansing? Ask our crystal healing team directly.
+              Ask our team about kite sizes, manja grades or choosing a firki.
             </p>
           </div>
           <div className="pt-2">

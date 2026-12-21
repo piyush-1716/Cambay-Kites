@@ -11,8 +11,8 @@ import { canonical, noindex } from "@/lib/seo";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Your Cart — Cambay Kites" },
-      { name: "description", content: "Review the crystals and bracelets in your cart before checkout." },
+      { title: "Your Cart — Khambhati Kites" },
+      { name: "description", content: "Review the items in your cart before checkout." },
       ...noindex(),
     ],
     links: [canonical("/cart")],
@@ -39,7 +39,7 @@ function CartPage() {
           <div className="text-center py-16 border border-border rounded-xl bg-card">
             <ShoppingBag className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
             <p className="text-lg mb-2">Your cart is currently empty.</p>
-            <p className="text-sm text-muted-foreground mb-6">Discover crystals & bracelets to begin your journey.</p>
+            <p className="text-sm text-muted-foreground mb-6">Explore kites, manja and accessories.</p>
             <Link to="/" className="inline-flex items-center bg-primary text-primary-foreground rounded-full px-6 py-3 text-sm font-medium hover:bg-primary/90">
               Return to Shop
             </Link>

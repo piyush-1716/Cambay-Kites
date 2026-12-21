@@ -9,18 +9,18 @@ import { CheckCircle, Wind, ShieldAlert, Sparkles, ArrowRight } from "lucide-rea
 export const Route = createFileRoute("/kite-guide")({
   head: () => ({
     meta: [
-      { title: "Kite & Manja Buying Guide — Cambay Kites | Everything You Need to Know" },
+      { title: "Kite & Manja Buying Guide — Khambhati Kites | Everything You Need to Know" },
       {
         name: "description",
         content:
           "Complete guide to choosing Indian fighter kites (Addhi, Pauni), cord thread strengths (6, 9, 12, 16 cord manja), firkis and essential flying safety tips.",
       },
       ...og({
-        title: "Kite & Manja Buying Guide — Cambay Kites",
+        title: "Kite & Manja Buying Guide — Khambhati Kites",
         description: "Choose the right kite size and manja strength for Uttarayan.",
       }),
       ...twitter({
-        title: "Kite & Manja Buying Guide — Cambay Kites",
+        title: "Kite & Manja Buying Guide — Khambhati Kites",
         description: "Choose the right kite size and manja strength for Uttarayan.",
       }),
     ],

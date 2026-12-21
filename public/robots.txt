@@ -6,4 +6,4 @@ Disallow: /profile
 Disallow: /order-confirmation
 Disallow: /cart
 
-Sitemap: https://www.cambaykites.com/sitemap.xml
+Sitemap: https://www.khambhatikites.shop/sitemap.xml

@@ -1,5 +1,5 @@
 /**
- * backend/src/controllers/sitemap.controller.js — Cambay Kites
+ * backend/src/controllers/sitemap.controller.js — Khambhati Kites
  *
  * Generates a dynamic sitemap.xml by fetching all product and category
  * slugs from Supabase, then combining them with the static site pages.
@@ -9,7 +9,7 @@
 
 import { supabase } from "../lib/supabase.js";
 
-const BASE_URL = "https://www.cambaykites.com";
+const BASE_URL = "https://www.khambhatikites.shop";
 const TODAY = new Date().toISOString().split("T")[0]; // YYYY-MM-DD
 
 // Site launch date — used as lastmod for stable static pages
@@ -22,7 +22,6 @@ const STATIC_PAGES = [
   { path: "/categories",            changefreq: "weekly",  priority: "0.9", lastmod: TODAY         },
   { path: "/festival-collections",  changefreq: "weekly",  priority: "0.9", lastmod: TODAY         },
   { path: "/wholesale",             changefreq: "monthly", priority: "0.8", lastmod: SITE_LAUNCH   },
-  { path: "/combo-packs",           changefreq: "weekly",  priority: "0.8", lastmod: TODAY         },
   { path: "/kite-guide",            changefreq: "monthly", priority: "0.75", lastmod: SITE_LAUNCH  },
   { path: "/bulk-order",            changefreq: "monthly", priority: "0.7", lastmod: SITE_LAUNCH   },
   { path: "/about-us",              changefreq: "monthly", priority: "0.6", lastmod: SITE_LAUNCH   },

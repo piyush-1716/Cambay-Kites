@@ -1,8 +1,8 @@
-# Gap Analysis: PatangDori flow vs Cambay-Kites
+# Gap Analysis: PatangDori flow vs Khambhati Kites
 
 Your routes already exist: index, categories, category.$slug, product.$slug, cart, checkout, order-confirmation, order-tracking, search, wishlist, profile, faq, shipping-policy, returns-refund-policy, privacy-policy, terms-conditions, contact-us, about-us, bulk-order, wholesale, kite-guide, festival-collections. (Checked route file names only, not their code.)
 
-| PatangDori feature | Cambay-Kites | Suggested action |
+| PatangDori feature | Khambhati Kites | Suggested action |
 |---|---|---|
 | Guest checkout (login optional) | You have login modal + `requireAuth` middleware | Decide: allow guest checkout; make "create account" a checkbox at checkout. Check `createOrder` / `requireAuth` coupling. |
 | Cart → Checkout (no extra steps) | cart.tsx, checkout.tsx | Keep 2 steps only; empty checkout → redirect to cart |

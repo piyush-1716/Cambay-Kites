@@ -1,7 +1,7 @@
 -- ==============================================================================
--- CAMBAY KITES — COMPLETE SUPABASE DATABASE SETUP SCRIPT
+-- KHAMBHATI KITES — COMPLETE SUPABASE DATABASE SETUP SCRIPT
 -- ==============================================================================
--- Run this script in the SQL Editor of your NEW Supabase project for Cambay Kites.
+-- Run this script in the SQL Editor of your NEW Supabase project for Khambhati Kites.
 -- It sets up all tables, constraints, indexes, RLS policies, and seed categories.
 -- ==============================================================================
 

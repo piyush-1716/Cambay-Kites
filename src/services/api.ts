@@ -1,7 +1,7 @@
 /**
  * src/services/api.ts
  *
- * Centralized API layer for all backend HTTP calls — Cambay Kites.
+ * Centralized API layer for all backend HTTP calls — Khambhati Kites.
  *
  * BASE_URL:
  *   - In development: "" (empty) — Vite proxy forwards /api/* → http://localhost:3001

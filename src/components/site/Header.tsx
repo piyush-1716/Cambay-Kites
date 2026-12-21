@@ -153,7 +153,7 @@ export function Header() {
       </div>
 
       {/* Main Header Bar */}
-      <div className="max-w-7xl mx-auto px-4 lg:px-6 py-3 sm:py-3.5 flex items-center gap-4 lg:gap-8">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-3.5 flex items-center gap-1.5 sm:gap-4 lg:gap-8">
         {/* Mobile menu toggle */}
         <button
           onClick={() => setMenuOpen(!menuOpen)}
@@ -166,10 +166,10 @@ export function Header() {
         {/* Brand Logo & Tagline */}
         <Link to="/" className="flex flex-col shrink-0 group">
           <div className="flex items-center gap-1.5">
-            <span className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#2B1B17]" style={{ fontFamily: "var(--font-display)" }}>
-              Cambay<span className="text-[#E8590C]">Kites</span>
+            <span className="text-[clamp(1rem,5.4vw,1.5rem)] sm:text-[28px] font-extrabold tracking-tight text-[#2B1B17]" style={{ fontFamily: "var(--font-display)" }}>
+              Khambhati<span className="text-[#E8590C]">Kites</span>
             </span>
-            <span className="text-xl">🪁</span>
+            <span className="hidden min-[380px]:inline text-xl">🪁</span>
           </div>
           <span className="text-[10px] sm:text-[11px] font-medium text-slate-500 uppercase tracking-wider -mt-1 hidden sm:block">
             Khambhat Kite House • Est. 2010

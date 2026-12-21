@@ -65,7 +65,7 @@
 :root {
   --radius: 0.625rem;
 
-  /* ── Cambay Kites Palette — PatangDori.com Clean & Authentic Sky Style ─── */
+  /* ── Khambhati Kites Palette — PatangDori.com Clean & Authentic Sky Style ─── */
 
   /* Main page background: Crisp White */
   --background: oklch(1.000 0.000 0.0);
@@ -134,7 +134,7 @@
   --sidebar-ring: oklch(0.530 0.160 250.0);
 }
 
-/* Dark mode — rich dark for Cambay Kites */
+/* Dark mode — rich dark for Khambhati Kites */
 .dark {
   /* Deep background */
   --background: oklch(0.150 0.015 30.0);

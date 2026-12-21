@@ -5,8 +5,8 @@
  * All absolute URLs are derived from a single SITE_URL constant.
  */
 
-export const SITE_URL = "https://www.cambaykites.com";
-export const SITE_NAME = "Cambay Kites";
+export const SITE_URL = "https://www.khambhatikites.shop";
+export const SITE_NAME = "Khambhati Kites";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/web-app-manifest-512x512.png`;
 export const DEFAULT_DESCRIPTION =
   "Buy premium kites, Manja threads & kite accessories online. Uttarayan & Makar Sankranti specials, wholesale pricing & combo packs. Free delivery across India.";

@@ -2,7 +2,7 @@ import { WHATSAPP_NUMBER } from "@/config";
 import { MessageCircle } from "lucide-react";
 
 export function WhatsAppFloat() {
-  const message = encodeURIComponent("Hi Cambay Kites! I'd like to inquire about your kites, manja and wholesale deals.");
+  const message = encodeURIComponent("Hi Khambhati Kites! I'd like to inquire about your kites, manja and wholesale deals.");
   const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
 
   return (

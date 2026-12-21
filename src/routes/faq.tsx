@@ -37,9 +37,9 @@ const faqs = [
 
 export const Route = createFileRoute("/faq")({
   head: () => {
-    const title = "FAQ — Cambay Kites | Shipping, Manja Grades & Uttarayan Orders";
+    const title = "FAQ — Khambhati Kites | Shipping, Manja Grades & Uttarayan Orders";
     const description =
-      "Frequently asked questions about Cambay Kites: packaging safety, kite sizes, manja cord ratings, delivery timelines and wholesale orders.";
+      "Frequently asked questions about Khambhati Kites: packaging safety, kite sizes, manja cord ratings, delivery timelines and wholesale orders.";
     return {
       meta: [
         { title },

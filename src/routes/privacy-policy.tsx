@@ -6,9 +6,9 @@ import { canonical, og, twitter } from "@/lib/seo";
 
 export const Route = createFileRoute("/privacy-policy")({
   head: () => {
-    const title = "Privacy Policy — Cambay Kites";
+    const title = "Privacy Policy — Khambhati Kites";
     const description =
-      "How Cambay Kites collects, uses, shares and protects your personal information when you use our website or make a purchase.";
+      "How Khambhati Kites collects, uses, shares and protects your personal information when you use our website or make a purchase.";
     return {
       meta: [
         { title },
@@ -81,7 +81,7 @@ function PrivacyPage() {
         <h2>Links to Other Sites</h2>
         <p>
           Our website links to other websites that may collect personally identifiable information
-          about you. Cambay Kites is not responsible for the privacy practices or content of those
+          about you. Khambhati Kites is not responsible for the privacy practices or content of those
           linked websites.
         </p>
         <h2>Security Precautions</h2>
@@ -94,8 +94,7 @@ function PrivacyPage() {
         <h2>Choice / Opt-Out</h2>
         <p>
           We provide all users the opportunity to opt out of receiving non-essential (promotional,
-          marketing-related) communications. To remove your contact information from all Cambay
-          Crystal lists and newsletters, please email us at{" "}
+          marketing-related) communications. To remove your contact information from all Khambhati Kites lists and newsletters, please email us at{" "}
           <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary underline">{CONTACT_EMAIL}</a>.
         </p>
         <h2>Your Consent</h2>

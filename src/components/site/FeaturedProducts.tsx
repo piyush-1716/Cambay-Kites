@@ -126,137 +126,78 @@ function ProductCard({ p }: { p: Product }) {
   );
 }
 
+// shortcut: every matching product is shown on its shelf; add a cap here if the catalogue grows to dozens per category.
+const SHELVES = [
+  {
+    title: "Manja and dor — kite flying thread",
+    desc: "Tournament cotton threads seasoned with authentic rice & glass coating",
+    slug: "manja-threads",
+    linkText: "View all thread →",
+    match: (p: Product) => p.categorySlug === "manja-threads" || !!p.manja_cord,
+  },
+  {
+    title: "Kites — patang",
+    desc: "Handcrafted in Gujarat with seasoned bamboo reeds and high-grade kite tissue",
+    slug: "kites",
+    linkText: "View all kites →",
+    match: (p: Product) => p.categorySlug === "kites" || !!p.kite_size || !!p.is_combo,
+  },
+  {
+    title: "Kite flying accessories & firkis",
+    desc: "Sheesham wooden charkhis, padded kite storage bags, and bamboo sticks",
+    slug: "accessories",
+    linkText: "View accessories →",
+    match: (p: Product) => p.categorySlug === "accessories",
+  },
+];
+
 export function FeaturedProducts() {
   const { data, isLoading: loading } = useQuery(productsQuery);
   const products = data?.products ?? [];
 
-  const manjaProducts = products.filter(
-    (p) => p.categorySlug === "manja-threads" || p.manja_cord
-  ).slice(0, 4);
-
-  const kiteProducts = products.filter(
-    (p) => p.categorySlug === "kites" || p.kite_size || p.is_combo
-  ).slice(0, 4);
-
-  const accessoryProducts = products.filter(
-    (p) => p.categorySlug === "accessories"
-  ).slice(0, 4);
-
   return (
     <div className="py-8 space-y-12">
-      {/* Shelf 1: Manja and dor — kite flying thread */}
-      <section className="max-w-7xl mx-auto px-4 lg:px-6">
-        <div className="flex items-end justify-between mb-6 pb-2 border-b border-slate-200">
-          <div>
-            <h2
-              className="text-xl sm:text-2xl font-bold text-[#2B1B17]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Manja and dor — kite flying thread
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Tournament cotton threads seasoned with authentic rice & glass coating
-            </p>
-          </div>
-          <Link
-            to="/category/$slug"
-            params={{ slug: "manja-threads" }}
-            className="text-xs sm:text-sm font-bold text-[#E8590C] hover:text-[#C2410C] whitespace-nowrap"
-          >
-            View all thread →
-          </Link>
-        </div>
+      {SHELVES.map((shelf) => {
+        const items = products.filter(shelf.match);
+        if (!loading && items.length === 0) return null;
 
-        {loading ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="aspect-square bg-slate-100 rounded-xl animate-pulse" />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {manjaProducts.map((p) => (
-              <ProductCard key={p.id} p={p} />
-            ))}
-          </div>
-        )}
-      </section>
+        return (
+          <section key={shelf.slug} className="max-w-7xl mx-auto px-4 lg:px-6">
+            <div className="flex items-end justify-between mb-6 pb-2 border-b border-slate-200">
+              <div>
+                <h2
+                  className="text-xl sm:text-2xl font-bold text-[#2B1B17]"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  {shelf.title}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">{shelf.desc}</p>
+              </div>
+              <Link
+                to="/category/$slug"
+                params={{ slug: shelf.slug }}
+                className="text-xs sm:text-sm font-bold text-[#E8590C] hover:text-[#C2410C] whitespace-nowrap"
+              >
+                {shelf.linkText}
+              </Link>
+            </div>
 
-      {/* Shelf 2: Kites — patang */}
-      <section className="max-w-7xl mx-auto px-4 lg:px-6">
-        <div className="flex items-end justify-between mb-6 pb-2 border-b border-slate-200">
-          <div>
-            <h2
-              className="text-xl sm:text-2xl font-bold text-[#2B1B17]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Kites — patang
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Handcrafted in Gujarat with seasoned bamboo reeds and high-grade kite tissue
-            </p>
-          </div>
-          <Link
-            to="/category/$slug"
-            params={{ slug: "kites" }}
-            className="text-xs sm:text-sm font-bold text-[#E8590C] hover:text-[#C2410C] whitespace-nowrap"
-          >
-            View all kites →
-          </Link>
-        </div>
-
-        {loading ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="aspect-square bg-slate-100 rounded-xl animate-pulse" />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {kiteProducts.map((p) => (
-              <ProductCard key={p.id} p={p} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Shelf 3: Kite flying accessories & firkis */}
-      <section className="max-w-7xl mx-auto px-4 lg:px-6">
-        <div className="flex items-end justify-between mb-6 pb-2 border-b border-slate-200">
-          <div>
-            <h2
-              className="text-xl sm:text-2xl font-bold text-[#2B1B17]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Kite flying accessories & firkis
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Sheesham wooden charkhis, padded kite storage bags, and bamboo sticks
-            </p>
-          </div>
-          <Link
-            to="/category/$slug"
-            params={{ slug: "accessories" }}
-            className="text-xs sm:text-sm font-bold text-[#E8590C] hover:text-[#C2410C] whitespace-nowrap"
-          >
-            View accessories →
-          </Link>
-        </div>
-
-        {loading ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="aspect-square bg-slate-100 rounded-xl animate-pulse" />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {accessoryProducts.map((p) => (
-              <ProductCard key={p.id} p={p} />
-            ))}
-          </div>
-        )}
-      </section>
+            {loading ? (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="aspect-square bg-slate-100 rounded-xl animate-pulse" />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                {items.map((p) => (
+                  <ProductCard key={p.id} p={p} />
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Eye, EyeOff, Loader2, Gem, Mail } from "lucide-react";
+import { Eye, EyeOff, Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 
@@ -299,7 +299,7 @@ export function LoginModal() {
             }`}>
               {pendingEmail
                 ? <Mail className="h-7 w-7 text-blue-500" />
-                : <Gem className="h-7 w-7 text-primary" />}
+                : <span className="text-3xl leading-none" aria-hidden="true">🪁</span>}
             </div>
             <DialogTitle className="text-xl font-bold tracking-tight text-center">
               {pendingEmail ? "Verify your email" : "Welcome to Khambhati Kites"}

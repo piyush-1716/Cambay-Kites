@@ -12,7 +12,7 @@ import { CustomerReviews } from "@/components/site/CustomerReviews";
 import { Footer } from "@/components/site/Footer";
 import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { CONTACT_EMAIL } from "@/config";
+import { CONTACT_EMAIL, CONTACT_PHONE } from "@/config";
 import { canonical, og, twitter, SITE_URL, SITE_NAME, DEFAULT_DESCRIPTION } from "@/lib/seo";
 
 const HOME_TITLE = "Kite Shop and Manja Shop Online — Khambhati Kites | Pure Cotton Manjha India";
@@ -36,13 +36,12 @@ const HOME_SCHEMA = [
     },
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: "+91-9724617640",
+      telephone: `+91-${CONTACT_PHONE}`,
       contactType: "customer service",
       email: CONTACT_EMAIL,
     },
     sameAs: [
-      "https://www.instagram.com/cambaykites",
-      "https://www.facebook.com/cambaykites",
+      "https://www.instagram.com/khambhati_kites",
     ],
   },
   {

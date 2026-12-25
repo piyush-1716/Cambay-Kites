@@ -96,7 +96,7 @@ const STATIC_ROUTES = [
   {
     path: "/contact-us",
     title: "Contact Us — Khambhati Kites | Phone & WhatsApp",
-    description: "Contact Khambhati Kites for order support and wholesale enquiries by phone or WhatsApp at +91 9724617640.",
+    description: "Contact Khambhati Kites for order support and wholesale enquiries by phone or WhatsApp.",
   },
   {
     path: "/wholesale",

@@ -3,7 +3,6 @@ import { Header } from "@/components/site/Header";
 import { HeroSection } from "@/components/site/HeroSection";
 import { TrustBar } from "@/components/site/TrustBar";
 import { FeaturedProducts } from "@/components/site/FeaturedProducts";
-import { WhyChooseUs } from "@/components/site/WhyChooseUs";
 import { OurStory } from "@/components/site/OurStory";
 import { CustomerReviews } from "@/components/site/CustomerReviews";
 import { Footer } from "@/components/site/Footer";
@@ -78,23 +77,19 @@ function Index() {
       <JsonLd data={HOME_SCHEMA} />
       <Header />
       <main className="overflow-x-hidden">
-        {/* PatangDori Style Dual Showcase Hero */}
+        {/* Kai Po Che sky + Uttarayan countdown */}
         <HeroSection />
 
-        {/* 4-Column Master Curator Trust Bar */}
+        {/* Free delivery · Safe packing · From Khambhat */}
         <TrustBar />
 
-        {/* Product Shelves: Thread, Kites & Accessories */}
+        {/* Kite packs (with design chips), then thread & accessories */}
         <FeaturedProducts />
 
-        {/* Why Khambhati Kites 3-Card Value Proposition */}
-        <WhyChooseUs />
-
-        {/* Artisan Heritage Story from Khambhat, Gujarat */}
-        <OurStory />
-
-        {/* Verified Customer Reviews */}
         <CustomerReviews />
+
+        {/* Artisan story from Khambhat */}
+        <OurStory />
       </main>
       <Footer />
       <WhatsAppFloat />

@@ -88,6 +88,9 @@ export type ApiProduct = {
   manja_cord?: string | null;
   is_combo?: boolean;
   min_wholesale_qty?: number | null;
+  step_price?: number | null; // pack pricing, see lib/packPrice
+  box_qty?: number | null;
+  box_charge?: number | null;
 };
 
 export type ApiCategory = {

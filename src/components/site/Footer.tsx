@@ -24,7 +24,7 @@ export function Footer() {
           <div className="space-y-2 text-xs text-slate-300">
             <div className="flex items-start gap-2">
               <MapPin className="h-4 w-4 text-[#E8590C] shrink-0 mt-0.5" />
-              <span>Workshop: Ghasari Bazaar, Khambhat, Anand District, Gujarat — 388620, India</span>
+              <span>Workshop: Chitari Bazaar, Khambhat, Anand District, Gujarat — 388620, India</span>
             </div>
             <div className="flex items-center gap-2">
               <Phone className="h-4 w-4 text-emerald-400 shrink-0" />

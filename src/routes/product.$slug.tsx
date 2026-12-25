@@ -1,11 +1,13 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
-import { useState, useCallback } from "react";
-import { Heart, Minus, Plus, Truck, ShieldCheck, Sparkles, ChevronRight, ChevronLeft, ShoppingBag, ArrowRight, Ruler } from "lucide-react";
+import { useState, useCallback, useEffect } from "react";
+import { Heart, Minus, Plus, Truck, ShieldCheck, Sparkles, ChevronRight, ChevronLeft, ShoppingBag, ArrowRight, Ruler, Check, Info } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CustomerReviews } from "@/components/reviews/CustomerReviews";
-import { fetchProductBySlug, productsQuery, type Product } from "@/lib/products";
+import { fetchProductBySlug, productsQuery, cardTitle, type Product } from "@/lib/products";
 import { useCart } from "@/lib/cart";
+import { boxCount, isPack, linePrice, PACK_STEP, snapQty } from "@/lib/packPrice";
+import { PackNote } from "@/components/site/PackNote";
 import { useWishlist } from "@/lib/wishlist";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { canonical, og, twitter, productSchema, breadcrumbSchema, SITE_URL } from "@/lib/seo";
@@ -16,7 +18,7 @@ export const Route = createFileRoute("/product/$slug")({
     const title = product ? `${product.name} — Khambhati Kites` : "Product — Khambhati Kites";
     const description = product?.shortDescription
       ? product.shortDescription.slice(0, 160)
-      : "Shop premium authentic kites, tournament-grade Manja, and festival kits from Khambhati Kites. Free delivery on orders above ₹499!";
+      : "Shop premium authentic kites, tournament-grade Manja, and festival kits from Khambhati Kites. Free delivery across India!";
     const path = `/product/${product?.slug ?? ""}`;
     return {
       meta: [
@@ -173,7 +175,15 @@ function ProductPage() {
   const { add: addToCart } = useCart();
   const { toggle: wishlistToggle, has: isWishlistedCheck } = useWishlist();
 
-  const [qty, setQty] = useState(1);
+  // Pack products: qty is pieces (MOQ, then +5); plain products: qty is units.
+  const pack = isPack(product);
+  const step = pack ? PACK_STEP : 1;
+  const [qty, setQty] = useState(() => snapQty(product, 1));
+  useEffect(() => setQty(snapQty(product, 1)), [product.slug]); // related-product links reuse this component
+  const nextQty = snapQty(product, qty + step);
+  const boxes = boxCount(product, qty);
+  const extraBoxCharge = (boxes - boxCount(product, product.min_wholesale_qty ?? 0)) * (product.box_charge ?? 0);
+  const nextAddsBox = pack && !!product.box_charge && nextQty > qty && boxCount(product, nextQty) > boxes;
   const [size, setSize] = useState<string | undefined>(product.sizes?.[0]);
 
   const isWishlisted = isWishlistedCheck(product.slug);
@@ -249,6 +259,13 @@ function ProductPage() {
                 )}
               </div>
 
+              {pack && (
+                <p className="text-sm -mt-4 mb-6">
+                  <span className="font-semibold text-foreground">Pack of {product.min_wholesale_qty} kites</span>
+                  <span className="text-muted-foreground"> · Packing & delivery included</span>
+                </p>
+              )}
+
               {product.shortDescription && (
                 <p className="text-muted-foreground text-sm sm:text-base mb-6 leading-relaxed">
                   {product.shortDescription}
@@ -274,13 +291,14 @@ function ProductPage() {
               )}
 
               {/* Quantity selector */}
+              {pack && <p className="text-sm font-semibold mb-2 text-foreground">How many kites?</p>}
               <div className="flex items-center gap-4 mb-6">
                 <div className="flex items-center border border-border rounded-full overflow-hidden bg-card">
-                  <button onClick={() => setQty(Math.max(1, qty - 1))} className="px-4 py-2.5 hover:bg-secondary transition" aria-label="Decrease quantity">
+                  <button onClick={() => setQty(snapQty(product, qty - step))} disabled={snapQty(product, qty - step) === qty} className="px-4 py-2.5 hover:bg-secondary transition disabled:opacity-40" aria-label="Decrease quantity">
                     <Minus className="h-4 w-4" />
                   </button>
-                  <span className="px-4 py-2.5 min-w-[3rem] text-center font-bold">{qty}</span>
-                  <button onClick={() => setQty(qty + 1)} className="px-4 py-2.5 hover:bg-secondary transition" aria-label="Increase quantity">
+                  <span className="px-4 py-2.5 min-w-[3rem] text-center font-bold">{qty}{pack && " kites"}</span>
+                  <button onClick={() => setQty(nextQty)} disabled={nextQty === qty} className="px-4 py-2.5 hover:bg-secondary transition disabled:opacity-40" aria-label="Increase quantity">
                     <Plus className="h-4 w-4" />
                   </button>
                 </div>
@@ -293,6 +311,34 @@ function ProductPage() {
                   <Heart className={`h-5 w-5 transition-colors ${isWishlisted ? "fill-red-500 text-red-500" : "text-muted-foreground"}`} />
                 </button>
               </div>
+
+              {pack && (
+                <div className="-mt-3 mb-6 rounded-2xl border border-orange-200 bg-orange-50/60 p-4 text-sm space-y-2">
+                  <p className="text-muted-foreground">
+                    Each extra {PACK_STEP} kites: <span className="font-semibold text-foreground">just ₹{product.step_price}</span>
+                  </p>
+                  <p className="text-xl font-bold text-foreground">
+                    Your total: ₹{linePrice(product, qty).toLocaleString()}
+                    {extraBoxCharge > 0 && (
+                      <span className="block text-xs font-medium text-muted-foreground mt-0.5">
+                        ({boxes} boxes · ₹{extraBoxCharge.toLocaleString()} extra for packing & delivery)
+                      </span>
+                    )}
+                  </p>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-emerald-700 font-medium">
+                    <span className="inline-flex items-center gap-1"><Check className="h-4 w-4" /> Free delivery</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Check className="h-4 w-4" /> Packed safely in {boxes} {boxes > 1 ? "boxes" : "box"}
+                    </span>
+                  </div>
+                  {nextAddsBox && (
+                    <p className="flex items-start gap-1.5 text-xs text-[#C2410C]">
+                      <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+                      Adding {PACK_STEP} more kites needs a new box (+₹{(linePrice(product, nextQty) - linePrice(product, qty)).toLocaleString()})
+                    </p>
+                  )}
+                </div>
+              )}
 
               {/* Action buttons */}
               <div className="grid grid-cols-2 gap-3 mb-6">
@@ -384,8 +430,9 @@ function ProductPage() {
                     <img src={r.img} alt={r.name} loading="lazy" className="product-photo" />
                   </div>
                   <div className="p-3 sm:p-4">
-                    <h3 className="text-xs sm:text-sm font-semibold line-clamp-2 min-h-[2.5rem] text-foreground">{r.name}</h3>
+                    <h3 title={r.name} className="text-xs sm:text-sm font-semibold font-sans leading-snug line-clamp-2 min-h-[2lh] text-foreground">{cardTitle(r.name)}</h3>
                     <div className="mt-2 text-base font-bold text-primary">₹{r.price}</div>
+                    <PackNote p={r} className="mt-1" />
                   </div>
                 </Link>
               ))}

@@ -2,6 +2,18 @@
 
 Newest first. One entry per change. See [README.md](README.md) for the rules.
 
+## 2026-12-26 — Pack pricing values for kites
+- **Migration:** migrations/2026-12-26_pack-pricing-defaults.sql
+- **Why:** pack rule for the Kites category only: 40 kites per pack, ₹50 per 5 extra kites, 80 kites per box, ₹150 per extra box. Manja/firki stay price × qty.
+- **Changes:** data only — kites get `min_wholesale_qty/step_price/box_qty/box_charge`; other categories get `step_price/box_qty/box_charge` cleared. (File edited before it was ever applied: first draft set all products.)
+- **Applied:** yes (2026-12-26)
+
+## 2026-12-26 — Pack pricing (MOQ, +5 kites, box charge)
+- **Migration:** migrations/2026-12-26_pack-pricing.sql
+- **Why:** a product's price covers `min_wholesale_qty` pcs in one box (delivery included). Buyers add kites in 5s at `step_price` each; every extra courier box of `box_qty` pcs adds `box_charge`.
+- **Changes:** `products.step_price numeric`, `products.box_qty integer`, `products.box_charge numeric` (all nullable). A product is a "pack" when `min_wholesale_qty` and `step_price` are both set; otherwise price × qty as before. Pack order lines are saved in `order_items` as qty 1, price = line total, size = "45 kites".
+- **Applied:** yes (2026-12-26)
+
 ## 2026-12-26 — Reviews without a product
 - **Migration:** migrations/2026-12-26_reviews-product-optional.sql
 - **Why:** one admin review can be about several kites, so the admin form no longer asks for a product.

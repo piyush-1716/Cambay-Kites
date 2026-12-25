@@ -75,6 +75,9 @@ function normaliseProduct(row) {
     manja_cord: row.manja_cord ?? null,
     is_combo: row.is_combo ?? false,
     min_wholesale_qty: row.min_wholesale_qty ?? null,
+    step_price: row.step_price ?? null,
+    box_qty: row.box_qty ?? null,
+    box_charge: row.box_charge ?? null,
   };
 }
 

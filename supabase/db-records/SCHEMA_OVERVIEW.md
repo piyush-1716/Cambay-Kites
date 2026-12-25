@@ -6,7 +6,7 @@ Most complete scripts: `../../sql queries/cambay_kites_setup.sql` and `../../sql
 | Table | Purpose | Notes |
 |---|---|---|
 | `categories` | Product categories | has `available`, `home` (show on home) |
-| `products` | Catalogue | `slug`, `price`, `available`, `bestseller` |
+| `products` | Catalogue | `slug`, `price`, `available`, `bestseller`; pack pricing: `min_wholesale_qty` (pcs in price), `step_price` (per 5 extra), `box_qty`, `box_charge` (added 2026-12-26) |
 | `product_images` | Extra gallery images per product | |
 | `orders` | One row per order | billing fields, `subtotal/shipping/total`, `status`, `payment_*`; **`user_id` nullable → guest orders allowed** |
 | `order_items` | Line items | snapshot of title/price/qty/size |

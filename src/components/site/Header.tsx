@@ -122,11 +122,11 @@ export function Header() {
       <div className="bg-[#2B1B17] text-slate-100 text-[12px] sm:text-[13px] py-1.5 px-4 font-normal tracking-wide">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 truncate">
-            <span className="font-medium text-orange-400">🪁 Free Shipping Across India</span>
-            <span className="text-slate-400 hidden md:inline">|</span>
-            <span className="hidden md:inline text-slate-300">Orders above ₹499 packed in rigid box cartons</span>
-            <span className="text-slate-400 hidden sm:inline">|</span>
-            <span className="hidden sm:inline text-slate-300">All Prices Include GST</span>
+            <span className="font-semibold text-orange-300">🚚 Free delivery all over India</span>
+            <span className="text-slate-500 hidden sm:inline">·</span>
+            <span className="hidden sm:inline text-slate-200">📦 Damage-proof box packing</span>
+            <span className="text-slate-500 hidden md:inline">·</span>
+            <span className="hidden md:inline text-slate-200">🪁 Straight from Khambhat</span>
           </div>
           <div className="flex items-center gap-4 shrink-0 text-slate-300">
             <a
@@ -136,7 +136,7 @@ export function Header() {
               className="hover:text-white flex items-center gap-1.5 transition-colors"
             >
               <Phone className="h-3 w-3 text-emerald-400" />
-              <span>WhatsApp: +91 {CONTACT_PHONE}</span>
+              <span className="hidden sm:inline">WhatsApp: +91 {CONTACT_PHONE}</span>
             </a>
             <span className="text-slate-600 hidden sm:inline">|</span>
             <Link to="/order-tracking" className="hover:text-white hidden sm:flex items-center gap-1 transition-colors">

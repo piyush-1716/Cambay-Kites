@@ -5,6 +5,8 @@ import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 import { normaliseProductForSearch, type SearchResult } from "@/lib/search";
 import { useCart } from "@/lib/cart";
+import { PackNote } from "@/components/site/PackNote";
+import { cardTitle } from "@/lib/products";
 import { useWishlist } from "@/lib/wishlist";
 import { Search, ShoppingBag, Heart, SlidersHorizontal } from "lucide-react";
 import { z } from "zod";
@@ -71,11 +73,12 @@ function ProductCard({ p }: { p: SearchResult }) {
           </button>
         </div>
         <div className="p-3 sm:p-4">
-          <h3 className="text-xs sm:text-sm font-medium line-clamp-2 min-h-[2.5rem]">{p.name}</h3>
+          <h3 title={p.name} className="text-xs sm:text-sm font-medium font-sans leading-snug line-clamp-2 min-h-[2lh]">{cardTitle(p.name)}</h3>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-base sm:text-lg font-semibold">₹{p.price.toLocaleString()}</span>
             {p.old && <span className="text-xs text-muted-foreground line-through">₹{p.old.toLocaleString()}</span>}
           </div>
+          <PackNote p={p} className="mt-1" />
         </div>
       </Link>
       <div className="px-3 sm:px-4 pb-3 sm:pb-4">

@@ -1,4 +1,5 @@
 import { useCart } from "@/lib/cart";
+import { isPack, linePrice, PACK_STEP } from "@/lib/packPrice";
 import { useAuth } from "@/lib/auth";
 import { AUTH_ENABLED } from "@/config/features";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -86,7 +87,8 @@ export function CartSidebar() {
                 const product = getProduct(item.slug);
                 if (!product) return null;
 
-                const itemTotal = product.price * item.qty;
+                const itemTotal = linePrice(product, item.qty);
+                const step = isPack(product) ? PACK_STEP : 1;
 
                 return (
                   <div
@@ -132,17 +134,17 @@ export function CartSidebar() {
                       <span className="text-xs text-muted-foreground">Qty</span>
                       <div className="flex items-center border border-border rounded-lg overflow-hidden">
                         <button
-                          onClick={() => setQty(item.slug, item.qty - 1, item.size)}
+                          onClick={() => setQty(item.slug, item.qty - step, item.size)}
                           className="px-2 py-1 hover:bg-secondary transition"
                           aria-label="Decrease quantity"
                         >
                           <Minus className="h-3 w-3" />
                         </button>
                         <span className="px-2.5 py-1 text-sm min-w-[2rem] text-center">
-                          {item.qty}
+                          {item.qty}{step > 1 && " kites"}
                         </span>
                         <button
-                          onClick={() => setQty(item.slug, item.qty + 1, item.size)}
+                          onClick={() => setQty(item.slug, item.qty + step, item.size)}
                           className="px-2 py-1 hover:bg-secondary transition"
                           aria-label="Increase quantity"
                         >

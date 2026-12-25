@@ -90,7 +90,7 @@ type Form = Record<string, string | boolean>;
 type Editing = { id: number | null; form: Form; images: string[] };
 const EMPTY: Form = {
   title: "", slug: "", description: "", price: "", old_price: "", image_url: "", category_id: "",
-  kite_size: "", kite_type: "", manja_cord: "", min_wholesale_qty: "", available: true, bestseller: false, is_combo: false,
+  kite_size: "", kite_type: "", manja_cord: "", min_wholesale_qty: "", step_price: "", box_qty: "", box_charge: "", available: true, bestseller: false, is_combo: false,
 };
 
 function Products() {
@@ -129,7 +129,7 @@ function Products() {
       const { form: f, images } = editing;
       if (!images.length) { toast.error("Add at least one image"); setBusy(false); return; }
       const num = (v: string | boolean) => (v === "" ? null : Number(v));
-      await adminApi.saveProduct(editing.id, { ...f, images, price: num(f.price), old_price: num(f.old_price), category_id: num(f.category_id), min_wholesale_qty: num(f.min_wholesale_qty) });
+      await adminApi.saveProduct(editing.id, { ...f, images, price: num(f.price), old_price: num(f.old_price), category_id: num(f.category_id), min_wholesale_qty: num(f.min_wholesale_qty), step_price: num(f.step_price), box_qty: num(f.box_qty), box_charge: num(f.box_charge) });
       toast.success("Saved");
       setEditing(null);
       load();
@@ -177,7 +177,8 @@ function Products() {
           {f && (
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {([["title", "Title *"], ["slug", "Slug (auto if empty)"], ["price", "Price *"], ["old_price", "Old price"],
-                ["kite_size", "Kite size"], ["kite_type", "Kite type"], ["manja_cord", "Manja cord"], ["min_wholesale_qty", "Min wholesale qty"]] as const).map(([k, label]) => (
+                ["kite_size", "Kite size"], ["kite_type", "Kite type"], ["manja_cord", "Manja cord"], ["min_wholesale_qty", "Pieces in base price (MOQ)"],
+                ["step_price", "Price per extra 5 kites"], ["box_qty", "Kites per courier box"], ["box_charge", "Charge per extra box"]] as const).map(([k, label]) => (
                 <div key={k} className={k === "title" ? "col-span-full" : ""}>
                   <Label>{label}</Label>
                   <Input value={String(f[k])} onChange={(e) => set(k, e.target.value)} />

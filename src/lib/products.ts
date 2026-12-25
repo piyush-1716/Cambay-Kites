@@ -80,6 +80,9 @@ export type Product = {
   manja_cord?: string | null;
   is_combo?: boolean;
   min_wholesale_qty?: number | null;
+  step_price?: number | null; // pack pricing, see lib/packPrice
+  box_qty?: number | null;
+  box_charge?: number | null;
 };
 
 export type Category = {
@@ -586,3 +589,14 @@ export const productImageUrl = (path: string | null | undefined) =>
 
 export const categoryImageUrl = (path: string | null | undefined) =>
   storageUrl((import.meta.env.VITE_CATEGORY_BUCKET as string | undefined) ?? "categories", path);
+
+/** Card title without the size/pack words the badges and pack line already show. */
+export function cardTitle(name: string) {
+  const t = name
+    .replace(/\b(and\s+)?set of \d+ kites\b/gi, "")
+    .replace(/\b(with\s+)?\d+\s*(inch|size)(\s+size)?\b/gi, "")
+    .replace(/\s+(and|with)\s*$/i, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}

@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useCart } from "@/lib/cart";
+import { isPack, linePrice } from "@/lib/packPrice";
 import { supabase } from "@/lib/supabase";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -718,11 +719,11 @@ function CheckoutPage() {
                         <div className="flex-1 min-w-0">
                           <div className="font-medium line-clamp-1">{DOMPurify.sanitize(p.name)}</div>
                           <div className="text-xs text-muted-foreground">
-                            Qty {it.qty}
+                            {isPack(p) ? `${it.qty} kites` : `Qty ${it.qty}`}
                             {it.size ? ` · ${it.size}mm` : ""}
                           </div>
                         </div>
-                        <div className="font-medium">₹{(p.price * it.qty).toLocaleString()}</div>
+                        <div className="font-medium">₹{linePrice(p, it.qty).toLocaleString()}</div>
                       </div>
                     );
                   })}

@@ -12,6 +12,7 @@ const ORDER_STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancell
 const PRODUCT_FIELDS = [
   "title", "slug", "description", "price", "old_price", "image_url", "category_id",
   "available", "bestseller", "kite_size", "kite_type", "manja_cord", "is_combo", "min_wholesale_qty",
+  "step_price", "box_qty", "box_charge",
 ];
 
 const slugify = (s) => s.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-");

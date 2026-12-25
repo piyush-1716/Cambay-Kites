@@ -1,69 +1,28 @@
-import { ShieldCheck, PackageCheck, Award, MessageCircle } from "lucide-react";
-import { WHATSAPP_NUMBER } from "@/config";
+import { Truck, PackageCheck, HandHeart } from "lucide-react";
 
-const trustItems = [
-  {
-    icon: ShieldCheck,
-    title: "Straight from Master Curators",
-    desc: "Khambhat, Bareilly & Surat workshops. Never resold surplus stock.",
-  },
-  {
-    icon: PackageCheck,
-    title: "Damage-Proof Rigid Packaging",
-    desc: "Reinforced hardboard packing so kites arrive ready to fly without a crease.",
-  },
-  {
-    icon: Award,
-    title: "100% Cotton & Safe Threads",
-    desc: "Razor-sharp tournament coating. 0% Chinese nylon, completely legal & safe.",
-  },
-  {
-    icon: MessageCircle,
-    title: "Flyer Advice on WhatsApp",
-    desc: "Unsure between 6 cord or 9 cord? Chat with kite masters directly.",
-    link: `https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20Khambhati%20Kites!%20Need%20guidance%20choosing%20kites%20or%20manja.`,
-  },
+const promises = [
+  { icon: Truck, title: "Free Delivery", desc: "All over India, on every order", tint: "bg-emerald-100 text-emerald-700" },
+  { icon: PackageCheck, title: "Safe Box Packing", desc: "Rigid cartons — kites reach uncreased", tint: "bg-orange-100 text-[#E8590C]" },
+  { icon: HandHeart, title: "Fresh from Khambhat", desc: "Handmade by local karigars", tint: "bg-sky-100 text-[#1B4F8C]" },
 ];
 
+/** The three promises, right under the hero so every visitor reads them first. */
 export function TrustBar() {
   return (
-    <section className="border-y border-slate-200 bg-[#F8FAFC] py-6 sm:py-7">
-      <div className="max-w-7xl mx-auto px-4 lg:px-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          {trustItems.map((item) => {
-            const Content = (
-              <div className="flex items-start gap-3.5 p-2 rounded-xl">
-                <div className="h-10 w-10 rounded-full flex items-center justify-center shrink-0 bg-orange-100 text-[#E8590C] mt-0.5">
-                  <item.icon className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-[#2B1B17] leading-tight">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-[#4A5460] mt-1 leading-relaxed">
-                    {item.desc}
-                  </p>
-                </div>
-              </div>
-            );
-
-            return item.link ? (
-              <a
-                key={item.title}
-                href={item.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:opacity-90 transition-opacity"
-              >
-                {Content}
-              </a>
-            ) : (
-              <div key={item.title}>{Content}</div>
-            );
-          })}
-        </div>
+    <section className="relative z-10 -mt-12 sm:-mt-14 px-4 lg:px-6">
+      <div className="max-w-5xl mx-auto grid grid-cols-3 gap-2 sm:gap-4 rounded-2xl bg-white p-3 sm:p-5 shadow-xl shadow-slate-900/10 border border-slate-100">
+        {promises.map((p) => (
+          <div key={p.title} className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:gap-3 text-center sm:text-left">
+            <div className={`h-11 w-11 sm:h-12 sm:w-12 shrink-0 rounded-full flex items-center justify-center ${p.tint}`}>
+              <p.icon className="h-5 w-5 sm:h-6 sm:w-6" />
+            </div>
+            <div>
+              <h3 className="text-sm sm:text-base font-bold text-[#2B1B17] leading-tight">{p.title}</h3>
+              <p className="hidden sm:block text-xs sm:text-sm text-slate-500 mt-0.5">{p.desc}</p>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );
 }
-

@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useCart } from "@/lib/cart";
+import { isPack, linePrice, PACK_STEP, packLabel } from "@/lib/packPrice";
 import { useAuth } from "@/lib/auth";
 import { AUTH_ENABLED } from "@/config/features";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
@@ -53,6 +54,7 @@ function CartPage() {
               {items.map((it) => {
                 const p = getProduct(it.slug);
                 if (!p) return null;
+                const step = isPack(p) ? PACK_STEP : 1;
                 return (
                   <div key={`${it.slug}-${it.size ?? ""}`} className="grid grid-cols-[80px_1fr] md:grid-cols-[1fr_120px_140px_100px_40px] gap-4 items-center border-b border-border pb-4">
                     <div className="flex items-center gap-4 md:col-span-1 col-span-2">
@@ -60,16 +62,16 @@ function CartPage() {
                       <div>
                         <Link to="/product/$slug" params={{ slug: p.slug }} className="font-medium hover:text-primary">{p.name}</Link>
                         {it.size && <div className="text-xs text-muted-foreground mt-1">Size: {it.size}</div>}
-                        <div className="md:hidden text-sm mt-1">₹{p.price.toLocaleString()}</div>
+                        <div className="md:hidden text-sm mt-1">₹{p.price.toLocaleString()} <span className="text-xs text-muted-foreground">{packLabel(p)}</span></div>
                       </div>
                     </div>
-                    <div className="hidden md:block">₹{p.price.toLocaleString()}</div>
+                    <div className="hidden md:block">₹{p.price.toLocaleString()}<div className="text-xs text-muted-foreground">{packLabel(p)}</div></div>
                     <div className="flex items-center border border-border rounded-full w-fit">
-                      <button onClick={() => setQty(it.slug, it.qty - 1, it.size)} className="p-2" aria-label="Decrease"><Minus className="h-3 w-3" /></button>
-                      <span className="px-3 text-sm">{it.qty}</span>
-                      <button onClick={() => setQty(it.slug, it.qty + 1, it.size)} className="p-2" aria-label="Increase"><Plus className="h-3 w-3" /></button>
+                      <button onClick={() => setQty(it.slug, it.qty - step, it.size)} className="p-2" aria-label="Decrease"><Minus className="h-3 w-3" /></button>
+                      <span className="px-3 text-sm">{it.qty}{step > 1 && " kites"}</span>
+                      <button onClick={() => setQty(it.slug, it.qty + step, it.size)} className="p-2" aria-label="Increase"><Plus className="h-3 w-3" /></button>
                     </div>
-                    <div className="font-medium">₹{(p.price * it.qty).toLocaleString()}</div>
+                    <div className="font-medium">₹{linePrice(p, it.qty).toLocaleString()}</div>
                     <button onClick={() => remove(it.slug, it.size)} className="p-2 text-muted-foreground hover:text-destructive" aria-label="Remove">
                       <Trash2 className="h-4 w-4" />
                     </button>

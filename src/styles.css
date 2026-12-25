@@ -278,3 +278,23 @@
 }
 
 
+
+/* ── Home hero sky: swaying kites and drifting clouds ───────────────────────── */
+@keyframes kite-sway {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-16px) rotate(6deg); }
+}
+.kite-sway {
+  animation: kite-sway var(--dur, 6s) ease-in-out var(--delay, 0s) infinite;
+  transform-origin: 50% 46%;
+}
+@keyframes cloud-drift {
+  from { transform: translateX(-30vw); }
+  to { transform: translateX(110vw); }
+}
+.cloud-drift {
+  animation: cloud-drift var(--dur, 90s) linear var(--delay, 0s) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kite-sway, .cloud-drift { animation: none; }
+}

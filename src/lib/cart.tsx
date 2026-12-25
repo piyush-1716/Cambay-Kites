@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { productsQuery, type Product } from "./products";
+import { isPack, linePrice, snapQty } from "./packPrice";
 
 export type CartItem = { slug: string; qty: number; size?: string };
 
@@ -61,8 +62,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
       });
       return false;
     });
+    // Saved carts may hold quantities from before pack pricing (e.g. qty 1): snap them onto MOQ + 5s.
+    const snapped = filtered.map((item) => {
+      const product = products.find((p) => p.slug === item.slug)!;
+      const qty = snapQty(product, item.qty);
+      return qty === item.qty ? item : { ...item, qty };
+    });
+    const changed = snapped.some((item, i) => item !== filtered[i]);
+    if (!removed.length && !changed) return;
+    setItems(snapped);
     if (!removed.length) return;
-    setItems(filtered);
     setRemovedItems(removed);
     removed.forEach((item) => {
       toast.error(`${item.name} - ${item.reason}`, { description: "Removed from your cart" });
@@ -96,10 +105,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const i = prev.findIndex((x) => x.slug === slug && x.size === size);
       if (i >= 0) {
         const next = [...prev];
-        next[i] = { ...next[i], qty: next[i].qty + qty };
+        next[i] = { ...next[i], qty: snapQty(product, next[i].qty + snapQty(product, qty)) };
         return next;
       }
-      return [...prev, { slug, qty, size }];
+      return [...prev, { slug, qty: snapQty(product, qty), size }];
     });
 
     toast.success(`${product.name} added to cart`);
@@ -116,16 +125,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return;
     }
     setItems((prev) =>
-      prev.map((x) => (x.slug === slug && x.size === size ? { ...x, qty: Math.max(1, qty) } : x)),
+      prev.map((x) => {
+        if (x.slug !== slug || x.size !== size) return x;
+        const product = products?.find((p) => p.slug === slug);
+        return { ...x, qty: product ? snapQty(product, qty) : Math.max(1, qty) };
+      }),
     );
   };
 
   const clear = () => setItems([]);
 
-  const count = items.reduce((s, i) => s + i.qty, 0);
+  // A pack (e.g. 45 kites) counts as one item in the cart badge.
+  const count = items.reduce((s, i) => {
+    const p = getProduct(i.slug);
+    return s + (p && isPack(p) ? 1 : i.qty);
+  }, 0);
   const subtotal = items.reduce((s, i) => {
     const p = getProduct(i.slug);
-    return s + (p?.price ?? 0) * i.qty;
+    return s + (p ? linePrice(p, i.qty) : 0);
   }, 0);
 
   return (

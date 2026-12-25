@@ -6,6 +6,7 @@
  */
 
 import { supabase } from "../lib/supabase.js";
+import { isPack, isValidQty, linePrice, MAX_PCS } from "../lib/packPrice.js";
 
 // ── Create order + order items ─────────────────────────────────────────────────
 
@@ -29,7 +30,7 @@ export async function createOrder(req, res, next) {
       if (!item.productId || !Number.isInteger(item.productId) || item.productId <= 0) {
         return res.status(400).json({ error: "Missing or invalid productId" });
       }
-      if (!Number.isInteger(item.qty) || item.qty <= 0 || item.qty > 50) {
+      if (!Number.isInteger(item.qty) || item.qty <= 0 || item.qty > MAX_PCS) {
         return res.status(400).json({ error: `Invalid quantity for item ${item.slug ?? item.productId}` });
       }
     }
@@ -38,11 +39,18 @@ export async function createOrder(req, res, next) {
     const productIds = items.map((item) => item.productId).filter(Boolean);
     const { data: dbProducts, error: productsError } = await supabase
       .from("products")
-      .select("id, price")
+      .select("id, price, min_wholesale_qty, step_price, box_qty, box_charge")
       .in("id", productIds);
 
     if (productsError) {
       return res.status(500).json({ error: "Failed to fetch product prices" });
+    }
+
+    for (const item of items) {
+      const dbProduct = dbProducts.find((p) => p.id === item.productId);
+      if (dbProduct && (isPack(dbProduct) ? !isValidQty(dbProduct, item.qty) : item.qty > 50)) {
+        return res.status(400).json({ error: `Invalid quantity for item ${item.slug ?? item.productId}` });
+      }
     }
 
     let serverSubtotal = 0;
@@ -51,8 +59,11 @@ export async function createOrder(req, res, next) {
       if (!dbProduct) {
         throw new Error(`Invalid product ID: ${item.productId}`);
       }
-      serverSubtotal += dbProduct.price * item.qty;
-      return { ...item, price: dbProduct.price };
+      const total = linePrice(dbProduct, item.qty);
+      serverSubtotal += total;
+      if (!isPack(dbProduct)) return { ...item, price: dbProduct.price };
+      // Stored as one line (qty 1, line total) so every order view's price × qty stays right.
+      return { ...item, price: total, qty: 1, size: [item.size, `${item.qty} kites`].filter(Boolean).join(" · ") };
     });
 
     const serverTotal = serverSubtotal + Number(shipping);

@@ -5,10 +5,12 @@ import {
   fetchCategoryBySlug,
   fetchCategories,
   fetchProductsByCategory,
+  cardTitle,
   type Category,
   type Product,
 } from "@/lib/products";
 import { useCart } from "@/lib/cart";
+import { PackNote } from "@/components/site/PackNote";
 import { useWishlist } from "@/lib/wishlist";
 import { ChevronRight, SlidersHorizontal, ShoppingBag, Heart, X } from "lucide-react";
 import { useState } from "react";
@@ -189,11 +191,12 @@ function CategoryPage() {
                           </button>
                         </div>
                         <div className="p-3 sm:p-4">
-                          <h3 className="text-xs sm:text-sm font-medium line-clamp-2 min-h-[2.5rem]">{p.name}</h3>
+                          <h3 title={p.name} className="text-xs sm:text-sm font-medium font-sans leading-snug line-clamp-2 min-h-[2lh]">{cardTitle(p.name)}</h3>
                           <div className="mt-2 flex items-baseline gap-2">
                             <span className="text-base sm:text-lg font-semibold">₹{p.price.toLocaleString()}</span>
                             {p.old && <span className="text-xs text-muted-foreground line-through">₹{p.old.toLocaleString()}</span>}
                           </div>
+                          <PackNote p={p} className="mt-1" />
                         </div>
                       </Link>
                       <div className="px-3 sm:px-4 pb-3 sm:pb-4">

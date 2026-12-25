@@ -3,6 +3,8 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useWishlist } from "@/lib/wishlist";
 import { useCart } from "@/lib/cart";
+import { PackNote } from "@/components/site/PackNote";
+import { cardTitle } from "@/lib/products";
 import { Heart, ShoppingBag, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/wishlist")({
@@ -78,8 +80,8 @@ function WishlistPage() {
                       )}
                     </div>
                     <div className="p-3 sm:p-4">
-                      <h3 className="text-xs sm:text-sm font-medium line-clamp-2 min-h-[2.5rem]">
-                        {p?.name ?? item.slug}
+                      <h3 className="text-xs sm:text-sm font-medium font-sans leading-snug line-clamp-2 min-h-[2lh]">
+                        {p ? cardTitle(p.name) : item.slug}
                       </h3>
                       {p && (
                         <div className="mt-2 flex items-baseline gap-2">
@@ -89,6 +91,7 @@ function WishlistPage() {
                           )}
                         </div>
                       )}
+                      {p && <PackNote p={p} className="mt-1" />}
                     </div>
                   </Link>
                   <div className="px-3 sm:px-4 pb-3 sm:pb-4 flex gap-2">

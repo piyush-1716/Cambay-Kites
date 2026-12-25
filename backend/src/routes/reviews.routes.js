@@ -7,18 +7,10 @@ import {
   getReviews,
   getAllReviews,
   submitReview,
-  adminSubmitReview,
-  adminUpdateReview,
-  adminDeleteReview,
   checkEligibility,
 } from "../controllers/reviews.controller.js";
 
 const router = Router();
-
-// Admin routes (must come BEFORE /:productId to avoid route conflicts)
-router.post("/admin", adminSubmitReview);
-router.put("/admin/:id", adminUpdateReview);
-router.delete("/admin/:id", adminDeleteReview);
 
 // GET /api/reviews/eligibility/:productId — check verified purchase eligibility
 router.get("/eligibility/:productId", checkEligibility);

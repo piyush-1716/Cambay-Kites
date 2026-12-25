@@ -4,7 +4,7 @@
  * GET  /api/reviews/eligibility/:productId — check if logged-in user can review
  * GET  /api/reviews/:productId            — paginated public reviews + all photo strip
  * POST /api/reviews                       — verified customer submits review
- * POST /api/reviews/admin                 — admin manual review (x-admin-secret header)
+ * Admin create/update/delete: mounted under /api/admin/reviews (admin JWT required)
  */
 
 import { supabase } from "../lib/supabase.js";
@@ -22,6 +22,14 @@ async function getUserFromToken(authHeader) {
   const { data, error } = await supabase.auth.getUser(token);
   if (error || !data?.user) return null;
   return data.user;
+}
+
+/** Admin-set review date ("YYYY-MM-DD" or ISO). Returns ISO string, null if absent, or false if invalid/future. */
+function parseReviewDate(v) {
+  if (v === undefined || v === null || v === "") return null;
+  const d = new Date(v);
+  if (isNaN(d.getTime()) || d.getTime() > Date.now() + 86400000) return false;
+  return d.toISOString();
 }
 
 // ── GET /api/reviews/eligibility/:productId ───────────────────────────────────
@@ -119,6 +127,7 @@ export async function getReviews(req, res, next) {
     let reviewsQuery = supabase
       .from("reviews")
       .select(selectStr, { count: "exact" })
+      .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
     if (!allProducts) reviewsQuery = reviewsQuery.eq("product_id", productId);
 
@@ -283,16 +292,10 @@ export async function submitReview(req, res, next) {
   }
 }
 
-// ── POST /api/reviews/admin ─────────────────────────────────────────────────
+// ── POST /api/admin/reviews ─────────────────────────────────────────────────
 
 export async function adminSubmitReview(req, res, next) {
   try {
-    const secret = req.headers["x-admin-secret"];
-    const expectedSecret = process.env.ADMIN_SECRET || "cambay_admin_secret_2024";
-    if (!secret || secret !== expectedSecret) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
-
     const raw = req.body || {};
     const productId = raw.productId || raw.product_id;
     const reviewerName = (raw.reviewerName || raw.reviewer_name || "").toString().trim();
@@ -302,8 +305,9 @@ export async function adminSubmitReview(req, res, next) {
     const verified = raw.verified !== undefined ? Boolean(raw.verified) : true;
     const imageUrls = raw.imageUrls || raw.image_urls || [];
 
-    if (!productId || !reviewerName || !rating) {
-      return res.status(400).json({ error: "productId, reviewerName, and rating are required" });
+    // productId is optional: admin reviews are general (often cover several products).
+    if (!reviewerName || !rating) {
+      return res.status(400).json({ error: "reviewerName and rating are required" });
     }
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return res.status(400).json({ error: "rating must be between 1 and 5" });
@@ -311,11 +315,18 @@ export async function adminSubmitReview(req, res, next) {
     if (imageUrls.length > 4) {
       return res.status(400).json({ error: "Maximum 4 images allowed" });
     }
+    const createdAt = parseReviewDate(raw.createdAt ?? raw.created_at);
+    if (createdAt === false) return res.status(400).json({ error: "Invalid review date" });
+
+    // New reviews show first: one below the current smallest sort_order.
+    const { data: top } = await supabase
+      .from("reviews").select("sort_order").order("sort_order", { ascending: true }).limit(1).maybeSingle();
+    const sortOrder = (top?.sort_order ?? 1) - 1;
 
     const { data: review, error } = await supabase
       .from("reviews")
       .insert({
-        product_id: parseInt(productId, 10),
+        product_id: productId ? parseInt(productId, 10) : null,
         user_id: null,
         reviewer_name: reviewerName,
         rating,
@@ -323,6 +334,8 @@ export async function adminSubmitReview(req, res, next) {
         body: body?.trim() || null,
         verified,
         source: "admin",
+        sort_order: sortOrder,
+        ...(createdAt && { created_at: createdAt }),
       })
       .select()
       .single();
@@ -344,16 +357,10 @@ export async function adminSubmitReview(req, res, next) {
   }
 }
 
-// ── PUT /api/reviews/admin/:id ──────────────────────────────────────────────
+// ── PATCH /api/admin/reviews/:id ──────────────────────────────────────────────
 
 export async function adminUpdateReview(req, res, next) {
   try {
-    const secret = req.headers["x-admin-secret"];
-    const expectedSecret = process.env.ADMIN_SECRET || "cambay_admin_secret_2024";
-    if (!secret || secret !== expectedSecret) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
-
     const reviewId = parseInt(req.params.id, 10);
     if (!reviewId || isNaN(reviewId)) {
       return res.status(400).json({ error: "Invalid review ID" });
@@ -378,7 +385,7 @@ export async function adminUpdateReview(req, res, next) {
     }
     if (rating !== undefined) {
       const numRating = parseInt(rating, 10);
-      if (numRating < 1 || numRating > 5) {
+      if (!Number.isInteger(numRating) || numRating < 1 || numRating > 5) {
         return res.status(400).json({ error: "Rating must be between 1 and 5" });
       }
       payload.rating = numRating;
@@ -386,6 +393,9 @@ export async function adminUpdateReview(req, res, next) {
     if (title !== undefined) payload.title = title?.trim() || null;
     if (body !== undefined) payload.body = body?.trim() || null;
     if (verified !== undefined) payload.verified = Boolean(verified);
+    const createdAt = parseReviewDate(raw.createdAt ?? raw.created_at);
+    if (createdAt === false) return res.status(400).json({ error: "Invalid review date" });
+    if (createdAt) payload.created_at = createdAt;
 
     if (Object.keys(payload).length > 0) {
       const { error: updateError } = await supabase
@@ -420,16 +430,10 @@ export async function adminUpdateReview(req, res, next) {
   }
 }
 
-// ── DELETE /api/reviews/admin/:id ───────────────────────────────────────────
+// ── DELETE /api/admin/reviews/:id ───────────────────────────────────────────
 
 export async function adminDeleteReview(req, res, next) {
   try {
-    const secret = req.headers["x-admin-secret"];
-    const expectedSecret = process.env.ADMIN_SECRET || "cambay_admin_secret_2024";
-    if (!secret || secret !== expectedSecret) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
-
     const reviewId = parseInt(req.params.id, 10);
     if (!reviewId || isNaN(reviewId)) {
       return res.status(400).json({ error: "Invalid review ID" });
@@ -453,6 +457,7 @@ export async function getAllReviews(req, res, next) {
     let query = supabase
       .from("reviews")
       .select("*, products(id, title, image_url), review_images(id, image_url, sort_order)")
+      .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
 
     if (productId) {
@@ -470,3 +475,21 @@ export async function getAllReviews(req, res, next) {
   }
 }
 
+// ── PUT /api/admin/reviews/order { ids: [..] } — first id shows first ──────────
+
+export async function adminReorderReviews(req, res, next) {
+  try {
+    const ids = req.body?.ids;
+    if (!Array.isArray(ids) || !ids.length || ids.length > 1000 || !ids.every(Number.isInteger)) {
+      return res.status(400).json({ error: "ids must be a non-empty array of review ids" });
+    }
+    const results = await Promise.all(
+      ids.map((id, i) => supabase.from("reviews").update({ sort_order: i }).eq("id", id))
+    );
+    const failed = results.find((r) => r.error);
+    if (failed) return next(failed.error);
+    return res.json({ success: true });
+  } catch (err) {
+    next(err);
+  }
+}

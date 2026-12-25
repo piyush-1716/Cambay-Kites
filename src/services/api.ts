@@ -329,7 +329,7 @@ export type ApiReviewImage = {
 
 export type ApiReview = {
   id: number;
-  product_id: number;
+  product_id: number | null; // null = general review (admin-added, may cover several products)
   user_id?: string | null;
   reviewer_name: string;
   rating: number;

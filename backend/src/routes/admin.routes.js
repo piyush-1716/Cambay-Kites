@@ -7,6 +7,7 @@ import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import {
   listProducts, createProduct, updateProduct, deleteProduct, createUploadUrl, listOrders, setOrderStatus,
 } from "../controllers/admin.controller.js";
+import { getAllReviews, adminSubmitReview, adminUpdateReview, adminDeleteReview, adminReorderReviews } from "../controllers/reviews.controller.js";
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
@@ -18,5 +19,10 @@ router.delete("/products/:id", deleteProduct);
 router.post("/upload-url", createUploadUrl);
 router.get("/orders", listOrders);
 router.patch("/orders/:id/status", setOrderStatus);
+router.get("/reviews", getAllReviews);
+router.post("/reviews", adminSubmitReview);
+router.put("/reviews/order", adminReorderReviews);
+router.patch("/reviews/:id", adminUpdateReview);
+router.delete("/reviews/:id", adminDeleteReview);
 
 export default router;

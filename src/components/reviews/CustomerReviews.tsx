@@ -87,10 +87,10 @@ export function CustomerReviews({
   };
 
   return (
-    <section className="py-12 sm:py-16 max-w-7xl mx-auto px-4 lg:px-6">
+    <section className="py-8 sm:py-10 max-w-7xl mx-auto px-4 lg:px-6">
       {/* ─── Top Section: Title & Summary Header ───────────────────────── */}
-      <div className="bg-card rounded-3xl p-6 sm:p-8 border border-border shadow-xs mb-8">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-6 border-b border-border/70">
+      <div className="bg-card rounded-3xl p-5 sm:p-6 border border-border shadow-xs mb-5">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-border/70">
           <div>
             <p className="text-xs sm:text-sm uppercase tracking-[0.25em] text-primary mb-1.5 font-medium">
               Customer Feedback
@@ -144,7 +144,7 @@ export function CustomerReviews({
       </div>
 
       {/* ─── Navigation Tabs & Filter Row ─────────────────────────────── */}
-      <div className="flex items-center justify-between border-b border-border mb-6">
+      <div className="flex items-center justify-between border-b border-border mb-4">
         {/* Tabs */}
         <div className="flex items-center gap-8">
           <button
@@ -192,14 +192,14 @@ export function CustomerReviews({
 
       {/* ─── Tab Content ──────────────────────────────────────────────── */}
       {activeTab === "reviews" ? (
-        <div className="space-y-4">
+        <div className="grid md:grid-cols-2 gap-4 items-start">
           {loading && reviews.length === 0 ? (
-            <div className="py-20 text-center text-muted-foreground flex flex-col items-center">
+            <div className="col-span-full py-12 text-center text-muted-foreground flex flex-col items-center">
               <Loader2 className="w-8 h-8 animate-spin text-primary mb-3" />
               <p className="text-sm font-medium">Loading reviews…</p>
             </div>
           ) : reviews.length === 0 ? (
-            <div className="bg-card rounded-3xl p-10 sm:p-14 text-center border border-border space-y-4">
+            <div className="col-span-full bg-card rounded-3xl p-8 sm:p-10 text-center border border-border space-y-4">
               <div className="w-14 h-14 rounded-full bg-secondary text-primary flex items-center justify-center mx-auto">
                 <Sparkles className="w-7 h-7" />
               </div>
@@ -243,7 +243,7 @@ export function CustomerReviews({
 
               {/* Load More Button */}
               {page < totalPages && (
-                <div className="py-8 text-center">
+                <div className="col-span-full py-4 text-center">
                   <button
                     type="button"
                     disabled={loadingMore}

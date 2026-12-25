@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useState, useCallback } from "react";
-import { Star, Heart, Minus, Plus, Truck, ShieldCheck, Sparkles, ChevronRight, ChevronLeft, ShoppingBag, ArrowRight, Ruler } from "lucide-react";
+import { Heart, Minus, Plus, Truck, ShieldCheck, Sparkles, ChevronRight, ChevronLeft, ShoppingBag, ArrowRight, Ruler } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CustomerReviews } from "@/components/reviews/CustomerReviews";
@@ -200,9 +200,6 @@ function ProductPage() {
             url: `/product/${product.slug}`,
             price: product.price,
             availability: "InStock",
-            ...(product.rating !== undefined && product.reviews
-              ? { rating: product.rating, reviewCount: product.reviews }
-              : {}),
             categoryName: product.categoryName,
             categorySlug: product.categorySlug,
           }),
@@ -229,30 +226,6 @@ function ProductPage() {
                 </Link>
               )}
               <h1 className="text-3xl lg:text-4xl font-bold font-display mt-2 mb-4 text-foreground">{product.name}</h1>
-
-              {/* Rating */}
-              {product.rating !== undefined && (
-                <a
-                  href="#customer-reviews"
-                  className="inline-flex items-center gap-2 mb-4 hover:opacity-85 transition cursor-pointer group"
-                >
-                  <div className="flex">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <Star
-                        key={s}
-                        className={`h-4 w-4 ${
-                          s <= Math.round(product.rating ?? 0)
-                            ? "fill-amber-400 text-amber-400"
-                            : "text-muted-foreground/30 fill-transparent"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <span className="text-sm text-muted-foreground group-hover:text-primary transition-colors">
-                    {product.rating} ({product.reviews} reviews)
-                  </span>
-                </a>
-              )}
 
               {/* Kite size — prominent */}
               {product.kite_size && (

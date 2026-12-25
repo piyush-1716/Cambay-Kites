@@ -3,8 +3,84 @@ import { useQuery } from "@tanstack/react-query";
 import { productsQuery, type Product } from "@/lib/products";
 import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
-import { Heart, Star, ShoppingBag, Check } from "lucide-react";
-import { useState } from "react";
+import { Heart, ShoppingBag, Check } from "lucide-react";
+import { useEffect, useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
+
+const SLIDE_MS = 3000;
+const RESUME_MS = 3000;
+
+function ProductPhotos({ p }: { p: Product }) {
+  const photos = p.gallery.length ? p.gallery : [p.img];
+  const [emblaRef, embla] = useEmblaCarousel({ loop: true });
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (!embla || photos.length < 2) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let hovered = false;
+
+    const pause = () => clearTimeout(timer);
+    const schedule = (ms: number) => {
+      pause();
+      if (reduceMotion || hovered) return;
+      timer = setTimeout(() => {
+        embla.scrollNext();
+        schedule(SLIDE_MS);
+      }, ms);
+    };
+    const resume = () => schedule(RESUME_MS);
+    const onSelect = () => setIndex(embla.selectedScrollSnap());
+    // Mouse only: touch fires emulated enter events with no matching leave.
+    const onEnter = (e: PointerEvent) => { if (e.pointerType === "mouse") { hovered = true; pause(); } };
+    const onLeave = (e: PointerEvent) => { if (e.pointerType === "mouse") { hovered = false; resume(); } };
+
+    const root = embla.rootNode();
+    embla.on("select", onSelect).on("pointerDown", pause).on("pointerUp", resume);
+    root.addEventListener("pointerenter", onEnter);
+    root.addEventListener("pointerleave", onLeave);
+    // Stagger start so cards don't all change at the same moment.
+    schedule(SLIDE_MS + (p.id % 5) * 600);
+
+    return () => {
+      pause();
+      embla.off("select", onSelect).off("pointerDown", pause).off("pointerUp", resume);
+      root.removeEventListener("pointerenter", onEnter);
+      root.removeEventListener("pointerleave", onLeave);
+    };
+  }, [embla, photos.length, p.id]);
+
+  return (
+    <>
+      <div ref={emblaRef} className="h-full overflow-hidden">
+        <div className="flex h-full">
+          {photos.map((src, i) => (
+            <div key={src + i} className="min-w-0 flex-[0_0_100%] h-full">
+              <img
+                src={src}
+                alt={i === 0 ? p.name : `${p.name} photo ${i + 1}`}
+                loading="lazy"
+                draggable={false}
+                className="product-photo"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+      {photos.length > 1 && (
+        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 pointer-events-none">
+          {photos.map((src, i) => (
+            <span
+              key={src + i}
+              className={`h-1.5 rounded-full transition-all ${i === index ? "w-4 bg-[#E8590C]" : "w-1.5 bg-slate-300"}`}
+            />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
 
 function ProductCard({ p }: { p: Product }) {
   const { add } = useCart();
@@ -24,12 +100,7 @@ function ProductCard({ p }: { p: Product }) {
   return (
     <div className="group bg-white rounded-xl border border-slate-200 hover:border-orange-300 hover:shadow-lg transition-all duration-200 flex flex-col overflow-hidden">
       <Link to="/product/$slug" params={{ slug: p.slug }} className="block relative aspect-square overflow-hidden bg-slate-50">
-        <img
-          src={p.img}
-          alt={p.name}
-          loading="lazy"
-          className="product-photo"
-        />
+        <ProductPhotos p={p} />
 
         {/* Badges */}
         <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 items-start">
@@ -64,15 +135,6 @@ function ProductCard({ p }: { p: Product }) {
       {/* Product Details */}
       <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
         <div>
-          {/* Star Rating */}
-          <div className="flex items-center gap-1 mb-1.5 text-amber-400">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star key={i} className="h-3 w-3 fill-current" />
-            ))}
-            <span className="text-[11px] font-semibold text-slate-500 ml-1">
-              ({p.reviews ?? 48})
-            </span>
-          </div>
 
           {/* Title */}
           <Link

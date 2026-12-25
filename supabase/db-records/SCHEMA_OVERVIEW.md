@@ -12,7 +12,7 @@ Most complete scripts: `../../sql queries/cambay_kites_setup.sql` and `../../sql
 | `order_items` | Line items | snapshot of title/price/qty/size |
 | `payment_attempts` | Each Razorpay attempt | linked to `orders` |
 | `profiles` / `users` / `customers` / `users_legacy` | User data (auth-related) | only used when login is enabled |
-| `reviews` / `review_images` | Customer reviews | verified buyers only |
+| `reviews` / `review_images` | Reviews shown (mixed, all products) on product pages | created 2026-12-26; `source` = user (verified buyer, needs login) or admin (added in /admin, can backdate `created_at`, not shown to customers); `sort_order` = admin display order (lower first); `product_id` nullable (null = general admin review); RLS on, backend-only |
 | `contact_submissions` | Contact form | |
 | `special_inquiries` | Special/bulk enquiries | |
 | `wholesale_tiers`, `discount_codes` | Pricing helpers | |

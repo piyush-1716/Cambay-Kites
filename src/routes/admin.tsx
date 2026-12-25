@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { adminApi, productImages, type AdminProduct, type AdminOrder } from "@/services/adminApi";
+import { adminApi, productImages, type AdminProduct, type AdminOrder, type AdminReview } from "@/services/adminApi";
 import { fetchAllCategories, type ApiCategory } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,7 +32,7 @@ const isAdmin = (s: Session | null) => s?.user.app_metadata?.role === "admin";
 function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
-  const [tab, setTab] = useState<"products" | "orders">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "reviews">("products");
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
@@ -47,12 +47,12 @@ function AdminPage() {
     <div className="min-h-screen bg-background">
       <header className="border-b px-4 py-3 flex items-center gap-4">
         <h1 className="font-semibold">Khambhati Kites Admin</h1>
-        {(["products", "orders"] as const).map((t) => (
+        {(["products", "orders", "reviews"] as const).map((t) => (
           <Button key={t} size="sm" variant={tab === t ? "default" : "ghost"} onClick={() => setTab(t)} className="capitalize">{t}</Button>
         ))}
         <Button size="sm" variant="outline" className="ml-auto" onClick={() => supabase.auth.signOut()}>Sign out</Button>
       </header>
-      <main className="max-w-7xl mx-auto p-4">{tab === "products" ? <Products /> : <Orders />}</main>
+      <main className="max-w-7xl mx-auto p-4">{tab === "products" ? <Products /> : tab === "orders" ? <Orders /> : <Reviews />}</main>
     </div>
   );
 }
@@ -270,6 +270,139 @@ function Orders() {
               <div className="flex flex-wrap gap-2">
                 {ORDER_STATUSES.map((s) => <Button key={s} size="sm" variant={open.status === s ? "default" : "outline"} onClick={() => change(open, s)}>{s}</Button>)}
               </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+// ─── Reviews ──────────────────────────────────────────────────────────────────
+// Shown as one mixed list on every product page. Date can be set to when the customer actually gave the review.
+
+type ReviewForm = { reviewer_name: string; rating: string; title: string; body: string; date: string; verified: boolean; images: string[] };
+const today = () => new Date().toISOString().slice(0, 10);
+const EMPTY_REVIEW = (): ReviewForm => ({ reviewer_name: "", rating: "5", title: "", body: "", date: today(), verified: true, images: [] });
+
+function Reviews() {
+  const [rows, setRows] = useState<AdminReview[]>([]);
+  const [editing, setEditing] = useState<{ id: number | null; form: ReviewForm } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(() => adminApi.reviews().then(setRows).catch((e) => toast.error(errMsg(e))), []);
+  useEffect(() => { load(); }, [load]);
+
+  const edit = (r?: AdminReview) => setEditing({
+    id: r?.id ?? null,
+    form: r ? {
+      reviewer_name: r.reviewer_name, rating: String(r.rating), title: r.title ?? "", body: r.body ?? "",
+      date: r.created_at.slice(0, 10), verified: r.verified,
+      images: [...(r.review_images ?? [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)).map((i) => i.image_url),
+    } : EMPTY_REVIEW(),
+  });
+  const set = <K extends keyof ReviewForm>(k: K, v: ReviewForm[K]) => setEditing((s) => s && { ...s, form: { ...s.form, [k]: v } });
+
+  const upload = async (files: FileList | null) => {
+    if (!files?.length || !editing) return;
+    if (editing.form.images.length + files.length > 4) { toast.error("Maximum 4 photos"); return; }
+    try {
+      // Reviews store full public URLs (customer reviews do too), not storage paths.
+      const urls = (await Promise.all([...files].map((f) => adminApi.uploadImage(f)))).map(imgUrl);
+      setEditing((s) => s && { ...s, form: { ...s.form, images: [...s.form.images, ...urls] } });
+    } catch (e) { toast.error(errMsg(e)); }
+  };
+
+  const save = async () => {
+    if (!editing) return;
+    const f = editing.form;
+    if (!f.reviewer_name.trim()) { toast.error("Customer name is required"); return; }
+    setBusy(true);
+    try {
+      await adminApi.saveReview(editing.id, {
+        reviewerName: f.reviewer_name, rating: Number(f.rating),
+        title: f.title, body: f.body, verified: f.verified, createdAt: f.date, imageUrls: f.images,
+      });
+      toast.success("Saved");
+      setEditing(null);
+      load();
+    } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
+  };
+
+  // Move a review up/down; the whole order is saved so positions stay unique.
+  const move = async (i: number, dir: -1 | 1) => {
+    const next = [...rows];
+    [next[i], next[i + dir]] = [next[i + dir], next[i]];
+    setRows(next);
+    try { await adminApi.reorderReviews(next.map((r) => r.id)); } catch (e) { toast.error(errMsg(e)); load(); }
+  };
+
+  const remove = async (r: AdminReview) => {
+    if (!confirm(`Delete review by "${r.reviewer_name}"?`)) return;
+    try { await adminApi.deleteReview(r.id); load(); } catch (e) { toast.error(errMsg(e)); }
+  };
+
+  const f = editing?.form;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2">
+        <p className="text-sm text-muted-foreground">{rows.length} reviews · shown in this order on the home page and every product page (use ↑ ↓)</p>
+        <Button className="ml-auto" onClick={() => edit()}>+ Add review</Button>
+      </div>
+      <Table>
+        <TableHeader><TableRow><TableHead>Order</TableHead><TableHead>Date</TableHead><TableHead>Customer</TableHead><TableHead>Stars</TableHead><TableHead>Review</TableHead><TableHead /></TableRow></TableHeader>
+        <TableBody>
+          {rows.map((r, i) => (
+            <TableRow key={r.id}>
+              <TableCell className="whitespace-nowrap">
+                <Button size="sm" variant="ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up">↑</Button>
+                <Button size="sm" variant="ghost" disabled={i === rows.length - 1} onClick={() => move(i, 1)} aria-label="Move down">↓</Button>
+              </TableCell>
+              <TableCell className="whitespace-nowrap">{new Date(r.created_at).toLocaleDateString("en-IN")}</TableCell>
+              <TableCell>{r.reviewer_name}{r.verified && <span className="ml-1 text-xs text-primary">✓</span>}</TableCell>
+              <TableCell>{"★".repeat(r.rating)}</TableCell>
+              <TableCell className="max-w-xs truncate">{r.title || r.body || "—"}{r.review_images?.length ? ` · ${r.review_images.length} 📷` : ""}</TableCell>
+              <TableCell className="text-right space-x-2 whitespace-nowrap">
+                <Button size="sm" variant="outline" onClick={() => edit(r)}>Edit</Button>
+                <Button size="sm" variant="destructive" onClick={() => remove(r)}>Delete</Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader><DialogTitle>{editing?.id ? "Edit review" : "New review"}</DialogTitle></DialogHeader>
+          {f && (
+            <div className="grid grid-cols-2 gap-3">
+              <div><Label>Customer name *</Label><Input value={f.reviewer_name} onChange={(e) => set("reviewer_name", e.target.value)} /></div>
+              <div>
+                <Label>Stars *</Label>
+                <select className="w-full border rounded-md h-9 px-2 bg-background" value={f.rating} onChange={(e) => set("rating", e.target.value)}>
+                  {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{"★".repeat(n)} ({n})</option>)}
+                </select>
+              </div>
+              <div><Label>Review date (admin only)</Label><Input type="date" max={today()} value={f.date} onChange={(e) => set("date", e.target.value)} /></div>
+              <label className="flex items-center gap-2 text-sm self-end pb-2">
+                <input type="checkbox" checked={f.verified} onChange={(e) => set("verified", e.target.checked)} />Verified buyer
+              </label>
+              <div className="col-span-full"><Label>Title</Label><Input value={f.title} onChange={(e) => set("title", e.target.value)} /></div>
+              <div className="col-span-full"><Label>Review text</Label><Textarea rows={4} value={f.body} onChange={(e) => set("body", e.target.value)} /></div>
+              <div className="col-span-full">
+                <Label>Photos (max 4)</Label>
+                <div className="flex flex-wrap gap-2 my-2">
+                  {f.images.map((img) => (
+                    <div key={img}>
+                      <Thumb src={img} size="h-20 w-20" />
+                      <button type="button" className="text-xs underline text-destructive" onClick={() => set("images", f.images.filter((x) => x !== img))}>Remove</button>
+                    </div>
+                  ))}
+                </div>
+                {f.images.length < 4 && <Input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />}
+              </div>
+              <Button className="col-span-full" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save"}</Button>
             </div>
           )}
         </DialogContent>

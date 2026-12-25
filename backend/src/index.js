@@ -85,7 +85,7 @@ if (process.env.NODE_ENV !== "production") {
     console.log("   GET  /api/reviews");
     console.log("   GET  /api/reviews/:productId");
     console.log("   POST /api/reviews");
-    console.log("   POST /api/reviews/admin\n");
+    console.log("   *    /api/admin/reviews (admin)\n");
   });
 }
 

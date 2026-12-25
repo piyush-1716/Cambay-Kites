@@ -1,6 +1,6 @@
 /** Admin API calls. Every request carries the admin's Supabase JWT; the backend enforces the role. */
 import { supabase } from "@/lib/supabase";
-import type { ApiProduct } from "./api";
+import type { ApiProduct, ApiReview } from "./api";
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:3001";
 
@@ -27,6 +27,8 @@ export type AdminOrder = {
   order_items: Array<{ id: number; title: string; qty: number; price: number; size: string | null }>;
 };
 
+export type AdminReview = ApiReview & { products?: { id: number; title: string } | null };
+
 export const adminApi = {
   products: () => call<AdminProduct[]>("/products"),
   saveProduct: (id: number | null, p: Record<string, unknown>) =>
@@ -34,6 +36,11 @@ export const adminApi = {
   deleteProduct: (id: number) => call<{ success: boolean }>(`/products/${id}`, "DELETE"),
   orders: (status = "") => call<AdminOrder[]>(`/orders${status ? `?status=${status}` : ""}`),
   setOrderStatus: (id: number, status: string) => call<{ success: boolean }>(`/orders/${id}/status`, "PATCH", { status }),
+  reviews: () => call<AdminReview[]>("/reviews"),
+  saveReview: (id: number | null, r: Record<string, unknown>) =>
+    id ? call<{ review: AdminReview }>(`/reviews/${id}`, "PATCH", r) : call<{ review: AdminReview }>("/reviews", "POST", r),
+  reorderReviews: (ids: number[]) => call<{ success: boolean }>("/reviews/order", "PUT", { ids }),
+  deleteReview: (id: number) => call<{ success: boolean }>(`/reviews/${id}`, "DELETE"),
 
   /** Uploads via a backend-signed URL and returns the storage path to save as image_url. */
   async uploadImage(file: File): Promise<string> {

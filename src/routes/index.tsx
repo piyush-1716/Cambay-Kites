@@ -2,11 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { HeroSection } from "@/components/site/HeroSection";
 import { TrustBar } from "@/components/site/TrustBar";
-import { TopCategories } from "@/components/site/TopCategories";
 import { FeaturedProducts } from "@/components/site/FeaturedProducts";
-import { FestivalBanner } from "@/components/site/FestivalBanner";
 import { WhyChooseUs } from "@/components/site/WhyChooseUs";
-import { KiteGuide } from "@/components/site/KiteGuide";
 import { OurStory } from "@/components/site/OurStory";
 import { CustomerReviews } from "@/components/site/CustomerReviews";
 import { Footer } from "@/components/site/Footer";
@@ -87,20 +84,11 @@ function Index() {
         {/* 4-Column Master Curator Trust Bar */}
         <TrustBar />
 
-        {/* Circular Avatar Category Row */}
-        <TopCategories />
-
         {/* Product Shelves: Thread, Kites & Accessories */}
         <FeaturedProducts />
 
-        {/* Direct Wholesale / Club Booking Strip */}
-        <FestivalBanner />
-
         {/* Why Khambhati Kites 3-Card Value Proposition */}
         <WhyChooseUs />
-
-        {/* Questions Flyers Ask (Accordion FAQ) */}
-        <KiteGuide />
 
         {/* Artisan Heritage Story from Khambhat, Gujarat */}
         <OurStory />

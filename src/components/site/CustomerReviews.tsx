@@ -2,54 +2,16 @@ import { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight, Star, CheckCircle } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { fetchReviews, type ApiReview } from "@/services/api";
 
-const reviews = [
-  {
-    rating: 5,
-    text: "The 12-cord Surati manja was razor sharp and perfectly balanced. Won all our neighbourhood kite battles on Uttarayan!",
-    name: "Rahul Shah",
-    city: "Ahmedabad, Gujarat",
-    date: "Jan 2026",
-  },
-  {
-    rating: 5,
-    text: "Ordered 50 traditional Addhi kites for our Makar Sankranti family gathering. Arrived in pristine box packaging without a single bend.",
-    name: "Pooja Trivedi",
-    city: "Surat, Gujarat",
-    date: "Jan 2026",
-  },
-  {
-    rating: 5,
-    text: "Exceptional wholesale service. Fast dispatch to Mumbai and the wooden firkis were solid, smooth-turning and pre-loaded properly.",
-    name: "Vikram Malhotra",
-    city: "Mumbai, Maharashtra",
-    date: "Dec 2025",
-  },
-  {
-    rating: 5,
-    text: "The Ready-To-Fly combo kit had everything. My kids were flying within 10 minutes of unboxing. Best festival purchase this year.",
-    name: "Amit Joshi",
-    city: "Jaipur, Rajasthan",
-    date: "Jan 2026",
-  },
-  {
-    rating: 5,
-    text: "Authentic Bareilly thread with deep glass glazing. Authentic craftsmanship that is hard to find in local commercial shops now.",
-    name: "Harshil Patel",
-    city: "Vadodara, Gujarat",
-    date: "Jan 2026",
-  },
-  {
-    rating: 5,
-    text: "Outstanding customer support on WhatsApp. They guided me through choosing cord strengths for windy terrace conditions.",
-    name: "Sneha Sen",
-    city: "Delhi NCR",
-    date: "Nov 2025",
-  },
-] as const;
-
+// Same reviews as product pages (added in Admin → Reviews), in the admin's chosen order.
 export function CustomerReviews() {
   const { ref, isVisible } = useScrollReveal();
+  const [reviews, setReviews] = useState<ApiReview[]>([]);
+
+  useEffect(() => {
+    fetchReviews(undefined, 1, 12).then((r) => r.data && setReviews(r.data.reviews ?? []));
+  }, []);
 
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: "start",
@@ -72,16 +34,21 @@ export function CustomerReviews() {
 
     const onSelect = () => setSelectedIndex(emblaApi.selectedScrollSnap());
     setScrollSnaps(emblaApi.scrollSnapList());
+    const onInit = () => { setScrollSnaps(emblaApi.scrollSnapList()); onSelect(); };
     emblaApi.on("select", onSelect);
+    emblaApi.on("reInit", onInit); // slides arrive after the fetch
     onSelect();
 
     return () => {
       emblaApi.off("select", onSelect);
+      emblaApi.off("reInit", onInit);
     };
   }, [emblaApi]);
 
+  if (!reviews.length) return null;
+
   return (
-    <section className="bg-secondary/40 py-14 sm:py-20">
+    <section className="bg-secondary/40 py-10 sm:py-14">
       <div
         ref={ref}
         className={`max-w-7xl mx-auto px-4 lg:px-6 will-change-transform transition-all duration-700 ease-out ${
@@ -89,7 +56,7 @@ export function CustomerReviews() {
         }`}
       >
         {/* Header */}
-        <div className="text-center mb-10 sm:mb-12">
+        <div className="text-center mb-6 sm:mb-8">
           <p className="text-xs sm:text-sm uppercase tracking-[0.25em] text-primary font-bold mb-2">
             Flyer Experiences
           </p>
@@ -121,16 +88,16 @@ export function CustomerReviews() {
             <div className="flex gap-4 sm:gap-6">
               {reviews.map((review) => (
                 <div
-                  key={review.name}
+                  key={review.id}
                   className="flex-[0_0_100%] min-w-0 sm:flex-[0_0_calc(50%-12px)] lg:flex-[0_0_calc(33.333%-16px)]"
                 >
-                  <div className="bg-card rounded-2xl border border-border p-6 h-full flex flex-col justify-between relative shadow-sm">
+                  <div className="bg-card rounded-2xl border border-border p-5 h-full flex flex-col justify-between relative shadow-sm">
                     {/* Top primary accent stripe */}
                     <div className="absolute top-0 left-0 right-0 h-1 bg-primary rounded-t-2xl" />
 
                     <div>
                       {/* Stars */}
-                      <div className="flex gap-1 mb-4 mt-2">
+                      <div className="flex gap-1 mb-3 mt-1">
                         {Array.from({ length: review.rating }).map((_, idx) => (
                           <Star
                             key={idx}
@@ -139,29 +106,27 @@ export function CustomerReviews() {
                         ))}
                       </div>
 
-                      {/* Review text */}
-                      <p className="text-foreground text-sm sm:text-base leading-relaxed mb-6">
-                        &ldquo;{review.text}&rdquo;
-                      </p>
+                      {review.title && (
+                        <p className="font-semibold text-foreground mb-1.5">{review.title}</p>
+                      )}
+                      {review.body && (
+                        <p className="text-foreground/85 text-sm sm:text-base leading-relaxed mb-4 line-clamp-5">
+                          &ldquo;{review.body}&rdquo;
+                        </p>
+                      )}
                     </div>
 
                     {/* Customer info */}
                     <div>
                       <p className="font-bold text-foreground">
-                        {review.name}
+                        {review.reviewer_name}
                       </p>
-                      <p className="text-muted-foreground text-xs sm:text-sm">
-                        {review.city}
-                      </p>
-                      <div className="flex items-center gap-3 mt-3">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400">
+                      {review.verified && (
+                        <span className="inline-flex items-center gap-1 mt-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400">
                           <CheckCircle className="h-3 w-3" />
                           Verified Buyer
                         </span>
-                        <span className="text-muted-foreground text-xs">
-                          {review.date}
-                        </span>
-                      </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -171,7 +136,7 @@ export function CustomerReviews() {
         </div>
 
         {/* Dot indicators */}
-        <div className="flex justify-center gap-2 mt-8">
+        <div className="flex justify-center gap-2 mt-5">
           {scrollSnaps.map((_, idx) => (
             <button
               key={idx}

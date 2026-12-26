@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, CONTACT_PHONE } from "@/config";
+import { useSettings } from "@/lib/settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageBanner } from "@/components/PageBanner";
 import { StaticPageLayout } from "@/components/site/StaticPageLayout";
@@ -54,6 +54,7 @@ export const Route = createFileRoute("/faq")({
 });
 
 function FaqPage() {
+  const { phone: CONTACT_PHONE, email: CONTACT_EMAIL } = useSettings();
   return (
     <StaticPageLayout>
       <PageBanner

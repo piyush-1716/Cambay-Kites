@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 interface UseScrollRevealOptions {
   threshold?: number;
@@ -10,11 +10,12 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
   options: UseScrollRevealOptions = {},
 ) {
   const { threshold = 0.15, rootMargin = "0px 0px -60px 0px", once = true } = options;
-  const ref = useRef<T>(null);
+  // Callback ref: the observer attaches whenever the element mounts — also when it
+  // appears after data loads (a plain useRef read once on mount would miss it and stay hidden).
+  const [element, ref] = useState<T | null>(null);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const element = ref.current;
     if (!element) return;
 
     const observer = new IntersectionObserver(
@@ -31,7 +32,7 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
 
     observer.observe(element);
     return () => observer.disconnect();
-  }, [threshold, rootMargin, once]);
+  }, [element, threshold, rootMargin, once]);
 
   return { ref, isVisible };
 }

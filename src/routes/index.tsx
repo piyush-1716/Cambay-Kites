@@ -3,6 +3,7 @@ import { Header } from "@/components/site/Header";
 import { HeroSection } from "@/components/site/HeroSection";
 import { TrustBar } from "@/components/site/TrustBar";
 import { FeaturedProducts } from "@/components/site/FeaturedProducts";
+import { HowToOrder } from "@/components/site/HowToOrder";
 import { OurStory } from "@/components/site/OurStory";
 import { CustomerReviews } from "@/components/site/CustomerReviews";
 import { Footer } from "@/components/site/Footer";
@@ -80,8 +81,11 @@ function Index() {
         {/* Kai Po Che sky + Uttarayan countdown */}
         <HeroSection />
 
-        {/* Free delivery · Safe packing · From Khambhat */}
+        {/* Mix & match · Add in 5s · Safe packing */}
         <TrustBar />
+
+        {/* Pick designs → choose how many → checkout once */}
+        <HowToOrder />
 
         {/* Kite packs (with design chips), then thread & accessories */}
         <FeaturedProducts />

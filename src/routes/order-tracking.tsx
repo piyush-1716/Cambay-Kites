@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, CONTACT_PHONE } from "@/config";
+import { useSettings } from "@/lib/settings";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import DOMPurify from "dompurify";
@@ -171,6 +171,7 @@ const STATUS_STEPS: OrderStatus[] = ["pending", "confirmed", "processing", "ship
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 function OrderTrackingPage() {
+  const { phone: CONTACT_PHONE, email: CONTACT_EMAIL, whatsapp: WHATSAPP_NUMBER } = useSettings();
   const [orderId, setOrderId] = useState("");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -438,7 +439,7 @@ function OrderTrackingPage() {
                     <span>Subtotal</span><span>₹{order.subtotal.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span>Delivery</span><span className="text-green-600 font-semibold">Free</span>
+                    <span>Delivery & packing</span><span className="font-semibold">{order.shipping ? `₹${order.shipping.toLocaleString()}` : "Free"}</span>
                   </div>
                   <div className="flex justify-between font-semibold pt-2 border-t border-border text-base">
                     <span>Total</span><span>₹{order.total.toLocaleString()}</span>
@@ -458,7 +459,7 @@ function OrderTrackingPage() {
               Need help? Email{" "}
               <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary underline">{CONTACT_EMAIL}</a>{" "}
               or WhatsApp{" "}
-              <a href={`https://wa.me/91${CONTACT_PHONE}`} className="text-primary underline" target="_blank" rel="noopener noreferrer">+91 {CONTACT_PHONE}</a>
+              <a href={`https://wa.me/${WHATSAPP_NUMBER}`} className="text-primary underline" target="_blank" rel="noopener noreferrer">+91 {CONTACT_PHONE}</a>
             </p>
           </div>
         )}

@@ -1,4 +1,5 @@
-import { CONTACT_EMAIL, CONTACT_PHONE } from "@/config";
+import { CONTACT_EMAIL, CONTACT_PHONE } from "@/config"; // page description for search engines only
+import { useSettings } from "@/lib/settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { PageBanner } from "@/components/PageBanner";
@@ -23,13 +24,13 @@ export const Route = createFileRoute("/contact-us")({
   component: ContactPage,
 });
 
-const details = [
-  { icon: Mail, label: "Email Support", value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
-  { icon: Phone, label: "Phone / WhatsApp Desk", value: `+91 ${CONTACT_PHONE}`, href: `tel:+91${CONTACT_PHONE}` },
-  { icon: MapPin, label: "Workshop & Showroom", value: "Khambhat (Cambay), Gujarat, India", href: "https://maps.google.com" },
-];
-
 function ContactPage() {
+  const { email, phone, address } = useSettings();
+  const details = [
+    { icon: Mail, label: "Email Support", value: email, href: `mailto:${email}` },
+    { icon: Phone, label: "Phone / WhatsApp Desk", value: `+91 ${phone}`, href: `tel:+91${phone}` },
+    { icon: MapPin, label: "Workshop & Showroom", value: address, href: `https://maps.google.com/?q=${encodeURIComponent(address)}` },
+  ];
   return (
     <StaticPageLayout>
       <PageBanner

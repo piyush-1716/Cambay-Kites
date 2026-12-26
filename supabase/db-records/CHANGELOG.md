@@ -2,6 +2,24 @@
 
 Newest first. One entry per change. See [README.md](README.md) for the rules.
 
+## 2026-12-27 — Kite sizes as plain inches
+- **Migration:** migrations/2026-12-27_kite-size-inches.sql
+- **Why:** all kite sizes are inches; the shop shows "27 inch", so `kite_size` stores just the number.
+- **Changes:** data only — strips a trailing "inch"/"Inch"/"inches"/`"` from `products.kite_size` ("27 inch" → "27"). Admin saves now strip it too.
+- **Applied:** yes — live sizes checked 2026-12-26, all plain numbers
+
+## 2026-12-27 — Drop box pricing columns
+- **Migration:** migrations/2026-12-27_drop-box-columns.sql
+- **Why:** the per-box charge was replaced by one flat delivery & packing charge per order.
+- **Changes:** drops `products.box_qty` and `products.box_charge`.
+- **Applied:** no — run **after** the 2026-12-27 backend is live (the older backend still selects these columns)
+
+## 2026-12-27 — Store settings + kites sold 20 at a time
+- **Migration:** migrations/2026-12-27_store-settings.sql
+- **Why:** flat delivery & packing charge (₹200), whole-cart minimum (100 kites) and contact details (phone, WhatsApp, email, address) are edited in Admin → Settings and shown live without a redeploy.
+- **Changes:** new one-row table `store_settings` (id = 1; `delivery_charge`, `min_order_kites`, `phone`, `whatsapp`, `email`, `address`, `updated_at`), RLS on with no policies (backend service key only); public read via `GET /api/settings`, write via `PUT /api/admin/settings`. Kites get `min_wholesale_qty = 20`; `price` is now the kites-only price for those 20 (prices updated by hand in Admin). Orders now store the delivery charge in `orders.shipping`.
+- **Applied:** yes — checked 2026-12-26 (settings row and 20-kite minimum are live)
+
 ## 2026-12-26 — Pack pricing values for kites
 - **Migration:** migrations/2026-12-26_pack-pricing-defaults.sql
 - **Why:** pack rule for the Kites category only: 40 kites per pack, ₹50 per 5 extra kites, 80 kites per box, ₹150 per extra box. Manja/firki stay price × qty.

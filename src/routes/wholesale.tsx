@@ -6,7 +6,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 import { canonical, og, twitter } from "@/lib/seo";
 import { CheckCircle2, TrendingUp, Truck, ShieldCheck, PhoneCall } from "lucide-react";
-import { CONTACT_PHONE, WHATSAPP_NUMBER } from "@/config";
+import { useSettings } from "@/lib/settings";
 
 const tiers = [
   {
@@ -74,6 +74,7 @@ export const Route = createFileRoute("/wholesale")({
 });
 
 function WholesalePage() {
+  const { phone: CONTACT_PHONE, whatsapp: WHATSAPP_NUMBER } = useSettings();
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />

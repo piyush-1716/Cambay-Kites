@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, CONTACT_PHONE } from "@/config";
+import { useSettings } from "@/lib/settings";
 import { useState } from "react";
 import { toast } from "sonner";
 import { submitContact } from "@/services/api";
@@ -22,6 +22,7 @@ export function ContactForm({
   submitLabel?: string;
   inquiryType?: string;
 }) {
+  const { email: CONTACT_EMAIL } = useSettings();
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 

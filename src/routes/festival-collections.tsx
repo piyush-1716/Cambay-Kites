@@ -5,7 +5,7 @@ import { PageBanner } from "@/components/PageBanner";
 import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 import { canonical, og, twitter } from "@/lib/seo";
 import { ArrowRight, Sparkles, Flame, Gift, Clock } from "lucide-react";
-import { WHATSAPP_NUMBER } from "@/config";
+import { useSettings } from "@/lib/settings";
 
 export const Route = createFileRoute("/festival-collections")({
   head: () => ({
@@ -58,6 +58,7 @@ const featuredKits = [
 ];
 
 function FestivalCollectionsPage() {
+  const { whatsapp: WHATSAPP_NUMBER } = useSettings();
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />

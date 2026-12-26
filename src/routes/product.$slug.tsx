@@ -1,14 +1,14 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useState, useCallback, useEffect } from "react";
-import { Heart, Minus, Plus, Truck, ShieldCheck, Sparkles, ChevronRight, ChevronLeft, ShoppingBag, ArrowRight, Ruler, Check, Info } from "lucide-react";
+import { Minus, Plus, Truck, ShieldCheck, Sparkles, ChevronRight, ChevronLeft, ShoppingBag, ArrowRight, Ruler, Info, Palette } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CustomerReviews } from "@/components/reviews/CustomerReviews";
-import { fetchProductBySlug, productsQuery, cardTitle, type Product } from "@/lib/products";
+import { fetchProductBySlug, productsQuery, cardTitle, kiteSizeLabel, type Product } from "@/lib/products";
 import { useCart } from "@/lib/cart";
-import { boxCount, isPack, linePrice, PACK_STEP, snapQty } from "@/lib/packPrice";
+import { isPack, linePrice, PACK_STEP, snapQty } from "@/lib/packPrice";
+import { trackPixel } from "@/lib/pixel";
 import { PackNote } from "@/components/site/PackNote";
-import { useWishlist } from "@/lib/wishlist";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { canonical, og, twitter, productSchema, breadcrumbSchema, SITE_URL } from "@/lib/seo";
 
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/product/$slug")({
     const title = product ? `${product.name} — Khambhati Kites` : "Product — Khambhati Kites";
     const description = product?.shortDescription
       ? product.shortDescription.slice(0, 160)
-      : "Shop premium authentic kites, tournament-grade Manja, and festival kits from Khambhati Kites. Free delivery across India!";
+      : "Shop premium authentic kites, tournament-grade Manja, and festival kits from Khambhati Kites. Delivered all over India.";
     const path = `/product/${product?.slug ?? ""}`;
     return {
       meta: [
@@ -173,20 +173,16 @@ function ProductPage() {
   const { product, related }: { product: Product; related: Product[] } = Route.useLoaderData();
   const navigate = useNavigate();
   const { add: addToCart } = useCart();
-  const { toggle: wishlistToggle, has: isWishlistedCheck } = useWishlist();
 
   // Pack products: qty is pieces (MOQ, then +5); plain products: qty is units.
   const pack = isPack(product);
   const step = pack ? PACK_STEP : 1;
   const [qty, setQty] = useState(() => snapQty(product, 1));
   useEffect(() => setQty(snapQty(product, 1)), [product.slug]); // related-product links reuse this component
+  useEffect(() => trackPixel("ViewContent", product.price, [product.id]), [product.id, product.price]);
   const nextQty = snapQty(product, qty + step);
-  const boxes = boxCount(product, qty);
-  const extraBoxCharge = (boxes - boxCount(product, product.min_wholesale_qty ?? 0)) * (product.box_charge ?? 0);
-  const nextAddsBox = pack && !!product.box_charge && nextQty > qty && boxCount(product, nextQty) > boxes;
   const [size, setSize] = useState<string | undefined>(product.sizes?.[0]);
 
-  const isWishlisted = isWishlistedCheck(product.slug);
 
   const handleAddToCart = () => {
     addToCart(product.slug, qty, size);
@@ -242,7 +238,7 @@ function ProductPage() {
                 <div className="inline-flex items-center gap-2 mb-4 rounded-xl border-2 border-primary/30 bg-primary/5 px-4 py-2">
                   <Ruler className="h-5 w-5 text-primary" />
                   <span className="text-sm text-muted-foreground">Kite Size</span>
-                  <span className="text-lg font-bold text-primary">{product.kite_size}</span>
+                  <span className="text-lg font-bold text-primary">{kiteSizeLabel(product.kite_size)}</span>
                 </div>
               )}
 
@@ -261,8 +257,8 @@ function ProductPage() {
 
               {pack && (
                 <p className="text-sm -mt-4 mb-6">
-                  <span className="font-semibold text-foreground">Pack of {product.min_wholesale_qty} kites</span>
-                  <span className="text-muted-foreground"> · Packing & delivery included</span>
+                  <span className="font-semibold text-foreground">Price for {product.min_wholesale_qty} kites</span>
+                  <span className="text-muted-foreground"> · add more, {PACK_STEP} at a time</span>
                 </p>
               )}
 
@@ -302,41 +298,23 @@ function ProductPage() {
                     <Plus className="h-4 w-4" />
                   </button>
                 </div>
-                <button
-                  onClick={() => wishlistToggle(product.slug)}
-                  aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-                  className="p-3 border border-border rounded-full transition-colors hover:border-primary"
-                  style={isWishlisted ? { borderColor: "#ef4444" } : {}}
-                >
-                  <Heart className={`h-5 w-5 transition-colors ${isWishlisted ? "fill-red-500 text-red-500" : "text-muted-foreground"}`} />
-                </button>
               </div>
 
               {pack && (
                 <div className="-mt-3 mb-6 rounded-2xl border border-orange-200 bg-orange-50/60 p-4 text-sm space-y-2">
-                  <p className="text-muted-foreground">
+                  <p className="flex items-center gap-1.5 text-muted-foreground">
+                    <Plus className="h-4 w-4 text-[#E8590C]" />
                     Each extra {PACK_STEP} kites: <span className="font-semibold text-foreground">just ₹{product.step_price}</span>
                   </p>
-                  <p className="text-xl font-bold text-foreground">
-                    Your total: ₹{linePrice(product, qty).toLocaleString()}
-                    {extraBoxCharge > 0 && (
-                      <span className="block text-xs font-medium text-muted-foreground mt-0.5">
-                        ({boxes} boxes · ₹{extraBoxCharge.toLocaleString()} extra for packing & delivery)
-                      </span>
-                    )}
+                  <p className="text-xl font-bold text-foreground">Your total: ₹{linePrice(product, qty).toLocaleString()}</p>
+                  <p className="flex items-start gap-1.5 text-emerald-700 font-medium">
+                    <Palette className="h-4 w-4 mt-0.5 shrink-0" />
+                    Mix this with other designs in the same order — one checkout, one delivery
                   </p>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-emerald-700 font-medium">
-                    <span className="inline-flex items-center gap-1"><Check className="h-4 w-4" /> Free delivery</span>
-                    <span className="inline-flex items-center gap-1">
-                      <Check className="h-4 w-4" /> Packed safely in {boxes} {boxes > 1 ? "boxes" : "box"}
-                    </span>
-                  </div>
-                  {nextAddsBox && (
-                    <p className="flex items-start gap-1.5 text-xs text-[#C2410C]">
-                      <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-                      Adding {PACK_STEP} more kites needs a new box (+₹{(linePrice(product, nextQty) - linePrice(product, qty)).toLocaleString()})
-                    </p>
-                  )}
+                  <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                    <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+                    Delivery & packing is added once at checkout
+                  </p>
                 </div>
               )}
 
@@ -403,14 +381,6 @@ function ProductPage() {
               </div>
             </div>
           </div>
-        </section>
-
-        {/* Product Description */}
-        <section className="max-w-7xl mx-auto px-4 lg:px-6 pb-6">
-          <h2 className="border-b border-border py-3 text-sm font-semibold text-primary">Product Description</h2>
-          <p className="py-6 text-sm sm:text-base text-muted-foreground leading-relaxed">
-            {product.description ?? "Crafted with handpicked Gujarat bamboo and lightweight tissue paper for superior aerodynamic balance."}
-          </p>
         </section>
 
         {/* Customer Reviews Section */}

@@ -6,6 +6,7 @@ import { isPack, linePrice, PACK_STEP, packLabel } from "@/lib/packPrice";
 import { useAuth } from "@/lib/auth";
 import { AUTH_ENABLED } from "@/config/features";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
+import { OrderProgress } from "@/components/site/OrderProgress";
 
 import { canonical, noindex } from "@/lib/seo";
 
@@ -22,10 +23,9 @@ export const Route = createFileRoute("/cart")({
 });
 
 function CartPage() {
-  const { items, setQty, remove, subtotal, count, getProduct } = useCart();
+  const { items, setQty, remove, subtotal, count, kites, kitesShort, deliveryCharge, total, getProduct } = useCart();
   const { isLoggedIn, showLoginModal } = useAuth();
   const navigate = useNavigate();
-  const total = subtotal;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -39,8 +39,8 @@ function CartPage() {
         {items.length === 0 ? (
           <div className="text-center py-16 border border-border rounded-xl bg-card">
             <ShoppingBag className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-            <p className="text-lg mb-2">Your cart is currently empty.</p>
-            <p className="text-sm text-muted-foreground mb-6">Explore kites, manja and accessories.</p>
+            <p className="text-xl font-semibold mb-1"><span lang="gu">તમારી ફિરકી ખાલી છે!</span></p>
+            <p className="text-sm text-muted-foreground mb-6">Your firki is empty — go pick some patang 🪁</p>
             <Link to="/" className="inline-flex items-center bg-primary text-primary-foreground rounded-full px-6 py-3 text-sm font-medium hover:bg-primary/90">
               Return to Shop
             </Link>
@@ -83,16 +83,21 @@ function CartPage() {
 
             <aside className="border border-border rounded-xl p-6 bg-card h-fit space-y-4">
               <h2 className="text-lg font-semibold">Cart Totals</h2>
-              <div className="flex justify-between text-sm"><span>Items ({count})</span><span>₹{subtotal.toLocaleString()}</span></div>
+              <OrderProgress />
+              <div className="flex justify-between text-sm"><span>{kites ? `Kites (${kites})` : `Items (${count})`}</span><span>₹{subtotal.toLocaleString()}</span></div>
               <div className="flex justify-between text-sm">
-                <span>Delivery</span>
-                <span className="text-green-600 font-semibold">Free 🎉</span>
+                <span>Delivery & packing</span>
+                <span className="font-semibold">₹{deliveryCharge.toLocaleString()}</span>
               </div>
               <div className="border-t border-border pt-4 flex justify-between font-semibold text-lg">
                 <span>Total</span><span>₹{total.toLocaleString()}</span>
               </div>
               {/* Guest checkout: login is only required when AUTH_ENABLED (see config/features.ts) */}
-              {!AUTH_ENABLED || isLoggedIn ? (
+              {kitesShort > 0 ? (
+                <button disabled className="w-full rounded-full py-3 text-sm font-medium bg-slate-200 text-slate-500 cursor-not-allowed">
+                  Add {kitesShort} more kites to checkout
+                </button>
+              ) : !AUTH_ENABLED || isLoggedIn ? (
                 <Link to="/checkout" className="block text-center bg-primary text-primary-foreground rounded-full py-3 text-sm font-medium hover:bg-primary/90">
                   Proceed to Checkout
                 </Link>

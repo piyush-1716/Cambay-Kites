@@ -1,15 +1,13 @@
 /**
  * Pack pricing, shared by the backend (authoritative order total) and the frontend (display).
- * A "pack" product: `price` buys `min_wholesale_qty` pcs in one courier box, delivery included.
- * Each +5 pcs adds `step_price` (kites only); each extra box of `box_qty` pcs adds `box_charge`.
+ * A "pack" product: `price` buys `min_wholesale_qty` kites (kites only); each +5 kites adds `step_price`.
+ * Delivery & packing is one flat charge per order (store_settings.delivery_charge), not part of a line.
  * Products without min_wholesale_qty + step_price are plain: price × qty.
  */
 export const PACK_STEP = 5;
 export const MAX_PCS = 5000; // sanity limit per order line
 
 export const isPack = (p) => p.min_wholesale_qty > 0 && p.step_price != null;
-
-export const boxCount = (p, pcs) => (p.box_qty > 0 ? Math.ceil(pcs / p.box_qty) : 1);
 
 /** Nearest valid qty at or above n: MOQ, MOQ+5, MOQ+10 … up to MAX_PCS. Plain products: n (min 1). */
 export function snapQty(p, n) {
@@ -26,7 +24,8 @@ export const isValidQty = (p, qty) => Number.isInteger(qty) && snapQty(p, qty) =
 export function linePrice(p, qty) {
   const price = Number(p.price);
   if (!isPack(p)) return price * qty;
-  const moq = p.min_wholesale_qty;
-  const extraBoxes = boxCount(p, qty) - boxCount(p, moq);
-  return price + ((qty - moq) / PACK_STEP) * Number(p.step_price) + extraBoxes * Number(p.box_charge ?? 0);
+  return price + ((qty - p.min_wholesale_qty) / PACK_STEP) * Number(p.step_price);
 }
+
+/** Kites in an order: pack lines only (manja, firki… don't count toward the order minimum). */
+export const orderKites = (lines) => lines.reduce((n, { product, qty }) => n + (product && isPack(product) ? qty : 0), 0);

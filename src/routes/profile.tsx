@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, CONTACT_PHONE } from "@/config";
+import { useSettings } from "@/lib/settings";
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import DOMPurify from "dompurify";
@@ -194,6 +194,7 @@ const STATUS_STEPS: OrderStatus[] = ["pending", "confirmed", "processing", "ship
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 function ProfilePage() {
+  const { phone: CONTACT_PHONE, email: CONTACT_EMAIL, whatsapp: WHATSAPP_NUMBER } = useSettings();
   const { user, isLoggedIn, logout, showLoginModal } = useAuth();
   const navigate = useNavigate();
 
@@ -604,8 +605,8 @@ function ProfilePage() {
                                 <span>₹{order.subtotal.toLocaleString()}</span>
                               </div>
                               <div className="flex justify-between text-xs">
-                                <span>Delivery</span>
-                                <span className="text-green-600 font-semibold">Free</span>
+                                <span>Delivery & packing</span>
+                                <span className="font-semibold">{order.shipping ? `₹${order.shipping.toLocaleString()}` : "Free"}</span>
                               </div>
                               <div className="flex justify-between font-semibold pt-2 border-t border-border text-sm">
                                 <span>Total</span>
@@ -649,7 +650,7 @@ function ProfilePage() {
             <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary underline">{CONTACT_EMAIL}</a>{" "}
             or WhatsApp{" "}
             <a
-              href={`https://wa.me/91${CONTACT_PHONE}`}
+              href={`https://wa.me/${WHATSAPP_NUMBER}`}
               className="text-primary underline"
               target="_blank"
               rel="noopener noreferrer"

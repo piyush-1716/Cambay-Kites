@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL } from "@/config";
+import { useSettings } from "@/lib/settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageBanner } from "@/components/PageBanner";
 import { StaticPageLayout } from "@/components/site/StaticPageLayout";
@@ -23,6 +23,7 @@ export const Route = createFileRoute("/privacy-policy")({
 });
 
 function PrivacyPage() {
+  const { email: CONTACT_EMAIL } = useSettings();
   return (
     <StaticPageLayout>
       <PageBanner title="Privacy Policy" crumb="Privacy Policy" />
@@ -68,7 +69,8 @@ function PrivacyPage() {
           analyse our web page flow, measure promotional effectiveness, and promote trust and
           safety. Most cookies are &quot;session cookies&quot;, automatically deleted at the end of a session.
           You are free to decline cookies if your browser permits, though some features may not be
-          available.
+          available. We also use the Meta Pixel, which uses cookies to share your visits and purchases
+          on this site with Meta (Facebook and Instagram) so we can measure and show relevant ads.
         </p>
         <h2>Sharing of Personal Information</h2>
         <p>

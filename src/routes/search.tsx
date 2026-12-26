@@ -7,8 +7,7 @@ import { normaliseProductForSearch, type SearchResult } from "@/lib/search";
 import { useCart } from "@/lib/cart";
 import { PackNote } from "@/components/site/PackNote";
 import { cardTitle } from "@/lib/products";
-import { useWishlist } from "@/lib/wishlist";
-import { Search, ShoppingBag, Heart, SlidersHorizontal } from "lucide-react";
+import { Search, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { z } from "zod";
 import { noindex } from "@/lib/seo";
 
@@ -42,8 +41,6 @@ function sortResults(results: SearchResult[], sort: SortKey): SearchResult[] {
 
 function ProductCard({ p }: { p: SearchResult }) {
   const { add } = useCart();
-  const { toggle, has } = useWishlist();
-  const wished = has(p.slug);
   const discount = p.old ? Math.round(((p.old - p.price) / p.old) * 100) : 0;
 
   return (
@@ -64,13 +61,6 @@ function ProductCard({ p }: { p: SearchResult }) {
               {discount}% OFF
             </span>
           )}
-          <button
-            onClick={(e) => { e.preventDefault(); toggle(p.slug); }}
-            aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
-            className="absolute top-2 left-2 p-1.5 rounded-full bg-background/80 backdrop-blur-sm hover:scale-110 transition-transform"
-          >
-            <Heart className={`h-4 w-4 transition-colors ${wished ? "fill-red-500 text-red-500" : "text-muted-foreground"}`} />
-          </button>
         </div>
         <div className="p-3 sm:p-4">
           <h3 title={p.name} className="text-xs sm:text-sm font-medium font-sans leading-snug line-clamp-2 min-h-[2lh]">{cardTitle(p.name)}</h3>

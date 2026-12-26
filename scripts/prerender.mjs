@@ -22,7 +22,7 @@ const ROOT = path.resolve(__dirname, "..");
 const DIST = path.resolve(ROOT, "dist");
 const SITE_URL = "https://www.khambhatikites.shop";
 const DEFAULT_DESC =
-  "Buy handcrafted kites, tournament-grade pure cotton Manja & wooden firkis from Khambhat, Gujarat. Free delivery across India.";
+  "Buy handcrafted kites, tournament-grade pure cotton Manja & wooden firkis from Khambhat, Gujarat. Delivered all over India.";
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -136,7 +136,7 @@ const STATIC_ROUTES = [
   {
     path: "/shipping-policy",
     title: "Shipping & Damage-Proof Packaging Policy — Khambhati Kites",
-    description: "Free delivery across India with rigid hardboard kite carton packaging.",
+    description: "Flat delivery & packing charge, anywhere in India, with rigid hardboard kite carton packaging.",
   },
   {
     path: "/returns-refund-policy",

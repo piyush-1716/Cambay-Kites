@@ -58,8 +58,8 @@
   --color-peach: var(--peach);
   --color-peach-foreground: var(--peach-foreground);
   --color-gold: var(--gold);
-  --font-display: "Fraunces", "DM Sans", sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", "DM Sans", "Hind Vadodara", sans-serif; /* Hind Vadodara: Gujarati letters */
+  --font-sans: "DM Sans", "Hind Vadodara", system-ui, -apple-system, sans-serif;
 }
 
 :root {

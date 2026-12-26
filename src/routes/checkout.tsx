@@ -1,9 +1,11 @@
-import { CONTACT_EMAIL, CONTACT_PHONE } from "@/config";
+import { useSettings } from "@/lib/settings";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useCart } from "@/lib/cart";
+import { OrderProgress } from "@/components/site/OrderProgress";
 import { isPack, linePrice } from "@/lib/packPrice";
+import { trackPixel } from "@/lib/pixel";
 import { supabase } from "@/lib/supabase";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -186,7 +188,8 @@ function Field({
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 function CheckoutPage() {
-  const { items, subtotal, clear, getProduct, isLoading } = useCart();
+  const { email: CONTACT_EMAIL } = useSettings();
+  const { items, subtotal, kites, kitesShort, deliveryCharge, total, clear, getProduct, isLoading } = useCart();
   const navigate = useNavigate();
   const { retry, resume } = Route.useSearch();
   const razorpayReady = useRazorpayScript();
@@ -197,7 +200,14 @@ function CheckoutPage() {
   // Razorpay order ID returned by /api/create-order (server-generated)
   const rzpOrderIdRef = useRef<string | null>(null);
 
-  const total = subtotal; // Free delivery
+  // Ad tracking: report the checkout once, when the cart has loaded.
+  const productIds = items.flatMap((i) => getProduct(i.slug)?.id ?? []);
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (isLoading || !productIds.length || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    trackPixel("InitiateCheckout", total, productIds);
+  }, [isLoading, productIds, total]);
 
   const {
     register,
@@ -275,6 +285,7 @@ function CheckoutPage() {
       // The backend apiVerifyPayment endpoint now handles marking the payment attempt
       // as success and the order as confirmed securely.
 
+      trackPixel("Purchase", total, productIds, `order_${orderId}`);
       clear(); // paid and verified — empty the cart so it can't be re-ordered by accident
 
       // ── Step 2: Send Confirmation Email via Supabase Edge Function ────────
@@ -432,6 +443,10 @@ function CheckoutPage() {
       toast.error("Your cart is empty.");
       return;
     }
+    if (kitesShort > 0) {
+      toast.error(`Add ${kitesShort} more kites to reach the minimum order.`);
+      return;
+    }
 
     setPlacing(true);
     setPaymentAttemptError(null);
@@ -465,7 +480,7 @@ function CheckoutPage() {
           };
         }),
         subtotal,
-        shipping: 0,
+        shipping: deliveryCharge, // display only — the server adds its own saved charge
         total,
       });
 
@@ -560,7 +575,8 @@ function CheckoutPage() {
 
           {items.length === 0 ? (
             <div className="text-center py-16 border border-border rounded-xl bg-card">
-              <p className="mb-4 text-muted-foreground">Your cart is empty.</p>
+              <p className="text-lg font-semibold mb-1"><span lang="gu">તમારી ફિરકી ખાલી છે!</span></p>
+              <p className="mb-4 text-muted-foreground">Your firki is empty — go pick some patang 🪁</p>
               <Link
                 to="/"
                 className="inline-flex bg-primary text-primary-foreground rounded-full px-6 py-3 text-sm font-medium hover:bg-primary/90 transition-colors"
@@ -574,6 +590,17 @@ function CheckoutPage() {
                 ? "Loading your order…"
                 : "We couldn’t verify your cart. Please refresh the page to try again."}
             </p>
+          ) : kitesShort > 0 ? (
+            <div className="max-w-md mx-auto text-center py-12 space-y-5">
+              <OrderProgress className="text-left" />
+              <Link
+                to="/"
+                hash="kites"
+                className="inline-flex bg-primary text-primary-foreground rounded-full px-6 py-3 text-sm font-medium hover:bg-primary/90 transition-colors"
+              >
+                Add more kites
+              </Link>
+            </div>
           ) : (
             <form onSubmit={handleSubmit(onSubmit)} className="grid lg:grid-cols-3 gap-8">
               {/* ── Left: Billing details ───────────────────────────────────── */}
@@ -732,12 +759,12 @@ function CheckoutPage() {
                 {/* Totals */}
                 <div className="border-t border-border pt-4 space-y-2 text-sm">
                   <div className="flex justify-between text-muted-foreground">
-                    <span>Subtotal</span>
+                    <span>{kites ? `Kites (${kites})` : "Subtotal"}</span>
                     <span>₹{subtotal.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-muted-foreground">
-                    <span>Delivery</span>
-                    <span className="text-green-600 font-semibold">Free 🎉</span>
+                    <span>Delivery & packing</span>
+                    <span>₹{deliveryCharge.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between font-semibold text-base pt-2 border-t border-border">
                     <span>Total</span>
@@ -769,7 +796,7 @@ function CheckoutPage() {
                 {/* Trust badges */}
                 <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground pt-1">
                   <span className="flex items-center gap-1">
-                    <Truck className="h-3 w-3" /> Free delivery
+                    <Truck className="h-3 w-3" /> All-India delivery
                   </span>
                   <span className="flex items-center gap-1">
                     <ShieldCheck className="h-3 w-3" /> Secure payment

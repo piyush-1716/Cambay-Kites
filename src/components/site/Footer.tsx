@@ -1,8 +1,9 @@
-import { CONTACT_EMAIL, CONTACT_PHONE, WHATSAPP_NUMBER } from "@/config";
+import { useSettings } from "@/lib/settings";
 import { Link } from "@tanstack/react-router";
 import { Mail, Phone, MessageCircle, MapPin } from "lucide-react";
 
 export function Footer() {
+  const { phone: CONTACT_PHONE, email: CONTACT_EMAIL, whatsapp: WHATSAPP_NUMBER, address } = useSettings();
   return (
     <footer className="bg-[#2B1B17] text-slate-300 mt-16 border-t border-slate-800">
       <div className="max-w-7xl mx-auto px-4 lg:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr] gap-8 lg:gap-10">
@@ -24,7 +25,7 @@ export function Footer() {
           <div className="space-y-2 text-xs text-slate-300">
             <div className="flex items-start gap-2">
               <MapPin className="h-4 w-4 text-[#E8590C] shrink-0 mt-0.5" />
-              <span>Workshop: Chitari Bazaar, Khambhat, Anand District, Gujarat — 388620, India</span>
+              <span>{address}</span>
             </div>
             <div className="flex items-center gap-2">
               <Phone className="h-4 w-4 text-emerald-400 shrink-0" />
@@ -107,6 +108,9 @@ export function Footer() {
 
       {/* Copyright */}
       <div className="border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500">
+        <p className="mb-1.5 text-sm font-semibold text-orange-300">
+          <span lang="gu">ફરી પધારજો!</span> <span className="text-slate-400 font-normal">· Visit us again 🪁</span>
+        </p>
         <p>© {new Date().getFullYear()} Khambhati Kites. All rights reserved. Handcrafted with pride in Khambhat, Gujarat, India.</p>
       </div>
     </footer>

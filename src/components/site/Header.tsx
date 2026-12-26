@@ -1,13 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Search, ShoppingBag, Menu, Heart, X, Phone, Truck } from "lucide-react";
+import { Search, ShoppingBag, Menu, X, Phone, Truck } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useCart } from "@/lib/cart";
-import { useWishlist } from "@/lib/wishlist";
 import { useAuth } from "@/lib/auth";
 import { AUTH_ENABLED } from "@/config/features";
 import { supabase } from "@/lib/supabase";
 import { normaliseProductForSearch, type SearchResult } from "@/lib/search";
-import { CONTACT_PHONE, WHATSAPP_NUMBER } from "@/config";
+import { useSettings } from "@/lib/settings";
 import { FALLBACK_PRODUCTS } from "@/lib/products";
 
 const navItems = [
@@ -17,6 +16,7 @@ const navItems = [
 ];
 
 export function Header() {
+  const { phone: CONTACT_PHONE, whatsapp: WHATSAPP_NUMBER } = useSettings();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
@@ -26,7 +26,6 @@ export function Header() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const { count, subtotal, openSidebar } = useCart();
-  const { count: wishlistCount } = useWishlist();
   const { user, isLoggedIn, showLoginModal } = useAuth();
 
   // Debounced search with fallback
@@ -122,11 +121,15 @@ export function Header() {
       <div className="bg-[#2B1B17] text-slate-100 text-[12px] sm:text-[13px] py-1.5 px-4 font-normal tracking-wide">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 truncate">
-            <span className="font-semibold text-orange-300">🚚 Free delivery all over India</span>
+            <span lang="gu" className="font-semibold text-white">કેમ છો! 🙏</span>
+            <span className="text-slate-500">·</span>
+            <span className="font-semibold text-orange-300">🎨 Mix any designs in one order</span>
             <span className="text-slate-500 hidden sm:inline">·</span>
-            <span className="hidden sm:inline text-slate-200">📦 Damage-proof box packing</span>
+            <span className="hidden sm:inline text-slate-200">➕ Add 5 kites at a time</span>
             <span className="text-slate-500 hidden md:inline">·</span>
-            <span className="hidden md:inline text-slate-200">🪁 Straight from Khambhat</span>
+            <span className="hidden md:inline text-slate-200">📦 Safe box packing</span>
+            <span className="text-slate-500 hidden lg:inline">·</span>
+            <span className="hidden lg:inline text-slate-200">🚚 All-India delivery</span>
           </div>
           <div className="flex items-center gap-4 shrink-0 text-slate-300">
             <a
@@ -251,20 +254,6 @@ export function Header() {
             aria-label="Search"
           >
             <Search className="h-5 w-5" />
-          </Link>
-
-          {/* Wishlist */}
-          <Link
-            to="/wishlist"
-            className="relative p-2 text-slate-700 hover:text-[#E8590C] transition-colors hidden sm:flex items-center"
-            aria-label="Wishlist"
-          >
-            <Heart className="h-5 w-5" />
-            {wishlistCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center bg-[#E8590C] text-white">
-                {wishlistCount}
-              </span>
-            )}
           </Link>
 
           {/* User Account / Login — hidden while AUTH_ENABLED is false (config/features.ts) */}

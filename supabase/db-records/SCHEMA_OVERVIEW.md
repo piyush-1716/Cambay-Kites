@@ -6,7 +6,8 @@ Most complete scripts: `../../sql queries/cambay_kites_setup.sql` and `../../sql
 | Table | Purpose | Notes |
 |---|---|---|
 | `categories` | Product categories | has `available`, `home` (show on home) |
-| `products` | Catalogue | `slug`, `price`, `available`, `bestseller`; pack pricing: `min_wholesale_qty` (pcs in price), `step_price` (per 5 extra), `box_qty`, `box_charge` (added 2026-12-26) |
+| `products` | Catalogue | `slug`, `price`, `available`, `bestseller`; pack pricing: `min_wholesale_qty` (kites in price, min per design), `step_price` (per 5 extra kites); `box_qty`/`box_charge` dropped 2026-12-27 |
+| `store_settings` | One row (id = 1) edited in Admin → Settings | `delivery_charge` (flat, per order), `min_order_kites` (whole cart), `phone`, `whatsapp`, `email`, `address`; RLS on, backend-only; added 2026-12-27 |
 | `product_images` | Extra gallery images per product | |
 | `orders` | One row per order | billing fields, `subtotal/shipping/total`, `status`, `payment_*`; **`user_id` nullable → guest orders allowed** |
 | `order_items` | Line items | snapshot of title/price/qty/size |

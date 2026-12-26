@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, CONTACT_PHONE } from "@/config";
+import { useSettings } from "@/lib/settings";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import DOMPurify from "dompurify";
 import { Header } from "@/components/site/Header";
@@ -34,6 +34,7 @@ interface ConfirmData {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function OrderConfirmationPage() {
+  const { phone: CONTACT_PHONE, email: CONTACT_EMAIL, whatsapp: WHATSAPP_NUMBER } = useSettings();
   const { orderId: urlOrderId } = Route.useSearch();
   const [confirmData, setConfirmData] = useState<ConfirmData | null>(null);
 
@@ -82,9 +83,11 @@ function OrderConfirmationPage() {
             <CheckCircle2 className="h-10 w-10 text-white" />
           </div>
 
+          <p lang="gu" className="text-4xl font-bold text-[#E8590C] mb-1">આભાર!</p>
           <h1 className="text-3xl font-semibold mb-2">
             {firstName ? `Thank you, ${DOMPurify.sanitize(firstName)}! 🎉` : "Order Confirmed! 🎉"}
           </h1>
+          <p lang="gu" className="text-base font-semibold text-[#1B4F8C] mb-3">ઉત્તરાયણની શુભેચ્છાઓ 🪁</p>
           <p className="text-muted-foreground mb-8">
             Your order has been placed successfully. We'll send a confirmation to your email shortly and get started on
             preparing your order.
@@ -187,7 +190,7 @@ function OrderConfirmationPage() {
               </a>
               <span className="hidden sm:inline text-border">•</span>
               <a
-                href={`https://wa.me/91${CONTACT_PHONE}`}
+                href={`https://wa.me/${WHATSAPP_NUMBER}`}
                 className="text-primary hover:underline font-medium"
                 target="_blank"
                 rel="noopener noreferrer"

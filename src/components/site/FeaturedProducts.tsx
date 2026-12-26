@@ -1,14 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { productsQuery, cardTitle, type Product } from "@/lib/products";
+import { productsQuery, cardTitle, kiteSizeLabel, type Product } from "@/lib/products";
 import { useCart } from "@/lib/cart";
-import { useWishlist } from "@/lib/wishlist";
 import { PackNote } from "@/components/site/PackNote";
-import { Heart, ShoppingBag, Check } from "lucide-react";
+import { ShoppingBag, Check, Minus, Plus } from "lucide-react";
+import { isPack, linePrice, PACK_STEP } from "@/lib/packPrice";
 import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 
-const kiteSize = (p: Product) => p.kite_size?.match(/\d+/)?.[0];
 
 const SLIDE_MS = 3000;
 const RESUME_MS = 3000;
@@ -87,21 +86,20 @@ function ProductPhotos({ p }: { p: Product }) {
 }
 
 function ProductCard({ p }: { p: Product }) {
-  const { add } = useCart();
-  const { toggle, has } = useWishlist();
-  const [added, setAdded] = useState(false);
-  const wished = has(p.slug);
+  const { add, items, setQty, remove } = useCart();
   const discount = p.old ? Math.round(((p.old - p.price) / p.old) * 100) : 0;
-  const size = kiteSize(p);
+  const size = kiteSizeLabel(p.kite_size);
+  const inCart = items.find((i) => i.slug === p.slug && !i.size);
+  const step = isPack(p) ? PACK_STEP : 1;
+  const min = isPack(p) ? p.min_wholesale_qty! : 1;
 
-  const handleAddToCart = () => {
-    if (!add(p.slug)) return;
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1400);
-  };
+  // "−" at the minimum takes the design out of the cart again.
+  const decrease = () => (inCart!.qty - step < min ? remove(p.slug) : setQty(p.slug, inCart!.qty - step));
 
   return (
-    <div className="group bg-white rounded-2xl border border-slate-200 hover:border-orange-300 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden">
+    <div className={`group bg-white rounded-2xl border hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden ${
+      inCart ? "border-emerald-400 ring-2 ring-emerald-100" : "border-slate-200 hover:border-orange-300"
+    }`}>
       <Link to="/product/$slug" params={{ slug: p.slug }} className="block relative aspect-square overflow-hidden bg-slate-50">
         <ProductPhotos p={p} />
 
@@ -115,20 +113,11 @@ function ProductCard({ p }: { p: Product }) {
             </span>
           )}
         </div>
-
-        <button
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            toggle(p.slug);
-          }}
-          aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
-          className={`absolute top-2.5 right-2.5 p-1.5 rounded-full bg-white/90 shadow-sm hover:bg-white transition-all ${
-            wished ? "text-red-500" : "text-slate-400 hover:text-red-500"
-          }`}
-        >
-          <Heart className={`h-4 w-4 ${wished ? "fill-red-500 text-red-500" : ""}`} />
-        </button>
+        {inCart && (
+          <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white shadow-sm">
+            <Check className="h-3 w-3" /> In cart
+          </span>
+        )}
       </Link>
 
       <div className="p-3 sm:p-4 flex-1 flex flex-col gap-2">
@@ -149,14 +138,29 @@ function ProductCard({ p }: { p: Product }) {
           <PackNote p={p} className="mt-0.5" />
         </div>
 
-        <button
-          onClick={handleAddToCart}
-          className={`mt-1 w-full py-2.5 rounded-full text-sm font-bold transition-all flex items-center justify-center gap-2 ${
-            added ? "bg-emerald-600 text-white" : "bg-[#1B4F8C] hover:bg-[#153F72] text-white"
-          }`}
-        >
-          {added ? <><Check className="h-4 w-4" /> Added</> : <><ShoppingBag className="h-4 w-4" /> Add to cart</>}
-        </button>
+        {inCart ? (
+          <div className="mt-1 space-y-1">
+            <div className="flex items-center justify-between rounded-full border-2 border-[#1B4F8C] overflow-hidden">
+              <button onClick={decrease} className="px-3.5 py-2 text-[#1B4F8C] hover:bg-sky-50" aria-label={`Fewer ${p.name}`}>
+                <Minus className="h-4 w-4" />
+              </button>
+              <span className="text-sm font-bold text-[#2B1B17]">
+                {inCart.qty}{isPack(p) && " kites"}
+              </span>
+              <button onClick={() => setQty(p.slug, inCart.qty + step)} className="px-3.5 py-2 text-[#1B4F8C] hover:bg-sky-50" aria-label={`More ${p.name}`}>
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="text-center text-xs font-semibold text-emerald-700">✓ In cart · ₹{linePrice(p, inCart.qty).toLocaleString()}</p>
+          </div>
+        ) : (
+          <button
+            onClick={() => add(p.slug)}
+            className="mt-1 w-full py-2.5 rounded-full text-sm font-bold transition-all flex items-center justify-center gap-2 bg-[#1B4F8C] hover:bg-[#153F72] text-white"
+          >
+            <ShoppingBag className="h-4 w-4" /> Add to cart
+          </button>
+        )}
       </div>
     </div>
   );
@@ -165,8 +169,8 @@ function ProductCard({ p }: { p: Product }) {
 // shortcut: every matching product is shown on its shelf; add a cap here if the catalogue grows to dozens per category.
 const SHELVES = [
   {
-    title: "Kite packs 🪁",
-    desc: "Handmade in Khambhat · Packed safely · Delivered free",
+    title: "Kites · પતંગ",
+    desc: "Handmade in Khambhat · Mix any designs in one order",
     slug: "kites",
     linkText: "View all kites →",
     match: (p: Product) => p.categorySlug === "kites" || !!p.kite_size || !!p.is_combo,

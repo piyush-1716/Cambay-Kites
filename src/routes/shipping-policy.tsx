@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageBanner } from "@/components/PageBanner";
 import { StaticPageLayout } from "@/components/site/StaticPageLayout";
 import { canonical, og, twitter } from "@/lib/seo";
+import { useSettings } from "@/lib/settings";
 
 const TITLE = "Shipping Policy — Khambhati Kites";
 const DESC = "Khambhati Kites shipping policy: nationwide and global delivery via reputed courier services, shipped within 3-7 working days.";
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/shipping-policy")({
 });
 
 function ShippingPage() {
+  const { delivery_charge } = useSettings();
   return (
     <StaticPageLayout>
       <PageBanner title="Shipping Policy" crumb="Shipping Policy" />
@@ -29,7 +31,10 @@ function ShippingPage() {
           Khambhati Kites sends all packages via reputed courier services such as Fedex, Delhivery, Blue
           Dart, First Flight, India Post etc.
         </p>
-        <p>Shipping charges would be applicable depending upon the location the order has been placed from.</p>
+        <p>
+          A flat delivery & packing charge of ₹{delivery_charge.toLocaleString()} is added once per order, anywhere in India —
+          however many kites or designs you order.
+        </p>
         <p>Once an order is placed, the product would be shipped within 3-7 working days.</p>
       </article>
     </StaticPageLayout>

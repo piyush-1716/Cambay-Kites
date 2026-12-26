@@ -6,7 +6,8 @@
  */
 
 import { supabase } from "../lib/supabase.js";
-import { isPack, isValidQty, linePrice, MAX_PCS } from "../lib/packPrice.js";
+import { isPack, isValidQty, linePrice, orderKites, MAX_PCS } from "../lib/packPrice.js";
+import { loadSettings } from "./settings.controller.js";
 
 // ── Create order + order items ─────────────────────────────────────────────────
 
@@ -17,7 +18,9 @@ import { isPack, isValidQty, linePrice, MAX_PCS } from "../lib/packPrice.js";
 export async function createOrder(req, res, next) {
   try {
     const { userId, billing, items, subtotal, total } = req.body;
-    const shipping = 0; // free delivery — server-authoritative, never trust client value
+    // Delivery & packing charge and order minimum come from Admin → Settings — never trust client values.
+    const { delivery_charge, min_order_kites } = await loadSettings();
+    const shipping = Number(delivery_charge);
 
     console.log(`[orders] Creating order for user_id=${userId}, total=₹${total}`);
 
@@ -39,7 +42,7 @@ export async function createOrder(req, res, next) {
     const productIds = items.map((item) => item.productId).filter(Boolean);
     const { data: dbProducts, error: productsError } = await supabase
       .from("products")
-      .select("id, price, min_wholesale_qty, step_price, box_qty, box_charge")
+      .select("id, price, min_wholesale_qty, step_price")
       .in("id", productIds);
 
     if (productsError) {
@@ -51,6 +54,11 @@ export async function createOrder(req, res, next) {
       if (dbProduct && (isPack(dbProduct) ? !isValidQty(dbProduct, item.qty) : item.qty > 50)) {
         return res.status(400).json({ error: `Invalid quantity for item ${item.slug ?? item.productId}` });
       }
+    }
+
+    const kites = orderKites(items.map((item) => ({ product: dbProducts.find((p) => p.id === item.productId), qty: item.qty })));
+    if (kites > 0 && kites < min_order_kites) {
+      return res.status(400).json({ error: `Minimum order is ${min_order_kites} kites (you have ${kites}). Mix any designs to reach it.` });
     }
 
     let serverSubtotal = 0;

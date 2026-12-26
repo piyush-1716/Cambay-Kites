@@ -11,8 +11,7 @@ import {
 } from "@/lib/products";
 import { useCart } from "@/lib/cart";
 import { PackNote } from "@/components/site/PackNote";
-import { useWishlist } from "@/lib/wishlist";
-import { ChevronRight, SlidersHorizontal, ShoppingBag, Heart, X } from "lucide-react";
+import { ChevronRight, SlidersHorizontal, ShoppingBag, X } from "lucide-react";
 import { useState } from "react";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { canonical, og, twitter, breadcrumbSchema, collectionPageSchema } from "@/lib/seo";
@@ -66,7 +65,6 @@ function CategoryPage() {
   const [sort, setSort] = useState("popularity");
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
   const { add } = useCart();
-  const { toggle, has } = useWishlist();
 
   const sorted = [...products].sort((a, b) => {
     if (sort === "price-asc")  return a.price - b.price;
@@ -154,7 +152,6 @@ function CategoryPage() {
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
                 {sorted.map((p) => {
-                  const wished = has(p.slug);
                   const discount = p.old ? Math.round(((p.old - p.price) / p.old) * 100) : 0;
                   return (
                     <div
@@ -182,13 +179,6 @@ function CategoryPage() {
                               {discount}% OFF
                             </span>
                           )}
-                          <button
-                            onClick={(e) => { e.preventDefault(); toggle(p.slug); }}
-                            aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
-                            className={`absolute bottom-2 right-2 p-1.5 rounded-full bg-background/80 backdrop-blur-sm opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all hover:scale-110 ${wished ? "opacity-100 sm:opacity-100" : ""}`}
-                          >
-                            <Heart className={`h-4 w-4 transition-colors ${wished ? "fill-red-500 text-red-500" : "text-muted-foreground"}`} />
-                          </button>
                         </div>
                         <div className="p-3 sm:p-4">
                           <h3 title={p.name} className="text-xs sm:text-sm font-medium font-sans leading-snug line-clamp-2 min-h-[2lh]">{cardTitle(p.name)}</h3>

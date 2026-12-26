@@ -20,6 +20,7 @@ import contactRoutes from "./routes/contact.routes.js";
 import sitemapRoutes from "./routes/sitemap.routes.js";
 import reviewRoutes from "./routes/reviews.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import settingsRoutes from "./routes/settings.routes.js";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -40,6 +41,7 @@ app.use("/api/contact", contactRoutes);
 app.use("/api/sitemap", sitemapRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/settings", settingsRoutes);
 
 // ─── Health check ─────────────────────────────────────────────────────────────
 

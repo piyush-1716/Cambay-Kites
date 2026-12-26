@@ -2,7 +2,9 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { productsQuery, type Product } from "./products";
-import { isPack, linePrice, snapQty } from "./packPrice";
+import { isPack, linePrice, orderKites, snapQty } from "./packPrice";
+import { useSettings } from "./settings";
+import { trackPixel } from "./pixel";
 
 export type CartItem = { slug: string; qty: number; size?: string };
 
@@ -13,7 +15,15 @@ type CartCtx = {
   setQty: (slug: string, qty: number, size?: string) => void;
   clear: () => void;
   count: number;
+  /** Kites only, before delivery. */
   subtotal: number;
+  /** Kites in the cart across all designs, and how many more are needed for the order minimum (0 = ok). */
+  kites: number;
+  minKites: number;
+  kitesShort: number;
+  /** Flat delivery & packing charge (Admin → Settings); the server adds the same amount. */
+  deliveryCharge: number;
+  total: number;
   isLoading: boolean;
   getProduct: (slug: string) => Product | undefined;
   // NEW: Sidebar management
@@ -111,7 +121,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return [...prev, { slug, qty: snapQty(product, qty), size }];
     });
 
-    toast.success(`${product.name} added to cart`);
+    trackPixel("AddToCart", linePrice(product, snapQty(product, qty)), [product.id]);
+    toast.success(`લપેટ! 🪁 ${product.name} added to cart`);
     setSidebarOpen(openSidebar);
     return true;
   };
@@ -144,6 +155,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const p = getProduct(i.slug);
     return s + (p ? linePrice(p, i.qty) : 0);
   }, 0);
+  const { delivery_charge: deliveryCharge, min_order_kites: minKites } = useSettings();
+  const kites = orderKites(items.map((i) => ({ product: getProduct(i.slug), qty: i.qty })));
+  // Same rule as the server: the minimum only applies once the cart has kites.
+  const kitesShort = kites > 0 ? Math.max(0, minKites - kites) : 0;
+  const total = items.length ? subtotal + deliveryCharge : 0;
 
   return (
     <Ctx.Provider value={{
@@ -154,6 +170,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       clear,
       count,
       subtotal,
+      kites,
+      minKites,
+      kitesShort,
+      deliveryCharge,
+      total,
       isLoading: isPending,
       getProduct,
       sidebarOpen,

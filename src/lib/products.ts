@@ -81,8 +81,6 @@ export type Product = {
   is_combo?: boolean;
   min_wholesale_qty?: number | null;
   step_price?: number | null; // pack pricing, see lib/packPrice
-  box_qty?: number | null;
-  box_charge?: number | null;
 };
 
 export type Category = {
@@ -599,4 +597,11 @@ export function cardTitle(name: string) {
     .replace(/\s{2,}/g, " ")
     .trim();
   return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/** Kite sizes are inches: "27", "27 inch", "27 Inch" → "27 inch". Anything else (e.g. "Pauni (0.75 Tawa)") as entered. */
+export function kiteSizeLabel(size?: string | null) {
+  if (!size?.trim()) return null;
+  const n = size.trim().replace(/\s*(inch(es)?|in|"|″)\.?$/i, "");
+  return /^\d+(\.\d+)?$/.test(n) ? `${n} inch` : size.trim();
 }

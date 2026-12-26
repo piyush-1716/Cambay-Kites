@@ -89,8 +89,6 @@ export type ApiProduct = {
   is_combo?: boolean;
   min_wholesale_qty?: number | null;
   step_price?: number | null; // pack pricing, see lib/packPrice
-  box_qty?: number | null;
-  box_charge?: number | null;
 };
 
 export type ApiCategory = {
@@ -173,6 +171,21 @@ export async function fetchProductById(id: number) {
 export async function fetchProductsByCategory(categorySlug: string) {
   console.log(`[api/products] Fetching products for category: ${categorySlug}`);
   return apiFetch<ApiProduct[]>(`/api/products/category/${encodeURIComponent(categorySlug)}`);
+}
+
+// ─── Store settings (Admin → Settings) ────────────────────────────────────────
+
+export type ApiSettings = {
+  delivery_charge: number;
+  min_order_kites: number;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  address: string;
+};
+
+export async function fetchSettings() {
+  return apiFetch<ApiSettings>("/api/settings");
 }
 
 // ─── Categories ───────────────────────────────────────────────────────────────

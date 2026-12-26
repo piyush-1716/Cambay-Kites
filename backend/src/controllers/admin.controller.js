@@ -12,7 +12,7 @@ const ORDER_STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancell
 const PRODUCT_FIELDS = [
   "title", "slug", "description", "price", "old_price", "image_url", "category_id",
   "available", "bestseller", "kite_size", "kite_type", "manja_cord", "is_combo", "min_wholesale_qty",
-  "step_price", "box_qty", "box_charge",
+  "step_price",
 ];
 
 const slugify = (s) => s.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-");
@@ -25,6 +25,8 @@ function pickProduct(body, { partial }) {
     out.slug = out.slug || slugify(out.title);
   }
   if (out.price !== undefined && !(Number(out.price) >= 0)) return { error: "price must be a number >= 0" };
+  // Sizes are always inches: store "27", not "27 inch".
+  if (typeof out.kite_size === "string") out.kite_size = out.kite_size.trim().replace(/\s*(inch(es)?|in|"|″)\.?$/i, "") || null;
   return { data: out };
 }
 

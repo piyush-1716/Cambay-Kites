@@ -1,6 +1,6 @@
 /** Admin API calls. Every request carries the admin's Supabase JWT; the backend enforces the role. */
 import { supabase } from "@/lib/supabase";
-import type { ApiProduct, ApiReview } from "./api";
+import type { ApiProduct, ApiReview, ApiSettings } from "./api";
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:3001";
 
@@ -41,6 +41,7 @@ export const adminApi = {
     id ? call<{ review: AdminReview }>(`/reviews/${id}`, "PATCH", r) : call<{ review: AdminReview }>("/reviews", "POST", r),
   reorderReviews: (ids: number[]) => call<{ success: boolean }>("/reviews/order", "PUT", { ids }),
   deleteReview: (id: number) => call<{ success: boolean }>(`/reviews/${id}`, "DELETE"),
+  saveSettings: (s: ApiSettings) => call<ApiSettings>("/settings", "PUT", s),
 
   /** Uploads via a backend-signed URL and returns the storage path to save as image_url. */
   async uploadImage(file: File): Promise<string> {

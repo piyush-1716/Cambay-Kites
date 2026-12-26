@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { adminApi, productImages, type AdminProduct, type AdminOrder, type AdminReview } from "@/services/adminApi";
-import { fetchAllCategories, type ApiCategory } from "@/services/api";
+import { fetchAllCategories, fetchSettings, type ApiCategory, type ApiSettings } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,7 +32,7 @@ const isAdmin = (s: Session | null) => s?.user.app_metadata?.role === "admin";
 function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
-  const [tab, setTab] = useState<"products" | "orders" | "reviews">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "reviews" | "settings">("products");
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
@@ -47,12 +47,12 @@ function AdminPage() {
     <div className="min-h-screen bg-background">
       <header className="border-b px-4 py-3 flex items-center gap-4">
         <h1 className="font-semibold">Khambhati Kites Admin</h1>
-        {(["products", "orders", "reviews"] as const).map((t) => (
+        {(["products", "orders", "reviews", "settings"] as const).map((t) => (
           <Button key={t} size="sm" variant={tab === t ? "default" : "ghost"} onClick={() => setTab(t)} className="capitalize">{t}</Button>
         ))}
         <Button size="sm" variant="outline" className="ml-auto" onClick={() => supabase.auth.signOut()}>Sign out</Button>
       </header>
-      <main className="max-w-7xl mx-auto p-4">{tab === "products" ? <Products /> : tab === "orders" ? <Orders /> : <Reviews />}</main>
+      <main className="max-w-7xl mx-auto p-4">{tab === "products" ? <Products /> : tab === "orders" ? <Orders /> : tab === "reviews" ? <Reviews /> : <Settings />}</main>
     </div>
   );
 }
@@ -90,7 +90,7 @@ type Form = Record<string, string | boolean>;
 type Editing = { id: number | null; form: Form; images: string[] };
 const EMPTY: Form = {
   title: "", slug: "", description: "", price: "", old_price: "", image_url: "", category_id: "",
-  kite_size: "", kite_type: "", manja_cord: "", min_wholesale_qty: "", step_price: "", box_qty: "", box_charge: "", available: true, bestseller: false, is_combo: false,
+  kite_size: "", kite_type: "", manja_cord: "", min_wholesale_qty: "", step_price: "", available: true, bestseller: false, is_combo: false,
 };
 
 function Products() {
@@ -129,7 +129,7 @@ function Products() {
       const { form: f, images } = editing;
       if (!images.length) { toast.error("Add at least one image"); setBusy(false); return; }
       const num = (v: string | boolean) => (v === "" ? null : Number(v));
-      await adminApi.saveProduct(editing.id, { ...f, images, price: num(f.price), old_price: num(f.old_price), category_id: num(f.category_id), min_wholesale_qty: num(f.min_wholesale_qty), step_price: num(f.step_price), box_qty: num(f.box_qty), box_charge: num(f.box_charge) });
+      await adminApi.saveProduct(editing.id, { ...f, images, price: num(f.price), old_price: num(f.old_price), category_id: num(f.category_id), min_wholesale_qty: num(f.min_wholesale_qty), step_price: num(f.step_price) });
       toast.success("Saved");
       setEditing(null);
       load();
@@ -176,9 +176,9 @@ function Products() {
           <DialogHeader><DialogTitle>{editing?.id ? "Edit product" : "New product"}</DialogTitle></DialogHeader>
           {f && (
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {([["title", "Title *"], ["slug", "Slug (auto if empty)"], ["price", "Price *"], ["old_price", "Old price"],
-                ["kite_size", "Kite size"], ["kite_type", "Kite type"], ["manja_cord", "Manja cord"], ["min_wholesale_qty", "Pieces in base price (MOQ)"],
-                ["step_price", "Price per extra 5 kites"], ["box_qty", "Kites per courier box"], ["box_charge", "Charge per extra box"]] as const).map(([k, label]) => (
+              {([["title", "Title *"], ["slug", "Slug (auto if empty)"], ["price", "Price * (kites only, for the min kites)"], ["old_price", "Old price"],
+                ["kite_size", "Kite size (inches, number only, e.g. 27)"], ["kite_type", "Kite type"], ["manja_cord", "Manja cord"], ["min_wholesale_qty", "Min kites per design (e.g. 20)"],
+                ["step_price", "Price per extra 5 kites"]] as const).map(([k, label]) => (
                 <div key={k} className={k === "title" ? "col-span-full" : ""}>
                   <Label>{label}</Label>
                   <Input value={String(f[k])} onChange={(e) => set(k, e.target.value)} />
@@ -275,6 +275,58 @@ function Orders() {
           )}
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+// ─── Settings ─────────────────────────────────────────────────────────────────
+// Shown live on the shop (header, footer, contact page, cart…); the order total uses the same values.
+
+const SETTINGS_FIELDS: Array<[keyof ApiSettings, string, string]> = [
+  ["whatsapp", "WhatsApp number (with country code, digits only)", "919724617640"],
+  ["phone", "Phone (10 digits)", "9724617640"],
+  ["email", "Email", "info@khambhatikites.shop"],
+  ["address", "Address", "Workshop: …, Khambhat, Gujarat"],
+  ["delivery_charge", "Delivery & packing charge per order (₹)", "200"],
+  ["min_order_kites", "Minimum kites per order (all designs together)", "100"],
+];
+
+function Settings() {
+  const [form, setForm] = useState<ApiSettings | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    fetchSettings().then(({ data, error }) => (data ? setForm(data) : toast.error(error ?? "Could not load settings")));
+  }, []);
+
+  const save = async () => {
+    if (!form) return;
+    setBusy(true);
+    try {
+      setForm(await adminApi.saveSettings({ ...form, delivery_charge: Number(form.delivery_charge), min_order_kites: Number(form.min_order_kites) }));
+      toast.success("Saved — visitors see it on their next page load");
+    } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
+  };
+
+  if (!form) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  return (
+    <div className="max-w-xl space-y-4">
+      {SETTINGS_FIELDS.map(([k, label, placeholder]) => (
+        <div key={k}>
+          <Label>{label}</Label>
+          {k === "address" ? (
+            <Textarea value={String(form[k])} placeholder={placeholder} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+          ) : (
+            <Input
+              value={String(form[k])}
+              placeholder={placeholder}
+              inputMode={k === "email" ? "email" : "numeric"}
+              onChange={(e) => setForm({ ...form, [k]: e.target.value })}
+            />
+          )}
+        </div>
+      ))}
+      <Button onClick={save} disabled={busy}>{busy ? "Saving…" : "Save settings"}</Button>
     </div>
   );
 }

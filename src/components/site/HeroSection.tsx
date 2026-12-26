@@ -57,24 +57,24 @@ function Countdown() {
   if (status.festival) {
     return (
       <div className="inline-flex items-center gap-2 rounded-full bg-white/80 backdrop-blur px-4 py-2 text-sm font-bold text-[#C2410C] shadow-sm">
-        🎉 Happy Uttarayan! Kai Po Che!
+        🎉 Happy Uttarayan! <span lang="gu">ઉત્તરાયણની શુભેચ્છાઓ</span>
       </div>
     );
   }
   const units = [
-    [status.d, "days"],
-    [status.h, "hrs"],
-    [status.m, "min"],
-    [status.s, "sec"],
+    [status.d, "દિવસ"],
+    [status.h, "કલાક"],
+    [status.m, "મિનિટ"],
+    [status.s, "સેકન્ડ"],
   ] as const;
   return (
     <div className="inline-flex flex-wrap items-center gap-3 rounded-2xl bg-white/75 backdrop-blur px-4 py-2.5 shadow-sm">
-      <span className="text-sm font-bold text-[#2B1B17]">☀️ Uttarayan in</span>
+      <span className="text-sm font-bold text-[#2B1B17]">☀️ <span lang="gu">ઉત્તરાયણ</span> in</span>
       <div className="flex gap-1.5" role="timer" aria-label={`${status.d} days to Uttarayan`}>
         {units.map(([n, label]) => (
           <span key={label} className="min-w-[3rem] rounded-lg bg-[#2B1B17] px-2 py-1 text-center text-white leading-none">
             <span className="block text-base sm:text-lg font-bold tabular-nums">{String(n).padStart(2, "0")}</span>
-            <span className="block text-[9px] uppercase tracking-wider text-orange-300">{label}</span>
+            <span lang="gu" className="block text-[10px] text-orange-300">{label}</span>
           </span>
         ))}
       </div>
@@ -128,6 +128,7 @@ export function HeroSection() {
             <span className="block text-6xl sm:text-7xl lg:text-8xl font-extrabold tracking-tight leading-[0.9]">
               Kai Po <span className="text-[#E8590C]">Che!</span>
             </span>
+            <span lang="gu" className="block mt-2 text-3xl sm:text-4xl font-bold text-[#E8590C]">કાઈ પો છે!</span>
             <span className="block mt-4 text-xl sm:text-2xl font-semibold leading-snug">
               Real Khambhat kites, delivered to your terrace.
             </span>
@@ -137,8 +138,8 @@ export function HeroSection() {
 
           {from !== null && (
             <p className="text-base sm:text-lg text-[#2B1B17]/80">
-              Packs of {packSize} handmade kites from{" "}
-              <span className="font-bold text-[#2B1B17]">₹{from.toLocaleString()}</span>
+              From <span className="font-bold text-[#2B1B17]">₹{from.toLocaleString()}</span> for {packSize} handmade kites
+              <span className="block text-sm sm:text-base">🎨 Mix any designs in one order</span>
             </p>
           )}
 
@@ -147,7 +148,7 @@ export function HeroSection() {
               href="#kites"
               className="inline-flex items-center gap-2.5 rounded-full bg-[#E8590C] hover:bg-[#C2410C] px-7 py-4 text-base font-bold text-white shadow-lg shadow-orange-600/30 transition-all hover:-translate-y-0.5"
             >
-              Shop Kite Packs <ArrowRight className="h-5 w-5" />
+              Shop Kites <ArrowRight className="h-5 w-5" />
             </a>
             <Link to="/bulk-order" className="text-sm font-semibold text-[#1B4F8C] hover:underline">
               Need 500+ kites? Bulk orders →

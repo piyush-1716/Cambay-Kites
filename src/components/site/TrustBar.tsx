@@ -1,9 +1,9 @@
-import { Truck, PackageCheck, HandHeart } from "lucide-react";
+import { Palette, PlusCircle, PackageCheck } from "lucide-react";
 
 const promises = [
-  { icon: Truck, title: "Free Delivery", desc: "All over India, on every order", tint: "bg-emerald-100 text-emerald-700" },
-  { icon: PackageCheck, title: "Safe Box Packing", desc: "Rigid cartons — kites reach uncreased", tint: "bg-orange-100 text-[#E8590C]" },
-  { icon: HandHeart, title: "Fresh from Khambhat", desc: "Handmade by local karigars", tint: "bg-sky-100 text-[#1B4F8C]" },
+  { icon: Palette, title: "Mix & Match", desc: "Many designs, one order", tint: "bg-pink-100 text-pink-700" },
+  { icon: PlusCircle, title: "Add in 5s", desc: "Each extra 5 kites at a small price", tint: "bg-orange-100 text-[#E8590C]" },
+  { icon: PackageCheck, title: "Safe Packing", desc: "Rigid boxes, delivered all over India", tint: "bg-sky-100 text-[#1B4F8C]" },
 ];
 
 /** The three promises, right under the hero so every visitor reads them first. */

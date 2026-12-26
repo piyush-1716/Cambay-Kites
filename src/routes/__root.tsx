@@ -12,6 +12,7 @@ import { AUTH_ENABLED } from "@/config/features";
 import { CartProvider } from "@/lib/cart";
 import { AuthProvider } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 function NotFoundComponent() {
   return (
@@ -79,6 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const isMobile = useIsMobile();
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -88,7 +90,8 @@ function RootComponent() {
             <CartSidebar />
             {/* Login popup is only mounted when login is enabled (config/features.ts) */}
             {AUTH_ENABLED && <LoginModal />}
-            <Toaster position="bottom-left" richColors />
+            {/* Phones: below the header, so it never covers the cart drawer's checkout button */}
+            <Toaster position={isMobile ? "top-center" : "bottom-left"} mobileOffset={{ top: 72 }} richColors />
           </AuthProvider>
         </CartProvider>
     </QueryClientProvider>

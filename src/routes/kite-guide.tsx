@@ -73,7 +73,7 @@ function KiteGuidePage() {
         subtitle="Master the terminology, cord strengths, wind aerodynamics, and safety precautions."
       />
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 lg:px-6 py-12 sm:py-16 space-y-16">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 lg:px-6 py-12 sm:py-16 space-y-16">
         {/* Intro */}
         <div className="max-w-3xl mx-auto text-center space-y-3">
           <span className="text-xs uppercase tracking-widest text-primary font-bold">Expert Advice</span>

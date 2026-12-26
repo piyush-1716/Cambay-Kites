@@ -131,7 +131,7 @@ function CategoryPage() {
                 <SlidersHorizontal className="h-4 w-4" /> Browse Categories
               </button>
               <p className="text-sm text-muted-foreground">
-                Showing <span className="text-foreground font-medium">{sorted.length}</span> products
+                <span className="hidden sm:inline">Showing </span><span className="text-foreground font-medium">{sorted.length}</span> products
               </p>
               <select
                 value={sort}
@@ -192,7 +192,7 @@ function CategoryPage() {
                       <div className="px-3 sm:px-4 pb-3 sm:pb-4">
                         <button
                           onClick={() => add(p.slug, 1)}
-                          className="w-full flex items-center justify-center gap-2 text-[10px] sm:text-xs uppercase tracking-wider font-medium border border-primary text-primary rounded-full py-2 hover:bg-primary hover:text-white transition-colors"
+                          className="w-full flex items-center justify-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs uppercase tracking-wider font-medium border border-primary text-primary rounded-full py-3 sm:py-2 hover:bg-primary hover:text-white transition-colors"
                         >
                           <ShoppingBag className="h-3 w-3" />
                           Add to Cart

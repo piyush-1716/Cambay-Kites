@@ -267,6 +267,7 @@ function OrderTrackingPage() {
             </label>
             <input
               id="orderId"
+              inputMode="numeric"
               value={orderId}
               onChange={(e) => setOrderId(e.target.value)}
               required
@@ -281,6 +282,7 @@ function OrderTrackingPage() {
             <input
               id="billingEmail"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required

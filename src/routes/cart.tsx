@@ -56,8 +56,8 @@ function CartPage() {
                 if (!p) return null;
                 const step = isPack(p) ? PACK_STEP : 1;
                 return (
-                  <div key={`${it.slug}-${it.size ?? ""}`} className="grid grid-cols-[80px_1fr] md:grid-cols-[1fr_120px_140px_100px_40px] gap-4 items-center border-b border-border pb-4">
-                    <div className="flex items-center gap-4 md:col-span-1 col-span-2">
+                  <div key={`${it.slug}-${it.size ?? ""}`} className="grid grid-cols-[1fr_auto_auto] md:grid-cols-[1fr_120px_140px_100px_40px] gap-4 items-center border-b border-border pb-4">
+                    <div className="flex items-center gap-4 md:col-span-1 col-span-3">
                       <img src={p.img} alt={p.name} className="h-20 w-20 rounded-lg object-cover" />
                       <div>
                         <Link to="/product/$slug" params={{ slug: p.slug }} className="font-medium hover:text-primary">{p.name}</Link>
@@ -67,12 +67,12 @@ function CartPage() {
                     </div>
                     <div className="hidden md:block">₹{p.price.toLocaleString()}<div className="text-xs text-muted-foreground">{packLabel(p)}</div></div>
                     <div className="flex items-center border border-border rounded-full w-fit">
-                      <button onClick={() => setQty(it.slug, it.qty - step, it.size)} className="p-2" aria-label="Decrease"><Minus className="h-3 w-3" /></button>
-                      <span className="px-3 text-sm">{it.qty}{step > 1 && " kites"}</span>
-                      <button onClick={() => setQty(it.slug, it.qty + step, it.size)} className="p-2" aria-label="Increase"><Plus className="h-3 w-3" /></button>
+                      <button onClick={() => setQty(it.slug, it.qty - step, it.size)} className="p-3.5 md:p-2" aria-label="Decrease"><Minus className="h-3 w-3" /></button>
+                      <span className="px-1 md:px-3 text-sm whitespace-nowrap">{it.qty}{step > 1 && " kites"}</span>
+                      <button onClick={() => setQty(it.slug, it.qty + step, it.size)} className="p-3.5 md:p-2" aria-label="Increase"><Plus className="h-3 w-3" /></button>
                     </div>
                     <div className="font-medium">₹{linePrice(p, it.qty).toLocaleString()}</div>
-                    <button onClick={() => remove(it.slug, it.size)} className="p-2 text-muted-foreground hover:text-destructive" aria-label="Remove">
+                    <button onClick={() => remove(it.slug, it.size)} className="p-3 md:p-2 text-muted-foreground hover:text-destructive" aria-label="Remove">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
@@ -81,7 +81,7 @@ function CartPage() {
               <Link to="/" className="inline-block text-sm text-primary hover:underline">← Continue shopping</Link>
             </div>
 
-            <aside className="border border-border rounded-xl p-6 bg-card h-fit space-y-4">
+            <aside className="border border-border rounded-xl p-4 sm:p-6 bg-card h-fit space-y-4">
               <h2 className="text-lg font-semibold">Cart Totals</h2>
               <OrderProgress />
               <div className="flex justify-between text-sm"><span>{kites ? `Kites (${kites})` : `Items (${count})`}</span><span>₹{subtotal.toLocaleString()}</span></div>

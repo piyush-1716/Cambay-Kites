@@ -74,7 +74,7 @@ function ProductCard({ p }: { p: SearchResult }) {
       <div className="px-3 sm:px-4 pb-3 sm:pb-4">
         <button
           onClick={() => add(p.slug, 1)}
-          className="w-full flex items-center justify-center gap-2 text-[10px] sm:text-xs uppercase tracking-wider font-medium border border-primary text-primary rounded-full py-2 hover:bg-primary hover:text-white transition-colors"
+          className="w-full flex items-center justify-center gap-2 text-[11px] sm:text-xs uppercase tracking-wider font-medium border border-primary text-primary rounded-full py-3 sm:py-2 hover:bg-primary hover:text-white transition-colors"
         >
           <ShoppingBag className="h-3 w-3" />
           Add to Cart
@@ -140,7 +140,7 @@ function SearchPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search kites, manja, firkis..."
-              className="w-full bg-card border border-border rounded-full pl-12 pr-6 py-3.5 text-sm lg:text-base focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary shadow-sm"
+              className="w-full bg-card border border-border rounded-full pl-12 pr-28 py-3.5 text-sm lg:text-base focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary shadow-sm"
             />
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <button

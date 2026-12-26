@@ -68,7 +68,7 @@ function FestivalCollectionsPage() {
         subtitle="Specially curated kits and competition-ready equipment for Uttarayan & Makar Sankranti."
       />
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 lg:px-6 py-12 sm:py-16 space-y-16">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 lg:px-6 py-12 sm:py-16 space-y-16">
         {/* Urgent Alert Banner */}
         <div className="p-4 sm:p-5 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">

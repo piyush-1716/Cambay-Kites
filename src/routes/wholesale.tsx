@@ -84,7 +84,7 @@ function WholesalePage() {
         subtitle="Direct artisan sourcing from Gujarat with volume discounts for retailers, schools, and festival events."
       />
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 lg:px-6 py-12 sm:py-16 space-y-16">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 lg:px-6 py-12 sm:py-16 space-y-16">
         {/* Value Props */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="p-6 rounded-2xl bg-card border border-border flex items-start gap-4">

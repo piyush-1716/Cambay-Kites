@@ -136,7 +136,8 @@ export function Header() {
               href={`https://wa.me/${WHATSAPP_NUMBER}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-white flex items-center gap-1.5 transition-colors"
+              aria-label="WhatsApp us"
+              className="hover:text-white flex items-center gap-1.5 p-2 -m-2 transition-colors"
             >
               <Phone className="h-3 w-3 text-emerald-400" />
               <span className="hidden sm:inline">WhatsApp: +91 {CONTACT_PHONE}</span>
@@ -250,7 +251,7 @@ export function Header() {
           {/* Mobile search toggle */}
           <Link
             to="/search"
-            className="md:hidden p-2 text-slate-700 hover:text-[#E8590C] transition-colors"
+            className="md:hidden p-2.5 text-slate-700 hover:text-[#E8590C] transition-colors"
             aria-label="Search"
           >
             <Search className="h-5 w-5" />
@@ -280,7 +281,7 @@ export function Header() {
           {/* Cart Button with Count Badge & Subtotal (PatangDori Style) */}
           <button
             onClick={() => openSidebar()}
-            className="flex items-center gap-2 bg-[#E8590C] hover:bg-[#C2410C] text-white px-3.5 py-2 rounded-full font-semibold text-xs sm:text-sm shadow-xs transition-colors"
+            className="flex items-center gap-2 bg-[#E8590C] hover:bg-[#C2410C] text-white px-3.5 py-3 sm:py-2 rounded-full font-semibold text-xs sm:text-sm shadow-xs transition-colors"
             aria-label="Open Shopping Cart"
           >
             <div className="relative">
@@ -326,10 +327,10 @@ export function Header() {
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#F4FBFE] text-sm rounded-full pl-4 pr-10 py-2 border border-slate-200 focus:outline-hidden"
+              className="w-full bg-[#F4FBFE] text-sm rounded-full pl-4 pr-12 py-2 border border-slate-200 focus:outline-hidden"
               placeholder="Search kites, manja, firki..."
             />
-            <button type="submit" className="absolute right-3 top-2.5 text-slate-500">
+            <button type="submit" aria-label="Search" className="absolute right-0 inset-y-0 px-4 text-slate-500">
               <Search className="h-4 w-4" />
             </button>
           </form>
@@ -341,11 +342,14 @@ export function Header() {
                 to={n.to}
                 params={"params" in n ? n.params : undefined}
                 onClick={() => setMenuOpen(false)}
-                className="py-2.5 hover:text-[#E8590C] transition-colors"
+                className="py-3 hover:text-[#E8590C] transition-colors"
               >
                 {n.label}
               </Link>
             ))}
+            <Link to="/order-tracking" onClick={() => setMenuOpen(false)} className="py-3 hover:text-[#E8590C] transition-colors">
+              Track Order
+            </Link>
           </nav>
         </div>
       )}

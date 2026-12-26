@@ -49,12 +49,12 @@ export function CartSidebar() {
 
       {/* Sidebar panel */}
       <div
-        className={`fixed right-0 top-0 h-full w-full max-w-sm bg-card border-l border-border shadow-2xl z-50 flex flex-col transition-transform duration-300 ease-out transform ${
-          sidebarOpen ? "translate-x-0" : "translate-x-full"
+        className={`fixed right-0 top-0 h-dvh w-full max-w-sm bg-card border-l border-border z-50 flex flex-col transition-transform duration-300 ease-out transform ${
+          sidebarOpen ? "translate-x-0 shadow-2xl" : "translate-x-full"
         }`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border">
+        <div className="flex items-center justify-between px-4 py-3 sm:p-6 border-b border-border">
           <h2 className="text-lg font-semibold flex items-center gap-2">
             <ShoppingBag className="h-5 w-5" />
             Your Cart
@@ -69,7 +69,7 @@ export function CartSidebar() {
         </div>
 
         {/* Items list */}
-        <div className="flex-1 overflow-y-auto px-6 py-4">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4">
           {items.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center py-12">
               <ShoppingBag className="h-12 w-12 text-muted-foreground mb-4 opacity-50" />
@@ -123,7 +123,7 @@ export function CartSidebar() {
                       </div>
                       <button
                         onClick={() => remove(item.slug, item.size)}
-                        className="p-1 hover:bg-red-100/20 rounded-lg transition text-muted-foreground hover:text-destructive"
+                        className="self-start p-3 -m-2 hover:bg-red-100/20 rounded-lg transition text-muted-foreground hover:text-destructive"
                         aria-label="Remove"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -136,7 +136,7 @@ export function CartSidebar() {
                       <div className="flex items-center border border-border rounded-lg overflow-hidden">
                         <button
                           onClick={() => setQty(item.slug, item.qty - step, item.size)}
-                          className="px-2 py-1 hover:bg-secondary transition"
+                          className="p-3 hover:bg-secondary transition"
                           aria-label="Decrease quantity"
                         >
                           <Minus className="h-3 w-3" />
@@ -146,7 +146,7 @@ export function CartSidebar() {
                         </span>
                         <button
                           onClick={() => setQty(item.slug, item.qty + step, item.size)}
-                          className="px-2 py-1 hover:bg-secondary transition"
+                          className="p-3 hover:bg-secondary transition"
                           aria-label="Increase quantity"
                         >
                           <Plus className="h-3 w-3" />
@@ -162,7 +162,7 @@ export function CartSidebar() {
 
         {/* Footer with checkout */}
         {items.length > 0 && (
-          <div className="border-t border-border p-6 space-y-4">
+          <div className="border-t border-border p-4 sm:p-6 space-y-3 sm:space-y-4">
             <OrderProgress />
 
             {/* Subtotal */}
@@ -178,7 +178,7 @@ export function CartSidebar() {
             </div>
 
             {/* Total */}
-            <div className="border-t border-border pt-4 flex justify-between font-semibold text-base">
+            <div className="border-t border-border pt-3 sm:pt-4 flex justify-between font-semibold text-base">
               <span>Total</span>
               <span>₹{total.toLocaleString()}</span>
             </div>
@@ -214,7 +214,7 @@ export function CartSidebar() {
             {/* Continue shopping button */}
             <button
               onClick={closeSidebar}
-              className="w-full py-3 text-sm font-medium border border-border rounded-lg hover:bg-secondary transition"
+              className="hidden sm:block w-full py-3 text-sm font-medium border border-border rounded-lg hover:bg-secondary transition"
             >
               Continue Shopping
             </button>

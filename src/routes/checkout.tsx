@@ -619,18 +619,19 @@ function CheckoutPage() {
                   </div>
                 )}
 
-                <section className="border border-border rounded-xl p-6 bg-card">
+                <section className="border border-border rounded-xl p-4 sm:p-6 bg-card">
                   <h2 className="text-lg font-semibold mb-5">Billing Details</h2>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <Field label="First name" required error={errors.firstName?.message}>
-                      <input {...register("firstName")} className={inputCls} placeholder="Raj" />
+                      <input {...register("firstName")} autoComplete="given-name" className={inputCls} placeholder="Raj" />
                     </Field>
                     <Field label="Last name" required error={errors.lastName?.message}>
-                      <input {...register("lastName")} className={inputCls} placeholder="Sharma" />
+                      <input {...register("lastName")} autoComplete="family-name" className={inputCls} placeholder="Sharma" />
                     </Field>
                     <Field label="Email" required error={errors.email?.message} className="sm:col-span-2">
                       <input
                         {...register("email")}
+                        autoComplete="email"
                         type="email"
                         className={inputCls}
                         placeholder="raj@example.com"
@@ -643,6 +644,7 @@ function CheckoutPage() {
                         </span>
                         <input
                           {...register("phone")}
+                          autoComplete="tel-national"
                           type="tel"
                           className={`${inputCls} rounded-l-none`}
                           placeholder="9876543210"
@@ -653,15 +655,16 @@ function CheckoutPage() {
                     <Field label="Street address" required error={errors.address?.message} className="sm:col-span-2">
                       <input
                         {...register("address")}
+                        autoComplete="street-address"
                         className={inputCls}
                         placeholder="House no., street, area"
                       />
                     </Field>
                     <Field label="Town / City" required error={errors.city?.message}>
-                      <input {...register("city")} className={inputCls} placeholder="Mumbai" />
+                      <input {...register("city")} autoComplete="address-level2" className={inputCls} placeholder="Mumbai" />
                     </Field>
                     <Field label="State" required error={errors.state?.message}>
-                      <select {...register("state")} className={inputCls}>
+                      <select {...register("state")} autoComplete="address-level1" className={inputCls}>
                         <option value="">Select state</option>
                         {INDIAN_STATES.map((s) => (
                           <option key={s} value={s}>
@@ -673,6 +676,8 @@ function CheckoutPage() {
                     <Field label="PIN Code" required error={errors.pin?.message}>
                       <input
                         {...register("pin")}
+                        autoComplete="postal-code"
+                        inputMode="numeric"
                         className={inputCls}
                         placeholder="400001"
                         maxLength={6}
@@ -689,14 +694,14 @@ function CheckoutPage() {
                     <textarea
                       {...register("notes")}
                       rows={3}
-                      placeholder="Mention your wrist size, special instructions, etc."
+                      placeholder="Preferred colour mix, delivery instructions, etc."
                       className={`${inputCls} resize-none`}
                     />
                   </div>
                 </section>
 
                 {/* ── Payment info banner ───────────────────────────────────── */}
-                <section className="border border-border rounded-xl p-6 bg-card">
+                <section className="border border-border rounded-xl p-4 sm:p-6 bg-card">
                   <h2 className="text-lg font-semibold mb-4">Payment</h2>
                   <div className="flex items-start gap-4 p-4 rounded-xl border border-primary/20 bg-primary/5">
                     <div
@@ -728,7 +733,7 @@ function CheckoutPage() {
               </div>
 
               {/* ── Right: Order summary ────────────────────────────────────── */}
-              <aside className="border border-border rounded-xl p-6 bg-card h-fit space-y-4 lg:sticky lg:top-28">
+              <aside className="border border-border rounded-xl p-4 sm:p-6 bg-card h-fit space-y-4 lg:sticky lg:top-28">
                 <h2 className="text-lg font-semibold">Your Order</h2>
 
                 {/* Items */}

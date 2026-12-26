@@ -240,6 +240,11 @@
   }
 }
 
+/* iPhones zoom the page when a focused field is under 16px. Unlayered so it beats text-sm. */
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px; }
+}
+
 @keyframes marquee {
   0% { transform: translateX(100vw); }
   100% { transform: translateX(-100%); }

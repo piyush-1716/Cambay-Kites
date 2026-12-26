@@ -141,13 +141,13 @@ function ProductCard({ p }: { p: Product }) {
         {inCart ? (
           <div className="mt-1 space-y-1">
             <div className="flex items-center justify-between rounded-full border-2 border-[#1B4F8C] overflow-hidden">
-              <button onClick={decrease} className="px-3.5 py-2 text-[#1B4F8C] hover:bg-sky-50" aria-label={`Fewer ${p.name}`}>
+              <button onClick={decrease} className="px-2.5 sm:px-3.5 py-3 sm:py-2 text-[#1B4F8C] hover:bg-sky-50" aria-label={`Fewer ${p.name}`}>
                 <Minus className="h-4 w-4" />
               </button>
-              <span className="text-sm font-bold text-[#2B1B17]">
-                {inCart.qty}{isPack(p) && " kites"}
+              <span className="text-xs sm:text-sm font-bold text-[#2B1B17] whitespace-nowrap">
+                {inCart.qty}{isPack(p) && <span className="hidden min-[350px]:inline"> kites</span>}
               </span>
-              <button onClick={() => setQty(p.slug, inCart.qty + step)} className="px-3.5 py-2 text-[#1B4F8C] hover:bg-sky-50" aria-label={`More ${p.name}`}>
+              <button onClick={() => setQty(p.slug, inCart.qty + step)} className="px-2.5 sm:px-3.5 py-3 sm:py-2 text-[#1B4F8C] hover:bg-sky-50" aria-label={`More ${p.name}`}>
                 <Plus className="h-4 w-4" />
               </button>
             </div>

@@ -85,8 +85,8 @@ function Countdown() {
 export function HeroSection() {
   const { data } = useQuery(productsQuery);
   const packs = (data?.products ?? []).filter((p) => p.available && isPack(p));
-  const from = packs.length ? Math.min(...packs.map((p) => p.price)) : null;
-  const packSize = packs[0]?.min_wholesale_qty;
+  // Price and pack size must come from the same product.
+  const cheapest = [...packs].sort((a, b) => a.price - b.price)[0];
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-[#6EC1F0] via-[#BEE5FB] to-[#FFF1D6] min-h-[520px] sm:min-h-[560px] lg:min-h-[600px]">
@@ -136,9 +136,9 @@ export function HeroSection() {
 
           <Countdown />
 
-          {from !== null && (
+          {cheapest && (
             <p className="text-base sm:text-lg text-[#2B1B17]/80">
-              From <span className="font-bold text-[#2B1B17]">₹{from.toLocaleString()}</span> for {packSize} handmade kites
+              From <span className="font-bold text-[#2B1B17]">₹{cheapest.price.toLocaleString()}</span> for {cheapest.min_wholesale_qty} handmade kites
               <span className="block text-sm sm:text-base">🎨 Mix any designs in one order</span>
             </p>
           )}

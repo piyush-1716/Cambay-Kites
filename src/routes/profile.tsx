@@ -184,7 +184,7 @@ const STATUS_CONFIG: Record<
     pillBg: "bg-red-100",
     pillText: "text-red-700",
     icon: XCircle,
-    description: "This order was cancelled. Refund will be processed within 5-7 days.",
+    description: "This order was cancelled. Refund will be processed within 7 business days.",
     actionable: false,
   },
 };

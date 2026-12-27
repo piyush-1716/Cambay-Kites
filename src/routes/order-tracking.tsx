@@ -1,3 +1,4 @@
+import { TRANSIT_TIME } from "@/config";
 import { useSettings } from "@/lib/settings";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
@@ -142,7 +143,7 @@ const STATUS_CONFIG: Record<
     color: "text-indigo-700",
     bg: "bg-indigo-50 border-indigo-200",
     icon: Truck,
-    description: "Your order is on its way! Expect delivery within 3-5 business days. You'll receive tracking updates.",
+    description: `Your order is on its way! Delivery takes ${TRANSIT_TIME}.`,
     isTerminal: false,
     actionable: false,
   },
@@ -151,7 +152,7 @@ const STATUS_CONFIG: Record<
     color: "text-green-700",
     bg: "bg-green-50 border-green-200",
     icon: CheckCircle2,
-    description: "Your order has been delivered. Enjoy flying! If there's any issue, contact us within 48 hours.",
+    description: "Your order has been delivered. Enjoy flying! If there's any issue, contact us within 24 hours.",
     isTerminal: true,
     actionable: false,
   },
@@ -160,7 +161,7 @@ const STATUS_CONFIG: Record<
     color: "text-red-700",
     bg: "bg-red-50 border-red-200",
     icon: XCircle,
-    description: "This order has been cancelled. Your payment (if processed) will be refunded within 5-7 business days.",
+    description: "This order has been cancelled. Your payment (if processed) will be refunded within 7 business days.",
     isTerminal: true,
     actionable: false,
   },

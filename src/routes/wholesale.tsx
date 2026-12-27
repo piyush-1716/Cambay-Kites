@@ -30,7 +30,7 @@ const tiers = [
     features: [
       "Custom kite size ratios (Addhi / Pauni)",
       "Choice of 6, 9 & 12 cord Manja reels",
-      "Fast tracked dispatch within 24 hours",
+      "Priority dispatch",
       "Dedicated WhatsApp account manager",
     ],
     popular: true,
@@ -194,7 +194,7 @@ function WholesalePage() {
             <div className="p-5 rounded-2xl bg-secondary space-y-3 text-sm">
               <p className="font-semibold text-foreground">Need Urgent Quotes?</p>
               <p className="text-xs text-muted-foreground">
-                Call our direct B2B desk or send us your inventory list on WhatsApp for a response within 1 hour.
+                Call our direct B2B desk or send us your inventory list on WhatsApp for a response within 24 hours.
               </p>
               <div className="pt-2 text-primary font-bold">
                 📞 +91 {CONTACT_PHONE}

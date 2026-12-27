@@ -1,5 +1,6 @@
 /** Admin API calls. Every request carries the admin's Supabase JWT; the backend enforces the role. */
 import { supabase } from "@/lib/supabase";
+import { compressImage } from "@/lib/compressImage";
 import type { ApiProduct, ApiReview, ApiSettings } from "./api";
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:3001";
@@ -43,10 +44,11 @@ export const adminApi = {
   deleteReview: (id: number) => call<{ success: boolean }>(`/reviews/${id}`, "DELETE"),
   saveSettings: (s: ApiSettings) => call<ApiSettings>("/settings", "PUT", s),
 
-  /** Uploads via a backend-signed URL and returns the storage path to save as image_url. */
+  /** Compresses, uploads via a backend-signed URL and returns the storage path to save as image_url. */
   async uploadImage(file: File): Promise<string> {
-    const { path, token, bucket } = await call<{ path: string; token: string; bucket: string }>("/upload-url", "POST", { filename: file.name });
-    const { error } = await supabase.storage.from(bucket).uploadToSignedUrl(path, token, file);
+    const photo = await compressImage(file);
+    const { path, token, bucket } = await call<{ path: string; token: string; bucket: string }>("/upload-url", "POST", { filename: photo.name });
+    const { error } = await supabase.storage.from(bucket).uploadToSignedUrl(path, token, photo, { cacheControl: "31536000" });
     if (error) throw new Error(error.message);
     return path;
   },

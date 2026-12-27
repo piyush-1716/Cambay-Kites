@@ -1,3 +1,4 @@
+import { SHIPS_IN, TRANSIT_TIME } from "@/config";
 import { useSettings } from "@/lib/settings";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import DOMPurify from "dompurify";
@@ -111,8 +112,8 @@ function OrderConfirmationPage() {
                 <span className="font-semibold">{payLabel}</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Estimated Delivery</span>
-                <span className="font-semibold">5–7 business days</span>
+                <span className="text-muted-foreground">Ships In</span>
+                <span className="font-semibold">{SHIPS_IN}</span>
               </div>
               <div className="text-xs text-muted-foreground pt-2 border-t border-border">
                 💡 Save this Order ID for tracking and support inquiries
@@ -125,7 +126,7 @@ function OrderConfirmationPage() {
             <div className="border border-border rounded-xl p-4 bg-card flex flex-col items-center text-center gap-2">
               <Mail className="h-6 w-6 text-primary" />
               <p className="text-xs font-medium">Check your email</p>
-              <p className="text-xs text-muted-foreground">Confirmation and invoice sent to your inbox</p>
+              <p className="text-xs text-muted-foreground">Confirmation sent to your inbox</p>
             </div>
             <div className="border border-border rounded-xl p-4 bg-card flex flex-col items-center text-center gap-2">
               <Package className="h-6 w-6 text-primary" />
@@ -149,7 +150,7 @@ function OrderConfirmationPage() {
               </li>
               <li className="flex gap-2">
                 <span className="text-primary font-bold">2.</span>
-                <span>Your order will be packed with care within 24 hours</span>
+                <span>Your order will be packed with care and shipped in {SHIPS_IN}</span>
               </li>
               <li className="flex gap-2">
                 <span className="text-primary font-bold">3.</span>
@@ -157,7 +158,7 @@ function OrderConfirmationPage() {
               </li>
               <li className="flex gap-2">
                 <span className="text-primary font-bold">4.</span>
-                <span>Expect delivery within 5–7 business days</span>
+                <span>After shipping, delivery takes {TRANSIT_TIME}</span>
               </li>
             </ul>
           </div>

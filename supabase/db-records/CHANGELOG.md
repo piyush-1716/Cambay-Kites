@@ -2,6 +2,12 @@
 
 Newest first. One entry per change. See [README.md](README.md) for the rules.
 
+## 2026-12-27 — Compressed product and review photos
+- **Migration:** migrations/2026-12-27_compress-images.sql
+- **Why:** heavy PNG photos slowed pages and used up the storage download allowance (35.9 MB → 3.9 MB).
+- **Changes:** data only — 78 WebP copies (max 1000 px, cached 1 year) uploaded to the `products` bucket; 30 `products`, 48 `product_images` and 1 `review_images` rows now point at them. Originals kept in storage. Undo: `python image-backup/compress.py undo` (from the Kite folder).
+- **Applied:** yes (2026-12-27, via API; all live images checked)
+
 ## 2026-12-27 — Kite sizes as plain inches
 - **Migration:** migrations/2026-12-27_kite-size-inches.sql
 - **Why:** all kite sizes are inches; the shop shows "27 inch", so `kite_size` stores just the number.

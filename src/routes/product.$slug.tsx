@@ -1,3 +1,4 @@
+import { SHIPS_IN } from "@/config";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useState, useCallback, useEffect } from "react";
 import { Minus, Plus, Truck, ShieldCheck, Sparkles, ChevronRight, ChevronLeft, ShoppingBag, ArrowRight, Ruler, Info, Palette } from "lucide-react";
@@ -344,7 +345,7 @@ function ProductPage() {
               <div className="grid grid-cols-3 gap-3 text-center text-xs">
                 <div className="p-3 border border-border rounded-xl bg-card">
                   <Truck className="h-5 w-5 mx-auto mb-1 text-primary" />
-                  <span className="font-medium text-foreground">Fast Dispatch</span>
+                  <span className="font-medium text-foreground">Ships in {SHIPS_IN}</span>
                 </div>
                 <div className="p-3 border border-border rounded-xl bg-card">
                   <ShieldCheck className="h-5 w-5 mx-auto mb-1 text-primary" />

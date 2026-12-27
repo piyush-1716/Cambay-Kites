@@ -1,3 +1,4 @@
+import { FESTIVAL_ORDER_BY } from "@/config";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -74,7 +75,7 @@ function FestivalCollectionsPage() {
           <div className="flex items-center gap-3">
             <Clock className="h-5 w-5 text-amber-600 shrink-0" />
             <p className="text-sm font-medium text-foreground">
-              <strong>Uttarayan Shipping Notice:</strong> To ensure delivery before January 14th, please place orders at least 7–10 days in advance.
+              <strong>Uttarayan Shipping Notice:</strong> To get delivery before January 14th, please order {FESTIVAL_ORDER_BY}.
             </p>
           </div>
           <Link

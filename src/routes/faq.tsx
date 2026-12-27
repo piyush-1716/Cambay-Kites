@@ -1,3 +1,4 @@
+import { FESTIVAL_ORDER_BY, SHIPS_IN, TRANSIT_TIME } from "@/config";
 import { useSettings } from "@/lib/settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageBanner } from "@/components/PageBanner";
@@ -15,7 +16,7 @@ const faqs = [
   },
   {
     q: "How early should I place an order for Makar Sankranti / Uttarayan?",
-    a: "We strongly advise placing festival orders 10 to 14 days before January 14th. Delivery in Gujarat takes 2–3 business days, while pan-India delivery takes 4–6 business days depending on state transport volume.",
+    a: `Please order ${FESTIVAL_ORDER_BY}. Orders ship in ${SHIPS_IN}, then take ${TRANSIT_TIME}, depending on transport volume.`,
   },
   {
     q: "Do you offer wholesale prices for retailers and corporate events?",
@@ -31,7 +32,7 @@ const faqs = [
   },
   {
     q: "How do I track my kite shipment?",
-    a: "Once dispatched, you will receive an SMS and email with your live AWB tracking link. You can also visit our Order Tracking page at any time with your Order ID and billing email.",
+    a: "Visit our Order Tracking page at any time with your Order ID and billing email to see your order status.",
   },
 ];
 

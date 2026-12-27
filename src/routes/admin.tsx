@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { kiteSizeLabel } from "@/lib/products";
 import { adminApi, productImages, type AdminProduct, type AdminOrder, type AdminReview } from "@/services/adminApi";
 import { fetchAllCategories, fetchSettings, type ApiCategory, type ApiSettings } from "@/services/api";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ const inr = (n: number) => `₹${Number(n).toLocaleString("en-IN")}`;
 const imgUrl = (path?: string | null) =>
   !path ? "" : path.startsWith("http") ? path : supabase.storage.from("products").getPublicUrl(path).data.publicUrl;
 const Thumb = ({ src, size = "h-12 w-12" }: { src?: string | null; size?: string }) =>
-  src ? <img src={imgUrl(src)} alt="" className={`${size} rounded-md object-cover border`} /> : <div className={`${size} rounded-md bg-muted`} />;
+  src ? <img src={imgUrl(src)} alt="" loading="lazy" className={`${size} rounded-md object-cover border`} /> : <div className={`${size} rounded-md bg-muted`} />;
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong");
 
 // UX gate only — the backend re-checks the admin role on every request.
@@ -153,14 +154,18 @@ function Products() {
         <Button className="ml-auto" onClick={() => edit()}>+ Add product</Button>
       </div>
       <Table>
-        <TableHeader><TableRow><TableHead /><TableHead>Title</TableHead><TableHead>Category</TableHead><TableHead>Price</TableHead><TableHead>Visible</TableHead><TableHead /></TableRow></TableHeader>
+        <TableHeader><TableRow><TableHead>Images</TableHead><TableHead>Title</TableHead><TableHead>Description</TableHead><TableHead>Category</TableHead><TableHead>Kite size</TableHead><TableHead>Min kites</TableHead><TableHead>Price</TableHead><TableHead>Extra 5 kites</TableHead><TableHead>Visible</TableHead><TableHead /></TableRow></TableHeader>
         <TableBody>
           {shown.map((p) => (
             <TableRow key={p.id}>
-              <TableCell><Thumb src={p.image_url} /></TableCell>
+              <TableCell><div className="flex flex-wrap gap-1 w-40">{productImages(p).map((img, i) => <Thumb key={`${i}-${img}`} src={img} />)}</div></TableCell>
               <TableCell>{p.title}</TableCell>
+              <TableCell><p className="w-56 line-clamp-3 text-xs text-muted-foreground" title={p.description ?? ""}>{p.description || "—"}</p></TableCell>
               <TableCell>{p.categories?.name ?? "—"}</TableCell>
+              <TableCell>{kiteSizeLabel(p.kite_size) ?? "—"}</TableCell>
+              <TableCell>{p.min_wholesale_qty ?? "—"}</TableCell>
               <TableCell>{inr(p.price)}</TableCell>
+              <TableCell>{p.step_price != null ? inr(p.step_price) : "—"}</TableCell>
               <TableCell><input type="checkbox" checked={p.available} onChange={() => toggle(p)} aria-label="Visible in shop" /></TableCell>
               <TableCell className="text-right space-x-2">
                 <Button size="sm" variant="outline" onClick={() => edit(p)}>Edit</Button>

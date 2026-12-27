@@ -16,7 +16,7 @@ const PAGE_SIZE = 10;
 /**
  * Decode a Supabase JWT and return the user object, or null if invalid.
  */
-async function getUserFromToken(authHeader) {
+export async function getUserFromToken(authHeader) {
   if (!authHeader?.startsWith("Bearer ")) return null;
   const token = authHeader.slice(7);
   const { data, error } = await supabase.auth.getUser(token);
@@ -161,7 +161,8 @@ export async function getReviews(req, res, next) {
     }
 
     // Sort images within each review
-    const formatted = (reviews ?? []).map((r) => ({
+    // user_id is an account id: never send it to the public
+    const formatted = (reviews ?? []).map(({ user_id: _userId, ...r }) => ({
       ...r,
       review_images: (r.review_images ?? [])
         .filter((img) => Boolean(img?.image_url))
@@ -207,8 +208,12 @@ export async function submitReview(req, res, next) {
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return res.status(400).json({ error: "rating must be between 1 and 5" });
     }
-    if (imageUrls.length > 4) {
+    if (!Array.isArray(imageUrls) || imageUrls.length > 4) {
       return res.status(400).json({ error: "Maximum 4 images allowed" });
+    }
+    const imagePrefix = `${process.env.SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/object/public/review-images/`;
+    if (!imageUrls.every((url) => typeof url === "string" && url.startsWith(imagePrefix))) {
+      return res.status(400).json({ error: "Invalid review image" });
     }
 
     const VALID_PURCHASE_STATUSES = ["confirmed", "processing", "shipped", "delivered"];

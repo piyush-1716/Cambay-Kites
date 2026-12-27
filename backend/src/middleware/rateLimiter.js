@@ -7,15 +7,6 @@
 
 import rateLimit from "express-rate-limit";
 
-/** Auth routes: 10 attempts per 15 minutes */
-export const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
-  message: { error: "Too many attempts. Please try again in 15 minutes." },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
 /** Contact form: 3 submissions per hour */
 export const contactLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
@@ -25,7 +16,25 @@ export const contactLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-/** Create order: 5 per minute */
+/** Place order: 10 per minute (mobile networks share IPs, so not lower) */
+export const placeOrderLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10,
+  message: { error: "Too many requests. Please wait a minute and try again." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+/** Track by phone: 10 per minute, so nobody can run through phone numbers */
+export const trackLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10,
+  message: { error: "Too many tries. Please wait a minute and try again." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+/** Create Razorpay order: 5 per minute */
 export const createOrderLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 5,

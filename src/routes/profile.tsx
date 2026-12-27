@@ -266,7 +266,7 @@ function ProfilePage() {
           <div className="max-w-md w-full text-center">
             <h1 className="text-2xl font-semibold mb-2">Accounts are not available right now</h1>
             <p className="text-muted-foreground text-sm mb-8">
-              You can shop without an account. To check an order, use order tracking with your Order ID and email.
+              You can shop without an account. To check an order, use order tracking with your mobile number.
             </p>
             <Link
               to="/order-tracking"

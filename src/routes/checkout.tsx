@@ -6,7 +6,6 @@ import { useCart } from "@/lib/cart";
 import { OrderProgress } from "@/components/site/OrderProgress";
 import { isPack, linePrice } from "@/lib/packPrice";
 import { trackPixel } from "@/lib/pixel";
-import { supabase } from "@/lib/supabase";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,7 +13,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { AUTH_ENABLED } from "@/config/features";
-import { ShieldCheck, Truck, CreditCard, Lock, AlertCircle } from "lucide-react";
+import { ShieldCheck, Truck, CreditCard, Lock, AlertCircle, CheckCircle2, Landmark, Smartphone } from "lucide-react";
 import DOMPurify from "dompurify";
 import {
   createOrder as apiCreateOrder,
@@ -108,7 +107,7 @@ function useRazorpayScript() {
 const schema = z.object({
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
-  email: z.string().email("Please enter a valid email address"),
+  email: z.string().trim().email("Please enter a valid email address, or leave it empty").or(z.literal("")),
   phone: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"),
   address: z.string().min(5, "Please enter your full street address"),
   city: z.string().min(1, "City is required"),
@@ -119,6 +118,12 @@ const schema = z.object({
 });
 
 type BillingFormData = z.infer<typeof schema>;
+
+const PAYMENT_METHODS = [
+  { icon: Smartphone, name: "UPI", detail: "GPay, PhonePe, Paytm" },
+  { icon: CreditCard, name: "Cards", detail: "Debit or credit card" },
+  { icon: Landmark, name: "Net Banking", detail: "All major banks" },
+];
 
 // ─── Indian states ────────────────────────────────────────────────────────────
 
@@ -251,7 +256,7 @@ function CheckoutPage() {
 
   const handlePaymentSuccess = async (
     orderId: number,
-    attemptNumber: number,
+    rzpOrderId: string,
     billing: BillingFormData,
     response: RazorpayResponse
   ) => {
@@ -269,7 +274,7 @@ function CheckoutPage() {
         console.error("[checkout] Signature verification failed:", errMsg);
 
         // Log failed attempt
-        await updateAttemptStatus(orderId, attemptNumber, "failed", {
+        await updateAttemptStatus(orderId, rzpOrderId, "failed", {
           errorMessage: errMsg,
         });
 
@@ -287,16 +292,6 @@ function CheckoutPage() {
 
       trackPixel("Purchase", total, productIds, `order_${orderId}`);
       clear(); // paid and verified — empty the cart so it can't be re-ordered by accident
-
-      // ── Step 2: Send Confirmation Email via Supabase Edge Function ────────
-      supabase.functions.invoke("send-order-email", {
-        body: { 
-          email: billing.email, 
-          firstName: billing.firstName, 
-          orderId, 
-          total 
-        }
-      }).catch((err: unknown) => console.error("[checkout] Email send failed:", err));
 
       toast.success("Payment successful! Your order is confirmed.");
       // Store confirmation data in sessionStorage instead of URL query params
@@ -326,16 +321,16 @@ function CheckoutPage() {
 
   const handlePaymentFailure = async (
     orderId: number,
-    attemptNumber: number,
+    rzpOrderId: string,
     errorMessage: string
   ) => {
     try {
-      console.log(`[checkout] Recording payment failure: order=${orderId}, attempt=${attemptNumber}`);
+      console.log(`[checkout] Recording payment failure: order=${orderId}, attempt=${rzpOrderId}`);
       await Promise.all([
         // Update payment_attempts row
-        updateAttemptStatus(orderId, attemptNumber, "failed", { errorMessage }),
+        updateAttemptStatus(orderId, rzpOrderId, "failed", { errorMessage }),
         // Update order status
-        updateOrderStatus(orderId, "payment_failed", { paymentError: errorMessage }),
+        updateOrderStatus(orderId, rzpOrderId, "payment_failed", { paymentError: errorMessage }),
       ]);
 
       setPaymentAttemptError(errorMessage);
@@ -349,14 +344,14 @@ function CheckoutPage() {
 
   // ── Handle payment cancellation ────────────────────────────────────────────
 
-  const handlePaymentCancelled = async (orderId: number, attemptNumber: number) => {
+  const handlePaymentCancelled = async (orderId: number, rzpOrderId: string) => {
     try {
       console.log(`[checkout] Recording payment cancellation: order=${orderId}`);
       await Promise.all([
-        updateAttemptStatus(orderId, attemptNumber, "cancelled", {
+        updateAttemptStatus(orderId, rzpOrderId, "cancelled", {
           errorMessage: "User cancelled the payment",
         }),
-        updateOrderStatus(orderId, "payment_cancelled", {
+        updateOrderStatus(orderId, rzpOrderId, "payment_cancelled", {
           paymentError: "User cancelled the payment",
         }),
       ]);
@@ -374,7 +369,6 @@ function CheckoutPage() {
 
   const openRazorpay = async (
     orderId: number,
-    attemptNumber: number,
     rzpOrderId: string,
     amountPaise: number,
     billing: BillingFormData
@@ -397,11 +391,11 @@ function CheckoutPage() {
       // This is required for Standard Checkout signature verification
       order_id: rzpOrderId,
       handler: async (response: RazorpayResponse) => {
-        await handlePaymentSuccess(orderId, attemptNumber, billing, response);
+        await handlePaymentSuccess(orderId, rzpOrderId, billing, response);
       },
       prefill: {
         name: `${billing.firstName} ${billing.lastName}`,
-        email: billing.email,
+        email: billing.email || undefined,
         contact: billing.phone,
       },
       notes: {
@@ -410,7 +404,7 @@ function CheckoutPage() {
       theme: { color: "#3F5C45" },
       modal: {
         ondismiss: () => {
-          handlePaymentCancelled(orderId, attemptNumber);
+          handlePaymentCancelled(orderId, rzpOrderId);
           setPlacing(false);
         },
         confirm_close: true,
@@ -423,7 +417,7 @@ function CheckoutPage() {
       // Handle errors during payment processing
       rzp.on("payment.failed", async (response) => {
         const errorMsg = response.error?.description || "Payment failed. Please try again.";
-        await handlePaymentFailure(orderId, attemptNumber, errorMsg);
+        await handlePaymentFailure(orderId, rzpOrderId, errorMsg);
         setPlacing(false);
       });
 
@@ -431,7 +425,7 @@ function CheckoutPage() {
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : "Failed to open payment gateway";
       toast.error(errorMsg);
-      await handlePaymentFailure(orderId, attemptNumber, errorMsg);
+      await handlePaymentFailure(orderId, rzpOrderId, errorMsg);
       setPlacing(false);
     }
   };
@@ -455,7 +449,6 @@ function CheckoutPage() {
       // ── Step 1: Create order row in Supabase via backend ─────────────────────
       console.log(`[checkout] Creating order via backend API, total=₹${total}`);
       const { data: orderData, error: createError } = await apiCreateOrder({
-        userId: user?.id || null,
         billing: {
           firstName: DOMPurify.sanitize(billing.firstName),
           lastName: DOMPurify.sanitize(billing.lastName),
@@ -472,16 +465,9 @@ function CheckoutPage() {
           const product = getProduct(item.slug);
           return {
             productId: product?.id ?? null,
-            slug: item.slug,
-            title: product?.name ?? item.slug,
-            price: product?.price ?? 0,
             qty: item.qty,
-            size: item.size ?? null,
           };
         }),
-        subtotal,
-        shipping: deliveryCharge, // display only — the server adds its own saved charge
-        total,
       });
 
       if (createError || !orderData) {
@@ -493,23 +479,18 @@ function CheckoutPage() {
 
       // ── Step 2: Create Razorpay order via backend ───────────────────────────
       console.log(`[checkout] Creating Razorpay order for db order ${orderId}`);
-      const { data: rzpData, error: rzpError } = await createRazorpayOrder(
-        Math.round(total * 100),
-        "INR",
-        `order_${orderId}`
-      );
+      const { data: rzpData, error: rzpError } = await createRazorpayOrder(`order_${orderId}`);
 
       if (rzpError || !rzpData) {
         throw new Error(rzpError ?? "Failed to create Razorpay order");
       }
 
       const rzpOrderId: string = rzpData.order_id;
-      const attemptNumber = rzpData.attemptNumber;
       rzpOrderIdRef.current = rzpOrderId;
-      console.log(`[checkout] Razorpay order created: ${rzpOrderId}, attempt: ${attemptNumber}`);
+      console.log(`[checkout] Razorpay order created: ${rzpOrderId}`);
 
       // ── Step 3: Open Razorpay modal ─────────────────────────────────────────
-      openRazorpay(orderId, attemptNumber, rzpOrderId, rzpData.amount, billing);
+      openRazorpay(orderId, rzpOrderId, rzpData.amount, billing);
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : "Something went wrong. Please try again.";
       console.error("Checkout error:", err);
@@ -628,16 +609,7 @@ function CheckoutPage() {
                     <Field label="Last name" required error={errors.lastName?.message}>
                       <input {...register("lastName")} autoComplete="family-name" className={inputCls} placeholder="Sharma" />
                     </Field>
-                    <Field label="Email" required error={errors.email?.message} className="sm:col-span-2">
-                      <input
-                        {...register("email")}
-                        autoComplete="email"
-                        type="email"
-                        className={inputCls}
-                        placeholder="raj@example.com"
-                      />
-                    </Field>
-                    <Field label="Phone" required error={errors.phone?.message} className="sm:col-span-2">
+                    <Field label="Mobile number" required error={errors.phone?.message} className="sm:col-span-2">
                       <div className="flex">
                         <span className="border border-input border-r-0 rounded-l-lg px-3 py-2.5 bg-secondary text-sm text-muted-foreground select-none">
                           +91
@@ -646,11 +618,26 @@ function CheckoutPage() {
                           {...register("phone")}
                           autoComplete="tel-national"
                           type="tel"
+                          aria-label="Mobile number, 10 digits"
+                          aria-describedby="phone-check"
                           className={`${inputCls} rounded-l-none`}
                           placeholder="9876543210"
                           maxLength={10}
                         />
                       </div>
+                      <p id="phone-check" className="mt-1.5 flex items-start gap-1.5 text-sm font-medium text-amber-800">
+                        <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                        Please check this number again. You need it to track your order, and we call it for delivery.
+                      </p>
+                    </Field>
+                    <Field label="Email (optional)" error={errors.email?.message} className="sm:col-span-2">
+                      <input
+                        {...register("email")}
+                        autoComplete="email"
+                        type="email"
+                        className={inputCls}
+                        placeholder="raj@example.com"
+                      />
                     </Field>
                     <Field label="Street address" required error={errors.address?.message} className="sm:col-span-2">
                       <input
@@ -700,35 +687,40 @@ function CheckoutPage() {
                   </div>
                 </section>
 
-                {/* ── Payment info banner ───────────────────────────────────── */}
+                {/* ── Payment info ─────────────────────────────────────────── */}
                 <section className="border border-border rounded-xl p-4 sm:p-6 bg-card">
-                  <h2 className="text-lg font-semibold mb-4">Payment</h2>
-                  <div className="flex items-start gap-4 p-4 rounded-xl border border-primary/20 bg-primary/5">
-                    <div
-                      className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0"
-                      style={{ backgroundColor: "#3F5C45", color: "#FFFFFF" }}
-                    >
-                      <CreditCard className="h-5 w-5" />
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="h-11 w-11 rounded-full bg-emerald-600 text-white flex items-center justify-center flex-shrink-0">
+                      <ShieldCheck className="h-6 w-6" />
                     </div>
                     <div>
-                      <p className="font-semibold text-sm mb-1">Secure Online Payment via Razorpay</p>
-                      <p className="text-xs text-muted-foreground">
-                        Pay safely with Credit/Debit Card, UPI, Net Banking, or Wallets. You'll be redirected to
-                        Razorpay's secure checkout after clicking "Pay Now".
-                      </p>
-                      <div className="mt-3 flex items-center gap-3 flex-wrap">
-                        {["Visa", "Mastercard", "UPI", "PhonePe", "GPay", "Paytm"].map((m) => (
-                          <span key={m} className="text-[10px] border border-border rounded px-2 py-0.5 font-medium bg-background">
-                            {m}
-                          </span>
-                        ))}
-                      </div>
+                      <h2 className="text-lg font-semibold leading-tight">Safe & secure payment</h2>
+                      <p className="text-sm text-muted-foreground">Handled by Razorpay. Pay the way you like:</p>
                     </div>
                   </div>
-                  <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-                    <Lock className="h-3.5 w-3.5 flex-shrink-0" />
-                    <span>256-bit SSL encrypted. Your payment info is never stored on our servers.</span>
+                  <div className="grid sm:grid-cols-3 gap-3">
+                    {PAYMENT_METHODS.map(({ icon: Icon, name, detail }) => (
+                      <div key={name} className="flex sm:flex-col items-center sm:text-center gap-3 sm:gap-1.5 rounded-lg border border-border bg-background p-3">
+                        <Icon className="h-6 w-6 text-emerald-700 flex-shrink-0" />
+                        <div>
+                          <p className="text-sm font-semibold">{name}</p>
+                          <p className="text-xs text-muted-foreground">{detail}</p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
+                  <ul className="mt-4 rounded-lg bg-emerald-50 border border-emerald-200 p-3 sm:p-4 space-y-2 text-sm text-emerald-900">
+                    {[
+                      "Your payment details are encrypted",
+                      "We never see or save your card, UPI PIN or bank password",
+                      "Your order number shows on screen as soon as you pay",
+                    ].map((line) => (
+                      <li key={line} className="flex items-start gap-2">
+                        <CheckCircle2 className="h-4 w-4 mt-0.5 text-emerald-600 flex-shrink-0" />
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
                 </section>
               </div>
 

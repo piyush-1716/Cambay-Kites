@@ -2,6 +2,13 @@
 
 Newest first. One entry per change. See [README.md](README.md) for the rules.
 
+## 2026-12-27 — SECURITY: close public access to orders and customer data
+- **Migration:** migrations/2026-12-27_lock-down-orders.sql
+- **Why:** security audit. With the public (anon) key, anyone could read every order (names, phones, addresses), change any order's `total` or `status`, insert already-"confirmed" orders and add items to orders, all without going through the backend.
+- **Changes:** drops every RLS policy on `orders`, `order_items`, `payment_attempts`, `customers`, `contact_submissions`, `special_inquiries`, `discount_codes`, `wholesale_tiers`, `users_legacy`; RLS stays on, so only the backend (service key) can use them. The shop never reads these tables directly, so nothing else changes.
+- **Do not re-run** the old scripts in `sql queries/` (e.g. `cambay_kites_setup.sql`): they create the unsafe policies again.
+- **Applied:** yes (2026-12-27; retested with the public key: 0 orders readable, writes blocked)
+
 ## 2026-12-27 — Compressed product and review photos
 - **Migration:** migrations/2026-12-27_compress-images.sql
 - **Why:** heavy PNG photos slowed pages and used up the storage download allowance (35.9 MB → 3.9 MB).

@@ -267,7 +267,7 @@ function Orders() {
           <DialogHeader><DialogTitle>Order #{open?.id}</DialogTitle></DialogHeader>
           {open && (
             <div className="space-y-3 text-sm">
-              <p><b>{open.first_name} {open.last_name}</b><br />{open.email} · {open.phone}<br />{open.address}, {open.city}, {open.state} {open.pin}</p>
+              <p><b>{open.first_name} {open.last_name}</b><br />{[open.phone, open.email].filter(Boolean).join(" · ")}<br />{open.address}, {open.city}, {open.state} {open.pin}</p>
               {open.notes && <p>Notes: {open.notes}</p>}
               <ul className="border rounded-md divide-y">
                 {open.order_items.map((i) => <li key={i.id} className="p-2 flex justify-between"><span>{i.title}{i.size ? ` (${i.size})` : ""} × {i.qty}</span><span>{inr(i.price * i.qty)}</span></li>)}

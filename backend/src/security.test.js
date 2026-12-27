@@ -1,0 +1,155 @@
+// Attacks the real app with a fake Supabase and Razorpay (no network, no real keys).
+// Run: node --test backend/src/security.test.js
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+
+Object.assign(process.env, {
+  NODE_ENV: "production", // index.js must not open its own port
+  SUPABASE_URL: "https://fake.supabase.co",
+  SUPABASE_SERVICE_ROLE_KEY: "fake",
+  SUPABASE_JWT_SECRET: "fake-jwt-secret",
+  RAZORPAY_KEY_ID: "fake",
+  RAZORPAY_KEY_SECRET: "fake-secret",
+});
+
+const realFetch = globalThis.fetch;
+let calls, orderStatus;
+
+const PRODUCTS = [{ id: 1, slug: "cheap", title: "Cheap kite", price: 300, min_wholesale_qty: 20, step_price: 50 }];
+
+globalThis.fetch = async (input, init = {}) => {
+  const url = new URL(typeof input === "string" ? input : input.url ?? input);
+  const method = init.method ?? "GET";
+  const body = init.body ? JSON.parse(init.body) : null;
+  calls.push({ method, path: url.pathname, query: url.searchParams, body });
+  const json = (data, status = 200) =>
+    new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
+  if (url.hostname === "api.razorpay.com") return json({ id: "order_rzp1", amount: body.amount, currency: body.currency });
+  const table = url.pathname.split("/").pop();
+  if (table === "store_settings") return json({ delivery_charge: 200, min_order_kites: 20 });
+  if (table === "products") return json(PRODUCTS);
+  if (method !== "GET") return table === "orders" && method === "POST" ? json({ id: 7 }, 201) : json([], 200);
+  if (table === "orders") return json({ total: 500, status: orderStatus });
+  if (table === "payment_attempts") {
+    const rzp = url.searchParams.get("razorpay_order_id");
+    if (!rzp) return json([]);
+    const row = { id: 3, order_id: 7, attempt_number: 1 };
+    if (rzp !== "eq.order_rzp1") return json([]);
+    return json((new Headers(init.headers).get("accept") ?? "").includes("pgrst.object") ? row : [row]);
+  }
+  return json([]);
+};
+
+let server, base;
+before(async () => {
+  calls = [];
+  const { default: app } = await import("./index.js");
+  server = app.listen(0);
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+after(() => server.close());
+beforeEach(() => { calls = []; orderStatus = "payment_pending"; });
+
+// Each request comes from its own visitor IP unless a test sets one, so rate limits don't interfere.
+let visitor = 0;
+const send = async (method, path, body, headers = {}) => {
+  const res = await realFetch(base + path, { method, headers: { "Content-Type": "application/json", "X-Forwarded-For": `10.0.0.${++visitor}`, ...headers }, body: JSON.stringify(body) });
+  return { status: res.status, body: await res.json() };
+};
+const written = (table, method) => calls.find((c) => c.method === method && c.path.endsWith(`/${table}`));
+
+const billing = { firstName: "A", lastName: "B", email: "a@b.co", phone: "9876543210", address: "x", city: "c", state: "s", pin: "1" };
+
+test("order ignores the buyer's price, total, title, status and account id", async () => {
+  const r = await send("POST", "/api/orders/create", {
+    userId: "victim", billing: { ...billing, status: "confirmed" }, subtotal: 1, shipping: 0, total: 1, status: "confirmed",
+    items: [{ productId: 1, qty: 40, price: 1, title: "Expensive combo", slug: "combo", size: "500 kites" }],
+  });
+  assert.equal(r.status, 200);
+  const order = written("orders", "POST").body[0];
+  assert.equal(order.total, 700); // 300 + 4 × 50 + 200 delivery
+  assert.equal(order.status, "payment_pending");
+  assert.equal(order.user_id, null);
+  const item = written("order_items", "POST").body[0];
+  assert.deepEqual([item.title, item.slug, item.price, item.size], ["Cheap kite", "cheap", 500, "40 kites"]);
+});
+
+test("bad carts and missing billing are rejected", async () => {
+  for (const items of [[{ productId: 1, qty: -40 }], [{ productId: 1, qty: 21 }], [{ productId: 99, qty: 1 }], [null], []]) {
+    assert.equal((await send("POST", "/api/orders/create", { billing, items })).status, 400);
+  }
+  assert.equal((await send("POST", "/api/orders/create", { billing: {}, items: [{ productId: 1, qty: 20 }] })).status, 400);
+  for (const bad of [{ phone: "98765" }, { phone: "+919876543210" }, { email: "not-an-email" }]) {
+    assert.equal((await send("POST", "/api/orders/create", { billing: { ...billing, ...bad }, items: [{ productId: 1, qty: 20 }] })).status, 400);
+  }
+  assert.equal(written("orders", "POST"), undefined);
+});
+
+test("email is optional", async () => {
+  const { email: _email, ...noEmail } = billing;
+  assert.equal((await send("POST", "/api/orders/create", { billing: noEmail, items: [{ productId: 1, qty: 20 }] })).status, 200);
+  assert.equal(written("orders", "POST").body[0].email, "");
+});
+
+test("tracking by phone never asks the database for personal details", async () => {
+  assert.equal((await send("POST", "/api/orders/track", { phone: "98765" })).status, 400);
+  assert.equal((await send("POST", "/api/orders/track", { phone: { like: "%" } })).status, 400);
+  assert.equal((await send("POST", "/api/orders/track", { phone: "9876543210" })).status, 200);
+  const { query } = calls.find((c) => c.path.endsWith("/orders"));
+  assert.equal(query.get("phone"), "eq.9876543210");
+  assert.doesNotMatch(query.get("select"), /name|email|address|phone|\bpin\b|payment|\*/);
+});
+
+test("one visitor cannot run through phone numbers, and does not block others", async () => {
+  const track = (ip) => send("POST", "/api/orders/track", { phone: "9876543210" }, { "X-Forwarded-For": ip });
+  for (let i = 0; i < 10; i++) assert.equal((await track("20.0.0.1")).status, 200);
+  assert.equal((await track("20.0.0.1")).status, 429);
+  assert.equal((await track("20.0.0.2")).status, 200);
+});
+
+test("payment amount and currency come from the server", async () => {
+  await send("POST", "/api/payments/create-order", { amount: 100, currency: "IDR", receipt: "order_7" });
+  const rzp = calls.find((c) => c.path === "/v1/orders").body;
+  assert.deepEqual([rzp.amount, rzp.currency], [50000, "INR"]);
+});
+
+test("a paid order cannot be paid again", async () => {
+  orderStatus = "confirmed";
+  assert.equal((await send("POST", "/api/payments/create-order", { receipt: "order_7" })).status, 409);
+});
+
+test("forged signature is refused; a real one confirms unpaid orders only", async () => {
+  const pay = { razorpay_order_id: "order_rzp1", razorpay_payment_id: "pay_1" };
+  assert.equal((await send("POST", "/api/payments/verify", { ...pay, razorpay_signature: "0".repeat(64) })).status, 400);
+  assert.equal(written("orders", "PATCH"), undefined);
+  const razorpay_signature = createHmac("sha256", "fake-secret").update("order_rzp1|pay_1").digest("hex");
+  assert.equal((await send("POST", "/api/payments/verify", { ...pay, razorpay_signature })).status, 200);
+  const upd = written("orders", "PATCH");
+  assert.equal(upd.body.status, "confirmed");
+  assert.match(upd.query.get("status"), /^in\.\(payment_pending,/);
+});
+
+test("strangers cannot change an order's status", async () => {
+  const s = (body) => send("PATCH", "/api/orders/7/status", body);
+  assert.equal((await s({ status: "confirmed", razorpayOrderId: "order_rzp1" })).status, 403);
+  assert.equal((await s({ status: "payment_failed" })).status, 404);
+  assert.equal((await s({ status: "payment_failed", razorpayOrderId: "order_guess" })).status, 404);
+  assert.equal(written("orders", "PATCH"), undefined);
+  assert.equal((await s({ status: "payment_failed", razorpayOrderId: "order_rzp1", razorpayPaymentId: "x" })).status, 200);
+  const upd = written("orders", "PATCH");
+  assert.deepEqual(upd.body, { status: "payment_failed" });
+  assert.match(upd.query.get("status"), /^in\.\(payment_pending,/); // paid orders are never matched
+  assert.equal((await send("PATCH", "/api/orders/7/attempt-status", { status: "Success", razorpayOrderId: "order_rzp1" })).status, 403);
+});
+
+test("admin and other people's orders need the right login", async () => {
+  const { default: jwt } = await import("jsonwebtoken");
+  const auth = (claims) => ({ Authorization: `Bearer ${jwt.sign(claims, "fake-jwt-secret")}` });
+  const get = async (path, headers) => (await realFetch(base + path, { headers })).status;
+  assert.equal(await get("/api/admin/orders"), 401);
+  assert.equal(await get("/api/admin/orders", auth({ sub: "me", user_metadata: { role: "admin" } })), 403);
+  assert.equal(await get("/api/admin/orders", auth({ sub: "me", app_metadata: { role: "admin" } })), 200);
+  assert.equal(await get("/api/orders/user/victim", auth({ sub: "me" })), 403);
+  assert.equal(await get("/api/orders/user/me", auth({ sub: "me" })), 200);
+});

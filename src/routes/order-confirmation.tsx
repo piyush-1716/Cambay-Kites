@@ -4,7 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import DOMPurify from "dompurify";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { CheckCircle2, Package, Mail, MessageCircle } from "lucide-react";
+import { CheckCircle2, Package, Camera, MessageCircle } from "lucide-react";
 import { z } from "zod";
 import { useEffect, useState } from "react";
 
@@ -90,8 +90,8 @@ function OrderConfirmationPage() {
           </h1>
           <p lang="gu" className="text-base font-semibold text-[#1B4F8C] mb-3">ઉત્તરાયણની શુભેચ્છાઓ 🪁</p>
           <p className="text-muted-foreground mb-8">
-            Your order has been placed successfully. We'll send a confirmation to your email shortly and get started on
-            preparing your order.
+            Your order has been placed successfully. We're getting it ready
+            now. Please take a screenshot of this page.
           </p>
 
           {/* Order details card */}
@@ -116,7 +116,7 @@ function OrderConfirmationPage() {
                 <span className="font-semibold">{SHIPS_IN}</span>
               </div>
               <div className="text-xs text-muted-foreground pt-2 border-t border-border">
-                💡 Save this Order ID for tracking and support inquiries
+                💡 To see your order status, open Track Order and enter the mobile number you used.
               </div>
             </div>
           )}
@@ -124,14 +124,14 @@ function OrderConfirmationPage() {
           {/* Next steps */}
           <div className="grid sm:grid-cols-3 gap-4 mb-8 text-left">
             <div className="border border-border rounded-xl p-4 bg-card flex flex-col items-center text-center gap-2">
-              <Mail className="h-6 w-6 text-primary" />
-              <p className="text-xs font-medium">Check your email</p>
-              <p className="text-xs text-muted-foreground">Confirmation sent to your inbox</p>
+              <Camera className="h-6 w-6 text-primary" />
+              <p className="text-xs font-medium">Save this page</p>
+              <p className="text-xs text-muted-foreground">Take a screenshot of your order number</p>
             </div>
             <div className="border border-border rounded-xl p-4 bg-card flex flex-col items-center text-center gap-2">
               <Package className="h-6 w-6 text-primary" />
               <p className="text-xs font-medium">Track your order</p>
-              <p className="text-xs text-muted-foreground">Use your Order ID &amp; email to track anytime</p>
+              <p className="text-xs text-muted-foreground">Just enter your mobile number, anytime</p>
             </div>
             <div className="border border-border rounded-xl p-4 bg-card flex flex-col items-center text-center gap-2">
               <MessageCircle className="h-6 w-6 text-primary" />
@@ -146,7 +146,7 @@ function OrderConfirmationPage() {
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li className="flex gap-2">
                 <span className="text-primary font-bold">1.</span>
-                <span>We'll verify your payment and send a confirmation email</span>
+                <span>Your payment is received and your order is confirmed</span>
               </li>
               <li className="flex gap-2">
                 <span className="text-primary font-bold">2.</span>
@@ -154,7 +154,7 @@ function OrderConfirmationPage() {
               </li>
               <li className="flex gap-2">
                 <span className="text-primary font-bold">3.</span>
-                <span>You'll receive shipping updates via WhatsApp &amp; email</span>
+                <span>Check the status anytime on Track Order with your mobile number</span>
               </li>
               <li className="flex gap-2">
                 <span className="text-primary font-bold">4.</span>

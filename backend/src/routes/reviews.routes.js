@@ -3,9 +3,9 @@
  */
 
 import { Router } from "express";
+import { generalLimiter } from "../middleware/rateLimiter.js";
 import {
   getReviews,
-  getAllReviews,
   submitReview,
   checkEligibility,
 } from "../controllers/reviews.controller.js";
@@ -13,15 +13,12 @@ import {
 const router = Router();
 
 // GET /api/reviews/eligibility/:productId — check verified purchase eligibility
-router.get("/eligibility/:productId", checkEligibility);
+router.get("/eligibility/:productId", generalLimiter, checkEligibility);
 
 // GET /api/reviews/:productId — public paginated reviews
-router.get("/:productId", getReviews);
-
-// GET /api/reviews — all reviews (with optional ?productId=... or ?product_id=...)
-router.get("/", getAllReviews);
+router.get("/:productId", generalLimiter, getReviews);
 
 // POST /api/reviews — verified customer review submission
-router.post("/", submitReview);
+router.post("/", generalLimiter, submitReview);
 
 export default router;

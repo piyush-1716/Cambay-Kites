@@ -208,11 +208,10 @@ export async function fetchCategoryBySlug(slug: string) {
 // ─── Orders ───────────────────────────────────────────────────────────────────
 
 export async function createOrder(payload: {
-  userId?: string | null;
   billing: {
     firstName: string;
     lastName: string;
-    email: string;
+    email: string; // "" when the customer left it empty
     phone: string;
     address: string;
     city: string;
@@ -223,38 +222,28 @@ export async function createOrder(payload: {
   };
   items: Array<{
     productId?: number | null;
-    slug: string;
-    title: string;
-    price: number;
     qty: number;
-    size?: string | null;
   }>;
-  subtotal: number;
-  shipping: number;
-  total: number;
 }) {
-  console.log(`[api/orders] Creating order for user: ${payload.userId}, total: ₹${payload.total}`);
+  // Only ids and quantities are sent: the server looks up titles and prices itself.
   return apiFetch<{ orderId: number }>("/api/orders/create", {
     method: "POST",
+    headers: await getAuthHeaders(),
     body: JSON.stringify(payload),
   });
 }
 
 export async function updateAttemptStatus(
   orderId: number,
-  attemptNumber: number,
-  status: string,
-  options?: {
-    razorpayPaymentId?: string;
-    paymentResponse?: Record<string, unknown>;
-    errorMessage?: string;
-  }
+  razorpayOrderId: string,
+  status: "failed" | "cancelled",
+  options?: { errorMessage?: string }
 ) {
-  console.log(`[api/orders] Updating attempt status: orderId=${orderId}, attempt=${attemptNumber}, status=${status}`);
+  console.log(`[api/orders] Updating attempt status: orderId=${orderId}, status=${status}`);
   return apiFetch<{ success: boolean }>(`/api/orders/${orderId}/attempt-status`, {
     method: "PATCH",
     body: JSON.stringify({
-      attemptNumber,
+      razorpayOrderId,
       status,
       ...options,
     }),
@@ -263,16 +252,14 @@ export async function updateAttemptStatus(
 
 export async function updateOrderStatus(
   orderId: number,
-  status: string,
-  options?: {
-    razorpayPaymentId?: string;
-    paymentError?: string | null;
-  }
+  razorpayOrderId: string,
+  status: "payment_failed" | "payment_cancelled",
+  options?: { paymentError?: string }
 ) {
   console.log(`[api/orders] Updating order status: orderId=${orderId}, status=${status}`);
   return apiFetch<{ success: boolean }>(`/api/orders/${orderId}/status`, {
     method: "PATCH",
-    body: JSON.stringify({ status, ...options }),
+    body: JSON.stringify({ razorpayOrderId, status, ...options }),
   });
 }
 
@@ -284,25 +271,28 @@ export async function getOrdersByUser(userId: string) {
   });
 }
 
-export async function trackOrder(orderId: number, email: string, userId?: string) {
-  const params = new URLSearchParams({
-    orderId: String(orderId),
-    email,
-    ...(userId ? { userId } : {}),
+export type ApiTrackedOrder = Pick<
+  ApiOrder,
+  "id" | "status" | "created_at" | "subtotal" | "shipping" | "total" | "order_items"
+>;
+
+/** All orders placed with this 10-digit mobile number, newest first. */
+export async function trackOrders(phone: string) {
+  return apiFetch<ApiTrackedOrder[]>("/api/orders/track", {
+    method: "POST",
+    body: JSON.stringify({ phone }),
   });
-  console.log(`[api/orders] Tracking order: ${orderId}, email: ${email}`);
-  return apiFetch<ApiOrder>(`/api/orders/track?${params.toString()}`);
 }
 
 // ─── Payments ─────────────────────────────────────────────────────────────────
 
-export async function createRazorpayOrder(amount: number, currency = "INR", receipt: string) {
-  console.log(`[api/payments] Creating Razorpay order: amount=${amount}, receipt=${receipt}`);
+export async function createRazorpayOrder(receipt: string) {
+  console.log(`[api/payments] Creating Razorpay order: receipt=${receipt}`);
   return apiFetch<{ order_id: string; amount: number; currency: string; attemptNumber: number }>(
     "/api/payments/create-order",
     {
       method: "POST",
-      body: JSON.stringify({ amount, currency, receipt }),
+      body: JSON.stringify({ receipt }),
     }
   );
 }
@@ -346,7 +336,6 @@ export type ApiReviewImage = {
 export type ApiReview = {
   id: number;
   product_id: number | null; // null = general review (admin-added, may cover several products)
-  user_id?: string | null;
   reviewer_name: string;
   rating: number;
   title?: string | null;

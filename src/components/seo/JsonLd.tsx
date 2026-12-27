@@ -14,7 +14,7 @@ export function JsonLd({ data }: JsonLdProps) {
     <script
       type="application/ld+json"
       // biome-ignore lint/security/noDangerouslySetInnerHtml: intentional JSON-LD injection
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data, null, 0) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
     />
   );
 }

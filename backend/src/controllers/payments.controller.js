@@ -7,21 +7,22 @@
 
 import { createRazorpayOrder, verifyRazorpaySignature } from "../lib/razorpay.js";
 import { supabase } from "../lib/supabase.js";
+import { UNPAID_STATUSES } from "./orders.controller.js";
 
 // ── Create Razorpay Order ─────────────────────────────────────────────────────
 
 /**
  * POST /api/payments/create-order
- * Body: { amount, currency, receipt }
+ * Body: { receipt: "order_<id>" } — amount comes from the saved order, currency is always INR.
  */
 export async function createOrder(req, res, next) {
   try {
-    const { amount, currency = "INR", receipt } = req.body; // Client-provided amount is ignored for security
+    const { receipt } = req.body;
 
-    console.log(`[payments] create-order request: amount=${amount}, currency=${currency}, receipt=${receipt}`);
+    console.log(`[payments] create-order request: receipt=${receipt}`);
 
     // Parse receipt to get order ID (e.g., 'order_123')
-    if (!receipt || !receipt.startsWith("order_")) {
+    if (!/^order_\d{1,15}$/.test(receipt)) {
        return res.status(400).json({ error: "Invalid receipt format" });
     }
 
@@ -30,12 +31,15 @@ export async function createOrder(req, res, next) {
     // Fetch authoritative order total from the database
     const { data: dbOrder, error: orderError } = await supabase
       .from("orders")
-      .select("total")
+      .select("total, status")
       .eq("id", orderId)
       .single();
 
     if (orderError || !dbOrder) {
       return res.status(404).json({ error: "Order not found" });
+    }
+    if (!UNPAID_STATUSES.includes(dbOrder.status)) {
+      return res.status(409).json({ error: "This order is already paid or closed." });
     }
 
     const serverAmount = Math.round(dbOrder.total * 100); // in paise
@@ -44,7 +48,8 @@ export async function createOrder(req, res, next) {
     }
 
     console.log(`[payments] Creating Razorpay order with secure amount: ${serverAmount} paise`);
-    const order = await createRazorpayOrder(serverAmount, currency, receipt);
+    // Never take the currency from the request: 75000 paise = ₹750, but 75000 in a weaker currency is far less.
+    const order = await createRazorpayOrder(serverAmount, "INR", receipt);
 
     console.log(`[payments] Razorpay order created: ${order.id}`);
 
@@ -80,7 +85,7 @@ export async function createOrder(req, res, next) {
     });
   } catch (err) {
     console.error("[payments] Error in createOrder:", err);
-    res.status(500).json({ error: err.message || "Failed to create payment order. Please try again." });
+    res.status(500).json({ error: "Failed to create payment order. Please try again." });
   }
 }
 
@@ -96,7 +101,7 @@ export async function verifyPayment(req, res, next) {
 
     console.log(`[payments] verify request: order=${razorpay_order_id}, payment=${razorpay_payment_id}`);
 
-    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+    if (![razorpay_order_id, razorpay_payment_id, razorpay_signature].every((v) => v && typeof v === "string")) {
       return res.status(400).json({ error: "Missing required payment fields" });
     }
 
@@ -132,7 +137,7 @@ export async function verifyPayment(req, res, next) {
     }
 
     // 2. Update the attempt status to success
-    await supabase
+    const { error: attemptUpdateError } = await supabase
       .from("payment_attempts")
       .update({
         status: "success",
@@ -142,14 +147,21 @@ export async function verifyPayment(req, res, next) {
       .eq("order_id", attempt.order_id)
       .eq("attempt_number", attempt.attempt_number);
 
-    // 3. Update the order status to confirmed
-    await supabase
+    // 3. Update the order status to confirmed (unpaid orders only, so replaying an old
+    //    signature can't move a shipped or cancelled order back to confirmed)
+    const { error: orderUpdateError } = await supabase
       .from("orders")
       .update({
         status: "confirmed",
         razorpay_payment_id
       })
-      .eq("id", attempt.order_id);
+      .eq("id", attempt.order_id)
+      .in("status", UNPAID_STATUSES);
+
+    if (attemptUpdateError || orderUpdateError) {
+      console.error("[payments] PAID but not saved:", { order: attempt.order_id, razorpay_payment_id, attemptUpdateError, orderUpdateError });
+      return res.status(500).json({ error: "Payment received but the order could not be updated." });
+    }
 
     console.log(`[payments] ✓ DB updated for order: ${attempt.order_id}`);
 

@@ -148,11 +148,6 @@ export function Header() {
               <Phone className="h-3 w-3 text-emerald-400" />
               <span className="hidden sm:inline">WhatsApp: +91 {CONTACT_PHONE}</span>
             </a>
-            <span className="text-slate-600 hidden sm:inline">|</span>
-            <Link to="/order-tracking" className="hover:text-white hidden sm:flex items-center gap-1 transition-colors">
-              <Truck className="h-3 w-3" />
-              <span>Track Order</span>
-            </Link>
           </div>
         </div>
       </div>
@@ -174,7 +169,7 @@ export function Header() {
             <span className="text-[clamp(1rem,5.4vw,1.5rem)] sm:text-[28px] font-extrabold tracking-tight text-[#2B1B17]" style={{ fontFamily: "var(--font-display)" }}>
               Khambhati<span className="text-[#E8590C]">Kites</span>
             </span>
-            <span className="hidden min-[380px]:inline text-xl">🪁</span>
+            <span className="hidden sm:inline text-xl">🪁</span>
           </div>
           <span className="text-[10px] sm:text-[11px] font-medium text-slate-500 uppercase tracking-wider -mt-1 hidden sm:block">
             Khambhat Kite House • Est. 2010
@@ -257,10 +252,19 @@ export function Header() {
           {/* Mobile search toggle */}
           <Link
             to="/search"
-            className="md:hidden p-2.5 text-slate-700 hover:text-[#E8590C] transition-colors"
+            className="max-[359px]:hidden md:hidden p-2.5 text-slate-700 hover:text-[#E8590C] transition-colors"
             aria-label="Search"
           >
             <Search className="h-5 w-5" />
+          </Link>
+
+          <Link
+            to="/order-tracking"
+            aria-label="Track your order"
+            className="flex flex-col sm:flex-row items-center sm:gap-1.5 px-1 py-1.5 sm:px-3 sm:py-2 text-[10px] sm:text-sm font-semibold text-slate-700 hover:text-[#E8590C] sm:rounded-full sm:border sm:border-slate-200 sm:hover:border-[#E8590C] whitespace-nowrap transition-colors"
+          >
+            <Truck className="h-5 w-5 sm:h-4 sm:w-4" />
+            Track<span className="hidden sm:inline">Order</span>
           </Link>
 
           {/* User Account / Login — hidden while AUTH_ENABLED is false (config/features.ts) */}

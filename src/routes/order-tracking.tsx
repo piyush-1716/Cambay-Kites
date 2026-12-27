@@ -1,11 +1,11 @@
 import { TRANSIT_TIME } from "@/config";
 import { useSettings } from "@/lib/settings";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import DOMPurify from "dompurify";
 import { PageBanner } from "@/components/PageBanner";
 import { StaticPageLayout } from "@/components/site/StaticPageLayout";
-import { trackOrders, type ApiTrackedOrder } from "@/services/api";
+import { trackOrders, TRACK_PHONE_KEY, type ApiTrackedOrder } from "@/services/api";
 import { useAuth } from "@/lib/auth";
 import { AUTH_ENABLED } from "@/config/features";
 import { Search, Package, CheckCircle2, Clock, Truck, XCircle, Loader2, AlertCircle, ChevronDown } from "lucide-react";
@@ -233,7 +233,26 @@ function OrderTrackingPage() {
 
   const { isLoggedIn, showLoginModal } = useAuth();
 
-  const handleTrack = async (e: React.FormEvent) => {
+  const loadOrders = async (digits: string) => {
+    setError(null);
+    setLoading(true);
+    const { data, error: trackError } = await trackOrders(digits);
+    setLoading(false);
+    if (data) setOrders(data);
+    else setError(trackError ?? "Something went wrong. Please try again.");
+  };
+
+  // Ordered on this device before: show those orders straight away, with their live status.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(TRACK_PHONE_KEY);
+      if (!saved) return;
+      setPhone(saved);
+      loadOrders(saved);
+    } catch { /* localStorage unavailable — the form still works */ }
+  }, []);
+
+  const handleTrack = (e: React.FormEvent) => {
     e.preventDefault();
     // Accept "+91 98765 43210", "098765 43210"…: the last 10 digits are the number.
     const digits = phone.replace(/\D/g, "").slice(-10);
@@ -242,12 +261,7 @@ function OrderTrackingPage() {
       setError("Please enter your 10-digit mobile number.");
       return;
     }
-    setError(null);
-    setLoading(true);
-    const { data, error: trackError } = await trackOrders(digits);
-    setLoading(false);
-    if (data) setOrders(data);
-    else setError(trackError ?? "Something went wrong. Please try again.");
+    loadOrders(digits);
   };
 
   // Login wall only when AUTH_ENABLED. Guests track with their phone number.

@@ -20,7 +20,6 @@ type CartCtx = {
   add: (slug: string, qty?: number, size?: string) => boolean;
   remove: (slug: string, size?: string) => void;
   setQty: (slug: string, qty: number, size?: string) => void;
-  clear: () => void;
   count: number;
   /** Kites only, before delivery. */
   subtotal: number;
@@ -159,8 +158,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     );
   };
 
-  const clear = () => setItems([]);
-
   // A pack (e.g. 45 kites) counts as one item in the cart badge.
   const count = items.reduce((s, i) => {
     const p = getProduct(i.slug);
@@ -182,7 +179,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       add,
       remove,
       setQty,
-      clear,
       count,
       subtotal,
       kites,

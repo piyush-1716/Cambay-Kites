@@ -276,6 +276,9 @@ export type ApiTrackedOrder = Pick<
   "id" | "status" | "created_at" | "subtotal" | "shipping" | "total" | "order_items"
 >;
 
+/** localStorage key: mobile number of the last paid order on this device. */
+export const TRACK_PHONE_KEY = "cambay_kites_track_phone";
+
 /** All orders placed with this 10-digit mobile number, newest first. */
 export async function trackOrders(phone: string) {
   return apiFetch<ApiTrackedOrder[]>("/api/orders/track", {

@@ -13,7 +13,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { AUTH_ENABLED } from "@/config/features";
-import { ShieldCheck, Truck, CreditCard, Lock, AlertCircle, CheckCircle2, Landmark, Smartphone } from "lucide-react";
+import { ShieldCheck, Truck, CreditCard, Lock, AlertCircle, Info, CheckCircle2, Landmark, Smartphone } from "lucide-react";
 import DOMPurify from "dompurify";
 import {
   createOrder as apiCreateOrder,
@@ -21,6 +21,7 @@ import {
   verifyPayment as apiVerifyPayment,
   updateAttemptStatus,
   updateOrderStatus,
+  TRACK_PHONE_KEY,
 } from "@/services/api";
 
 export const Route = createFileRoute("/checkout")({
@@ -194,7 +195,7 @@ function Field({
 
 function CheckoutPage() {
   const { email: CONTACT_EMAIL } = useSettings();
-  const { items, subtotal, kites, kitesShort, deliveryCharge, total, clear, getProduct, isLoading } = useCart();
+  const { items, subtotal, kites, kitesShort, deliveryCharge, total, getProduct, isLoading } = useCart();
   const navigate = useNavigate();
   const { retry, resume } = Route.useSearch();
   const razorpayReady = useRazorpayScript();
@@ -291,7 +292,10 @@ function CheckoutPage() {
       // as success and the order as confirmed securely.
 
       trackPixel("Purchase", total, productIds, `order_${orderId}`);
-      clear(); // paid and verified — empty the cart so it can't be re-ordered by accident
+      // The cart is kept on purpose. Remember the number so Track Order can show this customer's orders.
+      try {
+        localStorage.setItem(TRACK_PHONE_KEY, billing.phone);
+      } catch { /* localStorage unavailable — they can type the number instead */ }
 
       toast.success("Payment successful! Your order is confirmed.");
       // Store confirmation data in sessionStorage instead of URL query params
@@ -625,8 +629,8 @@ function CheckoutPage() {
                           maxLength={10}
                         />
                       </div>
-                      <p id="phone-check" className="mt-1.5 flex items-start gap-1.5 text-sm font-medium text-amber-800">
-                        <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                      <p id="phone-check" className="mt-1.5 flex items-start gap-1.5 text-sm text-muted-foreground">
+                        <Info className="h-4 w-4 mt-0.5 flex-shrink-0" />
                         Please check this number again. You need it to track your order, and we call it for delivery.
                       </p>
                     </Field>

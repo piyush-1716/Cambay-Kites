@@ -116,7 +116,7 @@ function OrderConfirmationPage() {
                 <span className="font-semibold">{SHIPS_IN}</span>
               </div>
               <div className="text-xs text-muted-foreground pt-2 border-t border-border">
-                💡 To see your order status, open Track Order and enter the mobile number you used.
+                💡 To see this order and your earlier ones, open Track Order. On another phone, enter the mobile number you used.
               </div>
             </div>
           )}

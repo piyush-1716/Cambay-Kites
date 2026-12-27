@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowRight } from "lucide-react";
 import { productsQuery } from "@/lib/products";
 import { isPack } from "@/lib/packPrice";
+import { useSettings } from "@/lib/settings";
 import { uttarayanStatus, type UttarayanStatus } from "@/lib/uttarayan";
 
 /** A patang: diamond sail, bamboo spine + bow, a small tail, and a string running down to the terraces. */
@@ -83,6 +84,7 @@ function Countdown() {
 }
 
 export function HeroSection() {
+  const { min_order_kites: minKites } = useSettings();
   const { data } = useQuery(productsQuery);
   const packs = (data?.products ?? []).filter((p) => p.available && isPack(p));
   // Price and pack size must come from the same product.
@@ -139,7 +141,7 @@ export function HeroSection() {
           {cheapest && (
             <p className="text-base sm:text-lg text-[#2B1B17]/80">
               From <span className="font-bold text-[#2B1B17]">₹{cheapest.price.toLocaleString()}</span> for {cheapest.min_wholesale_qty} handmade kites
-              <span className="block text-sm sm:text-base">🎨 Mix any designs in one order</span>
+              <span className="block text-sm sm:text-base">🎨 Mix any designs · min. {minKites} kites total</span>
             </p>
           )}
 

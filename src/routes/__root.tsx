@@ -6,6 +6,7 @@ import {
   useRouter,
 } from "@tanstack/react-router";
 
+import { CartBar } from "@/components/site/CartBar";
 import { CartSidebar } from "@/components/site/CartSidebar";
 import { LoginModal } from "@/components/site/LoginModal";
 import { AUTH_ENABLED } from "@/config/features";
@@ -87,11 +88,12 @@ function RootComponent() {
         <CartProvider>
           <AuthProvider>
             <Outlet />
+            <CartBar />
             <CartSidebar />
             {/* Login popup is only mounted when login is enabled (config/features.ts) */}
             {AUTH_ENABLED && <LoginModal />}
             {/* Phones: below the header, so it never covers the cart drawer's checkout button */}
-            <Toaster position={isMobile ? "top-center" : "bottom-left"} mobileOffset={{ top: 72 }} richColors />
+            <Toaster position={isMobile ? "top-center" : "bottom-left"} mobileOffset={{ top: 72 }} offset={{ bottom: 96 }} richColors />
           </AuthProvider>
         </CartProvider>
     </QueryClientProvider>

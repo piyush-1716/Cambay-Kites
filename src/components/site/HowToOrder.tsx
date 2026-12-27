@@ -1,16 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { productsQuery } from "@/lib/products";
-import { isPack, PACK_STEP } from "@/lib/packPrice";
+import { isPack } from "@/lib/packPrice";
+import { useSettings } from "@/lib/settings";
 
-/** Three steps that explain mixing designs in one order. The order minimum is shown only in the cart. */
+/** Three steps that explain mixing designs in one order. */
 export function HowToOrder() {
   const { data } = useQuery(productsQuery);
+  const { min_order_kites: minKites } = useSettings();
   const moq = (data?.products ?? []).find((p) => p.available && isPack(p))?.min_wholesale_qty ?? 20;
 
   const steps = [
     { emoji: "🪁", title: "Pick your designs", desc: "Choose as many kite designs as you like" },
-    { emoji: "➕", title: "Choose how many", desc: `${moq} kites per design, then add ${PACK_STEP} at a time` },
-    { emoji: "📦", title: "Checkout once", desc: "All designs in one order, one delivery" },
+    { emoji: "➕", title: "Choose how many", desc: `From ${moq} kites per design. Tap 50 or 100 to add more in one go` },
+    { emoji: "📦", title: "Checkout once", desc: `${minKites} kites minimum across all designs, one delivery` },
   ];
 
   return (

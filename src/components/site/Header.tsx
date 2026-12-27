@@ -16,7 +16,7 @@ const navItems = [
 ];
 
 export function Header() {
-  const { phone: CONTACT_PHONE, whatsapp: WHATSAPP_NUMBER } = useSettings();
+  const { phone: CONTACT_PHONE, whatsapp: WHATSAPP_NUMBER, min_order_kites: minKites } = useSettings();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
@@ -120,16 +120,22 @@ export function Header() {
       {/* Top Announcement Bar — PatangDori Clean Style */}
       <div className="bg-[#2B1B17] text-slate-100 text-[12px] sm:text-[13px] py-1.5 px-4 font-normal tracking-wide">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 truncate">
-            <span lang="gu" className="font-semibold text-white">કેમ છો! 🙏</span>
-            <span className="text-slate-500">·</span>
-            <span className="font-semibold text-orange-300">🎨 Mix any designs in one order</span>
+          <div className="flex items-center gap-2 sm:gap-3 truncate">
+            <span lang="gu" className="hidden sm:inline font-semibold text-white">કેમ છો! 🙏</span>
             <span className="text-slate-500 hidden sm:inline">·</span>
-            <span className="hidden sm:inline text-slate-200">➕ Add 5 kites at a time</span>
+            <span className="font-semibold text-orange-300">🪁 <span lang="gu">ઉત્તરાયણ</span> Special</span>
+            {minKites > 0 && (
+              <>
+                <span className="text-slate-500">·</span>
+                <span className="text-white">Min. {minKites} kites, mix designs</span>
+              </>
+            )}
             <span className="text-slate-500 hidden md:inline">·</span>
             <span className="hidden md:inline text-slate-200">📦 Safe box packing</span>
             <span className="text-slate-500 hidden lg:inline">·</span>
             <span className="hidden lg:inline text-slate-200">🚚 All-India delivery</span>
+            <span className="text-slate-500 hidden xl:inline">·</span>
+            <span lang="gu" className="hidden xl:inline font-semibold text-orange-300">કાઈ પો છે!</span>
           </div>
           <div className="flex items-center gap-4 shrink-0 text-slate-300">
             <a

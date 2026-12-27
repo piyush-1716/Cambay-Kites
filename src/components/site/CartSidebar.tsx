@@ -5,6 +5,7 @@ import { AUTH_ENABLED } from "@/config/features";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Minus, Plus, Trash2, ShoppingBag, X, ArrowRight } from "lucide-react";
 import { useEffect } from "react";
+import { QtyPicks } from "./PackNote";
 import { OrderProgress } from "@/components/site/OrderProgress";
 
 export function CartSidebar() {
@@ -109,7 +110,7 @@ export function CartSidebar() {
                         <Link
                           to="/product/$slug"
                           params={{ slug: product.slug }}
-                          onClick={closeSidebar}
+                          replace
                           className="font-medium text-sm hover:text-primary line-clamp-2 block"
                         >
                           {product.name}
@@ -153,6 +154,7 @@ export function CartSidebar() {
                         </button>
                       </div>
                     </div>
+                    <QtyPicks p={product} qty={item.qty} onPick={(n) => setQty(item.slug, n, item.size)} />
                   </div>
                 );
               })}
@@ -186,13 +188,19 @@ export function CartSidebar() {
             {/* Checkout button */}
             {/* Guest checkout: login is only required when AUTH_ENABLED (see config/features.ts) */}
             {kitesShort > 0 ? (
-              <button disabled className="w-full rounded-lg py-3 font-medium bg-slate-200 text-slate-500 cursor-not-allowed">
-                Add {kitesShort} more kites to checkout
-              </button>
+              <Link
+                to="/category/$slug"
+                params={{ slug: "kites" }}
+                replace
+                className="flex items-center justify-center gap-2 w-full rounded-lg py-3 font-medium bg-[#1B4F8C] text-white hover:bg-[#153F72] transition"
+              >
+                Add {kitesShort} more kites
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             ) : !AUTH_ENABLED || isLoggedIn ? (
               <Link
                 to="/checkout"
-                onClick={closeSidebar}
+                replace
                 className="flex items-center justify-center gap-2 w-full bg-primary text-primary-foreground rounded-lg py-3 font-medium hover:bg-primary/90 transition"
               >
                 Checkout
@@ -214,9 +222,9 @@ export function CartSidebar() {
             {/* Continue shopping button */}
             <button
               onClick={closeSidebar}
-              className="hidden sm:block w-full py-3 text-sm font-medium border border-border rounded-lg hover:bg-secondary transition"
+              className="w-full py-2 sm:py-3 text-sm font-medium border border-border rounded-lg hover:bg-secondary transition"
             >
-              Continue Shopping
+              ← Continue Shopping
             </button>
           </div>
         )}

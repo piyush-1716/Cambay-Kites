@@ -20,7 +20,6 @@ const SITE_LAUNCH = "2026-11-15";
 const STATIC_PAGES = [
   { path: "/",                      changefreq: "daily",   priority: "1.0", lastmod: TODAY         },
   { path: "/categories",            changefreq: "weekly",  priority: "0.9", lastmod: TODAY         },
-  { path: "/festival-collections",  changefreq: "weekly",  priority: "0.9", lastmod: TODAY         },
   { path: "/wholesale",             changefreq: "monthly", priority: "0.8", lastmod: SITE_LAUNCH   },
   { path: "/kite-guide",            changefreq: "monthly", priority: "0.75", lastmod: SITE_LAUNCH  },
   { path: "/bulk-order",            changefreq: "monthly", priority: "0.7", lastmod: SITE_LAUNCH   },

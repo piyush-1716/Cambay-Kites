@@ -109,11 +109,6 @@ const STATIC_ROUTES = [
     description: "Order bulk kites, customized corporate branding kites, and tournament manja spools directly from Gujarat with pan-India transport.",
   },
   {
-    path: "/festival-collections",
-    title: "Uttarayan & Makar Sankranti Kite Specials — Khambhati Kites",
-    description: "Shop handmade Khambhat kites for Uttarayan 2027 and Makar Sankranti. Mix any designs in one order, delivered all over India.",
-  },
-  {
     path: "/order-tracking",
     title: "Track Your Order — Khambhati Kites",
     description: "Check live delivery status for your Khambhati Kites package.",

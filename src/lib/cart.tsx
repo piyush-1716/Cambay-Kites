@@ -54,8 +54,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   });
   
   const { data: catalog, isPending } = useQuery(productsQuery);
-  // A fallback catalog cannot confirm stock or invalidate saved cart entries.
-  const products = catalog?.isFallback ? undefined : catalog?.products;
+  // A failed load cannot confirm stock or invalidate saved cart entries.
+  const products = catalog?.failed ? undefined : catalog?.products;
   // The open cart is its own history entry, so the phone's Back button closes it instead of leaving the page.
   const router = useRouter();
   const sidebarOpen = useRouterState({ select: (s) => !!s.location.state.cart });

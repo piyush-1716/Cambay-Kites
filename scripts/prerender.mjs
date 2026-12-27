@@ -81,7 +81,7 @@ const STATIC_ROUTES = [
   {
     path: "/categories",
     title: "All Kite & Manja Categories — Khambhati Kites",
-    description: "Browse 6 cord, 9 cord, 12 cord manja, Addhi & Pauni patangs, wooden firkis, and combo kits.",
+    description: "Browse handmade paper kites from Khambhat. Cotton manja and wooden firkis coming soon this season.",
   },
   {
     path: "/faq",
@@ -100,8 +100,8 @@ const STATIC_ROUTES = [
   },
   {
     path: "/wholesale",
-    title: "Wholesale & Bulk Kite Orders — Khambhati Kites",
-    description: "Tiered wholesale discounts for kite clubs, retail stores, and corporate Uttarayan events.",
+    title: "Wholesale Kites — Khambhati Kites",
+    description: "Wholesale kites from Khambhat. Contact us for the price.",
   },
   {
     path: "/bulk-order",
@@ -110,8 +110,8 @@ const STATIC_ROUTES = [
   },
   {
     path: "/festival-collections",
-    title: "Makar Sankranti & Uttarayan Festival Kits — Khambhati Kites",
-    description: "Ready-to-fly complete kite packages with firki and sharpened cotton manja.",
+    title: "Uttarayan & Makar Sankranti Kite Specials — Khambhati Kites",
+    description: "Shop handmade Khambhat kites for Uttarayan 2027 and Makar Sankranti. Mix any designs in one order, delivered all over India.",
   },
   {
     path: "/order-tracking",

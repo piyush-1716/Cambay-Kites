@@ -19,7 +19,7 @@ const terms = [
   "That Khambhati Kites only saves and stores personal contact details of its customers for analytical or other purposes as stipulated in its policies, and does not store any financial details.",
   "That the customer shall solely be responsible for any mishaps while operating this website and shall not hold Khambhati Kites or its affiliates liable for any data leak or transactional hazards.",
   "That in case of any dissatisfaction, the customer shall first approach the concerned officer of the website to resolve the issue. We are committed to serving our customers in the best possible way.",
-  "That in case of any dispute, only the Courts located within the territory of New Delhi shall have the appropriate jurisdiction to try and decide the matter.",
+  "That in case of any dispute, only the Courts located within the territory of Khambhat shall have the appropriate jurisdiction to try and decide the matter.",
   "That you have read and understood these terms and conditions before placing an order at Khambhati Kites.",
 ];
 

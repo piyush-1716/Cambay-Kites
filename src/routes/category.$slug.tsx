@@ -11,6 +11,7 @@ import {
 } from "@/lib/products";
 import { useCart } from "@/lib/cart";
 import { PackNote } from "@/components/site/PackNote";
+import { ComingSoon } from "@/components/site/ComingSoon";
 import { ChevronRight, SlidersHorizontal, ShoppingBag, X } from "lucide-react";
 import { useState } from "react";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -130,6 +131,7 @@ function CategoryPage() {
               >
                 <SlidersHorizontal className="h-4 w-4" /> Browse Categories
               </button>
+              {sorted.length > 0 && <>
               <p className="text-sm text-muted-foreground">
                 <span className="hidden sm:inline">Showing </span><span className="text-foreground font-medium">{sorted.length}</span> products
               </p>
@@ -143,12 +145,21 @@ function CategoryPage() {
                 <option value="price-desc">Price: high to low</option>
                 <option value="name">Name: A to Z</option>
               </select>
+              </>}
             </div>
 
             {sorted.length === 0 ? (
-              <div className="text-center py-20 border border-dashed border-border rounded-2xl">
-                <p className="text-muted-foreground">No products in this category yet.</p>
-              </div>
+              <ComingSoon slug={category.slug} name={category.name}>
+                {category.slug !== "kites" && (
+                  <Link
+                    to="/category/$slug"
+                    params={{ slug: "kites" }}
+                    className="mt-6 inline-flex bg-primary text-primary-foreground rounded-full px-6 py-3 text-sm font-medium hover:bg-primary/90 transition-colors"
+                  >
+                    <span><span lang="gu">પતંગ જુઓ</span> · Shop kites</span>
+                  </Link>
+                )}
+              </ComingSoon>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
                 {sorted.map((p) => {

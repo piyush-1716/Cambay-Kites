@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { productsQuery, cardTitle, kiteSizeLabel, type Product } from "@/lib/products";
 import { useCart } from "@/lib/cart";
 import { PackNote, QtyPicks } from "@/components/site/PackNote";
+import { ComingSoon } from "@/components/site/ComingSoon";
 import { ShoppingBag, Check, Minus, Plus } from "lucide-react";
 import { isPack, linePrice, PACK_STEP } from "@/lib/packPrice";
 import { useEffect, useState } from "react";
@@ -192,9 +193,11 @@ const SHELVES = [
   },
 ];
 
-function Shelf({ shelf, products, loading }: { shelf: (typeof SHELVES)[number]; products: Product[]; loading: boolean }) {
+function Shelf({ shelf, products, loading, failed }: { shelf: (typeof SHELVES)[number]; products: Product[]; loading: boolean; failed: boolean }) {
   const items = products.filter(shelf.match);
-  if (!loading && items.length === 0) return null;
+  // An outage is not "coming soon".
+  if (failed) return null;
+  const empty = !loading && items.length === 0;
 
   return (
     <section id={shelf.slug} className="max-w-7xl mx-auto px-4 lg:px-6 scroll-mt-44">
@@ -205,13 +208,15 @@ function Shelf({ shelf, products, loading }: { shelf: (typeof SHELVES)[number]; 
           </h2>
           <p className="text-sm text-slate-500 mt-1">{shelf.desc}</p>
         </div>
-        <Link
-          to="/category/$slug"
-          params={{ slug: shelf.slug }}
-          className="text-sm font-bold text-[#E8590C] hover:text-[#C2410C] whitespace-nowrap"
-        >
-          {shelf.linkText}
-        </Link>
+        {!empty && (
+          <Link
+            to="/category/$slug"
+            params={{ slug: shelf.slug }}
+            className="text-sm font-bold text-[#E8590C] hover:text-[#C2410C] whitespace-nowrap"
+          >
+            {shelf.linkText}
+          </Link>
+        )}
       </div>
 
       {loading ? (
@@ -220,6 +225,8 @@ function Shelf({ shelf, products, loading }: { shelf: (typeof SHELVES)[number]; 
             <div key={i} className="aspect-[3/4] bg-slate-100 rounded-2xl animate-pulse" />
           ))}
         </div>
+      ) : empty ? (
+        <ComingSoon slug={shelf.slug} name={shelf.title} />
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           {items.map((p) => (
@@ -238,7 +245,7 @@ export function FeaturedProducts() {
   return (
     <div className="pt-12 pb-8 space-y-14">
       {SHELVES.map((shelf) => (
-        <Shelf key={shelf.slug} shelf={shelf} products={products} loading={loading} />
+        <Shelf key={shelf.slug} shelf={shelf} products={products} loading={loading} failed={!!data?.failed} />
       ))}
     </div>
   );

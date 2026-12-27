@@ -19,7 +19,7 @@ export const Route = createFileRoute("/product/$slug")({
     const title = product ? `${product.name} — Khambhati Kites` : "Product — Khambhati Kites";
     const description = product?.shortDescription
       ? product.shortDescription.slice(0, 160)
-      : "Shop premium authentic kites, tournament-grade Manja, and festival kits from Khambhati Kites. Delivered all over India.";
+      : "Shop handmade kites from Khambhati Kites. Delivered all over India.";
     const path = `/product/${product?.slug ?? ""}`;
     return {
       meta: [
@@ -340,7 +340,7 @@ function ProductPage() {
 
               <div className="bg-secondary/60 rounded-xl p-4 text-xs sm:text-sm space-y-1.5 mb-6 border border-border">
                 <p className="font-semibold text-foreground">Special Kite & Packaging Requests?</p>
-                <p className="text-muted-foreground">Mention your preferred color mix, spool tension or custom bridal knot needs in the order notes at checkout.</p>
+                <p className="text-muted-foreground">Mention your preferred color mix, spool tension or custom bridle knot needs in the order notes at checkout.</p>
               </div>
 
               <div className="grid grid-cols-3 gap-3 text-center text-xs">

@@ -34,14 +34,13 @@ function BulkOrderPage() {
             Khambhati Kites is Gujarat's premier partner for large-scale kite distributions and festival events. Whether you need 100 kites for a local society celebration or 50,000+ custom-printed logo kites for a corporate marketing campaign, our Khambhat manufacturing facilities are equipped to deliver.
           </p>
           <p>
-            We supply authentic hand-crafted Addhi and Pauni kites, unglazed safety cotton Saddi for beginner events, professional Bareilly/Surati competition manja, and sturdy wooden firkis.
+            We supply authentic hand-crafted Addhi and Pauni kites. Cotton manja and wooden firkis are coming soon this season.
           </p>
           <h4>Our Bulk Capabilities:</h4>
           <ul>
             <li>Custom screen-printed logos & festive artwork on paper or polyester kites</li>
             <li>Reinforced heavy-gauge crate packing to ensure zero transit damage</li>
             <li>Direct pan-India surface cargo and express air logistics</li>
-            <li>GST invoice compliance and formal vendor billing</li>
           </ul>
         </article>
         <div className="mt-8 rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm">

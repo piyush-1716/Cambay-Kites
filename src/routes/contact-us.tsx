@@ -1,4 +1,3 @@
-import { CONTACT_EMAIL, CONTACT_PHONE } from "@/config"; // page description for search engines only
 import { useSettings } from "@/lib/settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { Mail, Phone, MapPin } from "lucide-react";
@@ -10,7 +9,7 @@ import { canonical, og, twitter } from "@/lib/seo";
 export const Route = createFileRoute("/contact-us")({
   head: () => {
     const title = "Contact Us — Khambhati Kites | Khambhat Workshop & Support";
-    const description = `Contact Khambhati Kites via email ${CONTACT_EMAIL}, phone +91 ${CONTACT_PHONE}, or visit our workshop in Khambhat, Gujarat, India.`;
+    const description = "Contact Khambhati Kites by phone, WhatsApp or email, or visit our workshop in Khambhat, Gujarat, India.";
     return {
       meta: [
         { title },
@@ -36,7 +35,7 @@ function ContactPage() {
       <PageBanner
         title="Contact Khambhati Kites"
         crumb="Contact Us"
-        subtitle="Get in touch for custom festival packs, wholesale bulk queries, or general support."
+        subtitle="Get in touch for orders, wholesale queries, or general support."
       />
       <div className="mx-auto grid max-w-5xl gap-10 px-4 py-12 lg:grid-cols-2">
         <div className="space-y-6">

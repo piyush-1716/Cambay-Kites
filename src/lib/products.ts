@@ -2,8 +2,7 @@
  * src/lib/products.ts
  *
  * Product and category data fetching — Khambhati Kites.
- * Fetches from the backend API, with fallback to curated authentic kite products
- * so the store always presents a complete, high-quality, PatangDori-style catalogue.
+ * Products come only from the backend API, so the site sells exactly what Admin lists.
  */
 
 import { queryOptions } from "@tanstack/react-query";
@@ -93,7 +92,7 @@ export type Category = {
   description?: string;
 };
 
-// ─── Curated Fallback Data (PatangDori Style) ─────────────────────────────────
+// ─── Fallback categories (navigation still works if the API is down) ──────────
 
 export const FALLBACK_CATEGORIES: Category[] = [
   {
@@ -170,260 +169,6 @@ export const FALLBACK_CATEGORIES: Category[] = [
   },
 ];
 
-export const FALLBACK_PRODUCTS: Product[] = [
-  {
-    id: 101,
-    title: "Ustad Noori Lachi Best Manjha 12 Cord 1000m | Export Quality",
-    name: "Ustad Noori Lachi Best Manjha 12 Cord 1000m | Export Quality",
-    slug: "ustad-noori-lachi-best-manjha-12-cord-1000m",
-    price: 850,
-    old: 1100,
-    old_price: 1100,
-    img: "/images/homepage/bareilly-manja-9cord.jpg",
-    bestseller: true,
-    tag: "Sale!",
-    rating: 4.9,
-    reviews: 142,
-    categorySlug: "manja-threads",
-    categoryName: "Manja & Flying Threads",
-    manja_cord: "12-Cord",
-    gallery: [
-      "/images/homepage/bareilly-manja-9cord.jpg",
-      "/images/homepage/bareilly-manja-9cord.jpg",
-    ],
-    shortDescription: "Original Bareilly master artisan 12-cord cotton manja. Diamond sharp glass & starch glaze, perfect for tournament combat.",
-  },
-  {
-    id: 102,
-    title: "Bareilly Made Glider Manjha Super Sharp 9 Cord 1000 Yards",
-    name: "Bareilly Made Glider Manjha Super Sharp 9 Cord 1000 Yards",
-    slug: "bareilly-glider-manjha-9-cord-1000-yards",
-    price: 650,
-    old: 850,
-    old_price: 850,
-    img: "/images/homepage/bareilly-manja-9cord.jpg",
-    bestseller: true,
-    tag: "Best Seller",
-    rating: 4.8,
-    reviews: 98,
-    categorySlug: "manja-threads",
-    categoryName: "Manja & Flying Threads",
-    manja_cord: "9-Cord",
-    gallery: [
-      "/images/homepage/bareilly-manja-9cord.jpg",
-    ],
-    shortDescription: "Precision balanced 9-cord thread with smooth feed and razor sharpness. Ideal for all-round Uttarayan flyers.",
-  },
-  {
-    id: 103,
-    title: "Cambay Special 8400 Thread 1000 Yards Extreme Sharp Manjha",
-    name: "Cambay Special 8400 Thread 1000 Yards Extreme Sharp Manjha",
-    slug: "cambay-special-8400-thread-1000-yards",
-    price: 550,
-    old: 700,
-    old_price: 700,
-    img: "/images/homepage/silk-velvet-16cord.jpg",
-    bestseller: true,
-    tag: "Artisan Pick",
-    rating: 5.0,
-    reviews: 64,
-    categorySlug: "manja-threads",
-    categoryName: "Manja & Flying Threads",
-    manja_cord: "6-Cord",
-    gallery: [
-      "/images/homepage/silk-velvet-16cord.jpg",
-    ],
-    shortDescription: "Khambhat heritage 8400 pure cotton formulation. Zero Chinese plastic nylon — legal, eco-friendly, and devastatingly sharp.",
-  },
-  {
-    id: 104,
-    title: "Ustad Shakir Samrat Super Strong 12 Cord Manja 3000m Bareilly",
-    name: "Ustad Shakir Samrat Super Strong 12 Cord Manja 3000m Bareilly",
-    slug: "ustad-shakir-samrat-12-cord-3000m-bareilly",
-    price: 2200,
-    old: 2600,
-    old_price: 2600,
-    img: "/images/homepage/classic-wooden-firki.jpg",
-    bestseller: true,
-    tag: "Tournament Pro",
-    rating: 4.9,
-    reviews: 189,
-    categorySlug: "manja-threads",
-    categoryName: "Manja & Flying Threads",
-    manja_cord: "12-Cord",
-    gallery: [
-      "/images/homepage/classic-wooden-firki.jpg",
-    ],
-    shortDescription: "Full length 3000 meter spool seasoned by Shakir Samrat workshop. Built for high altitude dogfights.",
-  },
-  {
-    id: 105,
-    title: "Beat Chinese Manja — Maharana Heritage Manja 9 Cord 6000m",
-    name: "Beat Chinese Manja — Maharana Heritage Manja 9 Cord 6000m",
-    slug: "maharana-heritage-manja-9-cord-6000m",
-    price: 3800,
-    old: 4500,
-    old_price: 4500,
-    img: "/images/homepage/maharana-heritage-manja.jpg",
-    bestseller: true,
-    tag: "Heritage",
-    rating: 5.0,
-    reviews: 215,
-    categorySlug: "manja-threads",
-    categoryName: "Manja & Flying Threads",
-    manja_cord: "9-Cord",
-    gallery: [
-      "/images/homepage/maharana-heritage-manja.jpg",
-    ],
-    shortDescription: "Our flagship pure cotton Maharana Heritage 9-cord reel. Unbeatable cutting speed without dangerous nylon.",
-  },
-  {
-    id: 106,
-    title: "Pauni Patang (पौनी पतंग) Tournament Kite — Pack of 25",
-    name: "Pauni Patang (पौनी पतंग) Tournament Kite — Pack of 25",
-    slug: "pauni-patang-pack-of-25",
-    price: 750,
-    old: 950,
-    old_price: 950,
-    img: "https://hdzresjxhnakbzcmzqbr.supabase.co/storage/v1/object/public/products/kite-c5020f57.jpg",
-    bestseller: true,
-    tag: "Pack of 25",
-    rating: 4.9,
-    reviews: 112,
-    categorySlug: "kites",
-    categoryName: "Kites (Patang)",
-    kite_size: "Pauni (0.75 Tawa)",
-    gallery: [
-      "https://hdzresjxhnakbzcmzqbr.supabase.co/storage/v1/object/public/products/kite-c5020f57.jpg",
-    ],
-    shortDescription: "Standard 0.75 Tawa Pauna size. Perfectly balanced thin bamboo spine and German butter paper. Shipped in rigid tube carton.",
-  },
-  {
-    id: 107,
-    title: "Chand Addhi Patang (અડધિયાં પતંગ) — Pack of 40 Kites",
-    name: "Chand Addhi Patang (અડધિયાં પતંગ) — Pack of 40 Kites",
-    slug: "chand-addhi-patang-pack-of-40",
-    price: 880,
-    old: 1100,
-    old_price: 1100,
-    img: "https://hdzresjxhnakbzcmzqbr.supabase.co/storage/v1/object/public/products/kite-384e1fe0.jpg",
-    bestseller: true,
-    tag: "Pack of 40",
-    rating: 4.8,
-    reviews: 88,
-    categorySlug: "kites",
-    categoryName: "Kites (Patang)",
-    kite_size: "Addhi (Half Sheet)",
-    gallery: [
-      "https://hdzresjxhnakbzcmzqbr.supabase.co/storage/v1/object/public/products/kite-384e1fe0.jpg",
-    ],
-    shortDescription: "Classic Addhi combat kites favored across Gujarat & Rajasthan. Fast maneuverability in quick winds.",
-  },
-  {
-    id: 108,
-    title: "Enjoy Your First Flight — Starter Pack of 10 Kites",
-    name: "Enjoy Your First Flight — Starter Pack of 10 Kites",
-    slug: "starter-pack-of-10-kites",
-    price: 399,
-    old: 499,
-    old_price: 499,
-    img: "https://hdzresjxhnakbzcmzqbr.supabase.co/storage/v1/object/public/products/kite-832ab19f.jpg",
-    bestseller: true,
-    tag: "Starter Set",
-    rating: 4.9,
-    reviews: 175,
-    categorySlug: "kites",
-    categoryName: "Kites (Patang)",
-    is_combo: true,
-    gallery: [
-      "https://hdzresjxhnakbzcmzqbr.supabase.co/storage/v1/object/public/products/kite-832ab19f.jpg",
-    ],
-    shortDescription: "Curated beginner kit: 5 Addhi Patangs + 5 Manjoli Patangs. Complete with rigid zero-damage packaging.",
-  },
-  {
-    id: 109,
-    title: "Classic 12 Reel Wooden Charkhi with Durable Tuff Wheels",
-    name: "Classic 12 Reel Wooden Charkhi with Durable Tuff Wheels",
-    slug: "classic-12-reel-wooden-charkhi",
-    price: 650,
-    old: 850,
-    old_price: 850,
-    img: "/images/homepage/classic-wooden-firki.jpg",
-    bestseller: true,
-    tag: "Accessories",
-    rating: 4.9,
-    reviews: 130,
-    categorySlug: "accessories",
-    categoryName: "Firki & Reels (Charkhi)",
-    gallery: [
-      "/images/homepage/classic-wooden-firki.jpg",
-    ],
-    shortDescription: "Strong handles with reinforced tuff rims. Minimum 4 to 5 years durability under intense kite fighting tension.",
-  },
-  {
-    id: 110,
-    title: "Foldable Kite Bag (Up to 250 Kites Storage Capacity)",
-    name: "Foldable Kite Bag (Up to 250 Kites Storage Capacity)",
-    slug: "foldable-kite-bag-250-capacity",
-    price: 499,
-    old: 699,
-    old_price: 699,
-    img: "/images/homepage/classic-wooden-firki.jpg",
-    bestseller: false,
-    tag: "Storage",
-    rating: 4.8,
-    reviews: 67,
-    categorySlug: "accessories",
-    categoryName: "Firki & Reels (Charkhi)",
-    gallery: [
-      "/images/homepage/classic-wooden-firki.jpg",
-    ],
-    shortDescription: "Keep your Pauna and Addhi kites completely safe, dry and unbent. Reinforced zipper and shoulder carry strap.",
-  },
-  {
-    id: 111,
-    title: "Bareilly Famous Shona Kites Platinum Range 6 Cord (1000m)",
-    name: "Bareilly Famous Shona Kites Platinum Range 6 Cord (1000m)",
-    slug: "bareilly-shona-kites-platinum-6-cord-1000m",
-    price: 480,
-    old: 600,
-    old_price: 600,
-    img: "/images/homepage/bareilly-manja-9cord.jpg",
-    bestseller: false,
-    tag: "6-Cord",
-    rating: 4.7,
-    reviews: 76,
-    categorySlug: "manja-threads",
-    categoryName: "Manja & Flying Threads",
-    manja_cord: "6-Cord",
-    gallery: [
-      "/images/homepage/bareilly-manja-9cord.jpg",
-    ],
-    shortDescription: "Super smooth release and dependable grip for light to medium fighter kites.",
-  },
-  {
-    id: 112,
-    title: "MultiColor Big Pauna Sheet Bana Tournament Kite — Pack of 20",
-    name: "MultiColor Big Pauna Sheet Bana Tournament Kite — Pack of 20",
-    slug: "multicolor-big-pauna-bana-pack-of-20",
-    price: 950,
-    old: 1200,
-    old_price: 1200,
-    img: "https://hdzresjxhnakbzcmzqbr.supabase.co/storage/v1/object/public/products/kite-c5020f57.jpg",
-    bestseller: false,
-    tag: "Bana Kites",
-    rating: 5.0,
-    reviews: 94,
-    categorySlug: "kites",
-    categoryName: "Kites (Patang)",
-    kite_size: "Bana (26x26)",
-    gallery: [
-      "https://hdzresjxhnakbzcmzqbr.supabase.co/storage/v1/object/public/products/kite-c5020f57.jpg",
-    ],
-    shortDescription: "Large-format tournament kites designed for gusty afternoon winds and maximum sky visibility.",
-  },
-];
-
 // ─── Adapters ─────────────────────────────────────────────────────────────────
 
 function adaptProduct(p: ApiProduct): Product {
@@ -472,8 +217,7 @@ function adaptCategory(c: ApiCategory): Category {
 
 async function fetchCatalog() {
   const { data } = await fetchAllProducts();
-  if (data?.length) return { products: data.map(adaptProduct), isFallback: false };
-  return { products: FALLBACK_PRODUCTS, isFallback: true };
+  return { products: (data ?? []).map(adaptProduct), failed: !data };
 }
 
 export async function fetchProducts(): Promise<Product[]> {
@@ -487,43 +231,20 @@ export const productsQuery = queryOptions({
 });
 
 export async function fetchProductBySlug(slug: string): Promise<Product | null> {
-  try {
-    const { data } = await apiFetchProductBySlug(slug);
-    if (data) return adaptProduct(data);
-  } catch {
-    // fallback below
-  }
-  return FALLBACK_PRODUCTS.find((p) => p.slug === slug) ?? null;
+  const { data } = await apiFetchProductBySlug(slug);
+  return data ? adaptProduct(data) : null;
 }
 
 export async function fetchProductById(id: number): Promise<Product | null> {
-  try {
-    const { data } = await apiFetchProductById(id);
-    if (data) return adaptProduct(data);
-  } catch {
-    // fallback below
-  }
-  return FALLBACK_PRODUCTS.find((p) => p.id === id) ?? null;
+  const { data } = await apiFetchProductById(id);
+  return data ? adaptProduct(data) : null;
 }
 
 export async function fetchProductsByCategory(categorySlug: string): Promise<Product[]> {
-  try {
-    const { data } = await apiFetchProductsByCategory(categorySlug);
-    if (data && data.length > 0) return data.map(adaptProduct);
-  } catch {
-    // fallback below
-  }
-  // Filter fallback products
-  if (categorySlug === "kites") {
-    return FALLBACK_PRODUCTS.filter((p) => p.categorySlug === "kites");
-  }
-  if (categorySlug === "manja-threads" || categorySlug.includes("cord") || categorySlug === "surati-manja") {
-    return FALLBACK_PRODUCTS.filter((p) => p.categorySlug === "manja-threads");
-  }
-  if (categorySlug === "accessories") {
-    return FALLBACK_PRODUCTS.filter((p) => p.categorySlug === "accessories");
-  }
-  return FALLBACK_PRODUCTS;
+  const { data } = await apiFetchProductsByCategory(categorySlug);
+  // An outage must show the error page, not "coming soon".
+  if (!data) throw new Error("Could not load products. Please try again.");
+  return data.map(adaptProduct);
 }
 
 // ─── Category fetching ────────────────────────────────────────────────────────

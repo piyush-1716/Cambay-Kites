@@ -29,7 +29,7 @@ function ShippingPage() {
       <article className="prose-policy mx-auto max-w-3xl px-4 py-12">
         <p>All products are carefully packaged as we deliver products all over India.</p>
         <p>
-          Khambhati Kites sends all packages via reputed courier services such as Fedex, Delhivery, Blue
+          Khambhati Kites sends all packages via reputed courier services such as FedEx, Delhivery, Blue
           Dart, First Flight, India Post etc.
         </p>
         <p>

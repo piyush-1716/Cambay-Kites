@@ -9,12 +9,12 @@ import { CustomerReviews } from "@/components/site/CustomerReviews";
 import { Footer } from "@/components/site/Footer";
 import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { CONTACT_EMAIL, CONTACT_PHONE } from "@/config";
+import { useSettings } from "@/lib/settings";
 import { canonical, og, twitter, SITE_URL, SITE_NAME, DEFAULT_DESCRIPTION } from "@/lib/seo";
 
 const HOME_TITLE = "Kite Shop and Manja Shop Online — Khambhati Kites | Pure Cotton Manjha India";
 
-const HOME_SCHEMA = [
+const homeSchema = (phone: string, email: string) => [
   {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -24,7 +24,7 @@ const HOME_SCHEMA = [
     logo: { "@type": "ImageObject", url: `${SITE_URL}/web-app-manifest-512x512.png` },
     foundingDate: "2010",
     description:
-      "Handcrafted kites, tournament-grade pure cotton Manja, wooden firkis and festival combo kits from Khambhat, Gujarat.",
+      "Handcrafted kites, tournament-grade pure cotton Manja, and wooden firkis from Khambhat, Gujarat.",
     address: {
       "@type": "PostalAddress",
       addressLocality: "Khambhat",
@@ -33,9 +33,10 @@ const HOME_SCHEMA = [
     },
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: `+91-${CONTACT_PHONE}`,
+      telephone: `+91-${phone}`,
       contactType: "customer service",
-      email: CONTACT_EMAIL,
+      email,
+      availableLanguage: ["English", "Hindi", "Gujarati"],
     },
     sameAs: [
       "https://www.instagram.com/khambhati_kites",
@@ -73,9 +74,10 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const { phone, email } = useSettings();
   return (
     <div className="min-h-screen bg-white flex flex-col font-sans text-slate-900">
-      <JsonLd data={HOME_SCHEMA} />
+      <JsonLd data={homeSchema(phone, email)} />
       <Header />
       <main className="overflow-x-hidden">
         {/* Kai Po Che sky + Uttarayan countdown */}

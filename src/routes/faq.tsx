@@ -12,19 +12,15 @@ const faqs = [
   },
   {
     q: "What cord strength of Manja should I purchase?",
-    a: "For beginners and family terrace flying, 6-cord cotton is ideal and safe. For competitive flyers and breezy rooftops, 9-cord or 12-cord Bareilly/Surati thread provides ideal cutting power and wind control. For tournament dogfights, 16-cord provides maximum tensile tension.",
+    a: "Our manja is coming soon this season. For beginners and family terrace flying, 6-cord cotton is ideal and safe. For competitive flyers and breezy rooftops, 9-cord or 12-cord Bareilly/Surati thread provides ideal cutting power and wind control. For tournament dogfights, 16-cord provides maximum tensile tension.",
   },
   {
     q: "How early should I place an order for Makar Sankranti / Uttarayan?",
-    a: `Please order ${FESTIVAL_ORDER_BY}. Orders ship in ${SHIPS_IN}, then take ${TRANSIT_TIME}, depending on transport volume.`,
+    a: `Please order ${FESTIVAL_ORDER_BY}, and earlier if you can. Orders ship in ${SHIPS_IN}, then take ${TRANSIT_TIME}, depending on transport volume.`,
   },
   {
     q: "Do you offer wholesale prices for retailers and corporate events?",
-    a: "Yes! We offer substantial tiered volume discounts starting from 50 pieces up to 50,000+ pieces. Visit our Wholesale page or message us directly on WhatsApp for an immediate proforma quote.",
-  },
-  {
-    q: "Are your combo kits ready to fly right out of the box?",
-    a: "Yes. Our Ready-To-Fly festival kits come with balanced kites, pre-wound manja on sturdy wooden or polymer firkis, and protective finger safety tape so you can fly immediately without complex knotting.",
+    a: "Yes! Please contact us for the price. Send your quantity through our Wholesale page or message us directly on WhatsApp.",
   },
   {
     q: "Which online payment methods do you accept?",

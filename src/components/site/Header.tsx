@@ -7,7 +7,6 @@ import { AUTH_ENABLED } from "@/config/features";
 import { supabase } from "@/lib/supabase";
 import { normaliseProductForSearch, type SearchResult } from "@/lib/search";
 import { useSettings } from "@/lib/settings";
-import { FALLBACK_PRODUCTS } from "@/lib/products";
 
 const navItems = [
   { label: "Home", to: "/" },
@@ -28,7 +27,7 @@ export function Header() {
   const { count, subtotal, openSidebar } = useCart();
   const { user, isLoggedIn, showLoginModal } = useAuth();
 
-  // Debounced search with fallback
+  // Debounced search
   useEffect(() => {
     if (!searchQuery.trim()) {
       setSearchResults([]);
@@ -45,43 +44,9 @@ export function Header() {
           .eq("available", true)
           .limit(6);
 
-        if (data && data.length > 0) {
-          setSearchResults(data.map(normaliseProductForSearch));
-        } else {
-          // Search fallback data
-          const q = searchQuery.toLowerCase().trim();
-          const matches = FALLBACK_PRODUCTS.filter(
-            (p) =>
-              p.title.toLowerCase().includes(q) ||
-              (p.manja_cord && p.manja_cord.toLowerCase().includes(q)) ||
-              (p.kite_size && p.kite_size.toLowerCase().includes(q))
-          ).slice(0, 6);
-          setSearchResults(
-            matches.map((p) => ({
-              slug: p.slug,
-              name: p.title,
-              price: p.price,
-              old: p.old,
-              img: p.img,
-            }))
-          );
-        }
+        setSearchResults((data ?? []).map(normaliseProductForSearch));
       } catch {
-        const q = searchQuery.toLowerCase().trim();
-        const matches = FALLBACK_PRODUCTS.filter(
-          (p) =>
-            p.title.toLowerCase().includes(q) ||
-            (p.manja_cord && p.manja_cord.toLowerCase().includes(q))
-        ).slice(0, 6);
-        setSearchResults(
-          matches.map((p) => ({
-            slug: p.slug,
-            name: p.title,
-            price: p.price,
-            old: p.old,
-            img: p.img,
-          }))
-        );
+        setSearchResults([]);
       } finally {
         setSearchLoading(false);
       }
@@ -188,7 +153,7 @@ export function Header() {
               }}
               onFocus={() => setSearchOpen(true)}
               className="w-full bg-[#F4FBFE] text-[#2B1B17] placeholder-slate-400 text-sm rounded-full pl-4 pr-12 py-2.5 border border-[#E2E8F0] focus:border-[#E8590C] focus:bg-white focus:outline-hidden transition-all shadow-xs"
-              placeholder="Search 6 cord, 9 cord, 12 cord, Pauni patang, wooden firki..."
+              placeholder="Search kites: heart, eye, chapat, dragon, tricolor..."
             />
             <button
               type="submit"
@@ -203,7 +168,7 @@ export function Header() {
           {searchOpen && searchQuery.trim() && (
             <div className="absolute top-full mt-2 left-0 right-0 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden z-50">
               {searchLoading ? (
-                <div className="p-4 text-sm text-center text-slate-500">Searching kites and manja…</div>
+                <div className="p-4 text-sm text-center text-slate-500">Searching kites…</div>
               ) : searchResults.length > 0 ? (
                 <>
                   <ul className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
@@ -240,7 +205,7 @@ export function Header() {
                 </>
               ) : (
                 <div className="p-4 text-sm text-center text-slate-500">
-                  No kite or manja found for "{searchQuery}". Try "9 cord" or "Pauni".
+                  No kite found for "{searchQuery}". Try "heart" or "chapat".
                 </div>
               )}
             </div>
@@ -338,7 +303,7 @@ export function Header() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-[#F4FBFE] text-sm rounded-full pl-4 pr-12 py-2 border border-slate-200 focus:outline-hidden"
-              placeholder="Search kites, manja, firki..."
+              placeholder="Search kites: heart, eye, chapat..."
             />
             <button type="submit" aria-label="Search" className="absolute right-0 inset-y-0 px-4 text-slate-500">
               <Search className="h-4 w-4" />

@@ -288,9 +288,9 @@ function Orders() {
 // Shown live on the shop (header, footer, contact page, cart…); the order total uses the same values.
 
 const SETTINGS_FIELDS: Array<[keyof ApiSettings, string, string]> = [
-  ["whatsapp", "WhatsApp number (with country code, digits only)", "919724617640"],
-  ["phone", "Phone (10 digits)", "9724617640"],
-  ["email", "Email", "info@khambhatikites.shop"],
+  ["whatsapp", "WhatsApp number (with country code, digits only)", "919876543210"],
+  ["phone", "Phone (10 digits)", "9876543210"],
+  ["email", "Email", "name@example.com"],
   ["address", "Address", "Workshop: …, Khambhat, Gujarat"],
   ["delivery_charge", "Delivery & packing charge per order (₹)", "200"],
   ["min_order_kites", "Minimum kites per order (all designs together)", "100"],

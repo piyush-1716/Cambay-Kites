@@ -2,6 +2,12 @@
 
 Newest first. One entry per change. See [README.md](README.md) for the rules.
 
+## 2026-12-27 — Product spelling fixes
+- **Migration:** migrations/2026-12-27_product-spelling.sql
+- **Why:** "Khambati", "uniqe" and "Multcolor" showed on the shop.
+- **Changes:** data only — corrects those words in `products.title` and `products.description` (products 8, 10, 18, 26). Slugs and links stay the same.
+- **Applied:** yes (2026-12-27; no typos left on the live site)
+
 ## 2026-12-27 — SECURITY: close public access to orders and customer data
 - **Migration:** migrations/2026-12-27_lock-down-orders.sql
 - **Why:** security audit. With the public (anon) key, anyone could read every order (names, phones, addresses), change any order's `total` or `status`, insert already-"confirmed" orders and add items to orders, all without going through the backend.

@@ -8,7 +8,7 @@ export const Route = createFileRoute("/about-us")({
   head: () => {
     const title = "About Us — Khambhati Kites | Khambhat's Authentic Kite Makers";
     const description =
-      "Khambhati Kites is rooted in Khambhat, Gujarat — crafting authentic paper patangs, tournament-grade Manja and Makar Sankranti festival kits since 2010.";
+      "Khambhati Kites is rooted in Khambhat, Gujarat — crafting authentic paper patangs, handmade for Uttarayan and Makar Sankranti since 2010.";
     return {
       meta: [
         { title },
@@ -34,7 +34,7 @@ function AboutPage() {
       <article className="prose-policy mx-auto max-w-3xl px-4 py-12">
         <h2>What We Do</h2>
         <p>
-          Khambhati Kites is India's dedicated online destination for authentic handcrafted kites, competition-grade Manja, and comprehensive festival kits. We cater to everyone from rooftop holiday flyers to tournament champion kite fighters, shipping direct from the artisan workshops of Gujarat and Bareilly.
+          Khambhati Kites is India's dedicated online destination for authentic handcrafted kites, with cotton manja and firkis coming soon this season. We cater to everyone from rooftop holiday flyers to tournament champion kite fighters, shipping direct from the artisan workshops of Gujarat and Bareilly.
         </p>
 
         <h2>Rooted in Khambhat (Cambay), Gujarat</h2>
@@ -48,9 +48,8 @@ function AboutPage() {
         <h2>Our Core Offerings</h2>
         <ul>
           <li><strong>Traditional Indian Paper Kites:</strong> Hand-cut tissue paper Addhi, Pauni, Bana and Cheel patangs.</li>
-          <li><strong>Manja &amp; Flying Threads:</strong> 6-cord, 9-cord, 12-cord and 16-cord Surati and Bareilly glass-glazed cotton &amp; synthetic threads.</li>
-          <li><strong>Firki &amp; Reels:</strong> Smooth-bearing wooden charkhis and heavy-duty polymer reels.</li>
-          <li><strong>Ready-To-Fly Kits:</strong> Curated family and party packs containing kites, thread, and safety accessories.</li>
+          <li><strong>Manja &amp; Flying Threads:</strong> 6-cord, 9-cord, 12-cord and 16-cord Surati and Bareilly glass-glazed cotton threads (coming soon this season).</li>
+          <li><strong>Firki &amp; Reels:</strong> Smooth-bearing wooden charkhis and heavy-duty polymer reels (coming soon this season).</li>
           <li><strong>Wholesale &amp; Custom Branding:</strong> Supplying retail shops, event planners and corporate campaigns with custom-printed kites.</li>
         </ul>
 

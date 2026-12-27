@@ -118,6 +118,7 @@ function KiteGuidePage() {
               2. Understanding Manja Cord Ratings (Strand Count)
             </h3>
           </div>
+          <p className="mb-4 text-sm font-semibold text-primary">Our manja and firkis are coming soon this season.</p>
 
           <div className="overflow-x-auto rounded-2xl border border-border bg-card">
             <table className="w-full text-left text-sm">
@@ -169,7 +170,7 @@ function KiteGuidePage() {
             </div>
             <div className="flex items-start gap-3">
               <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-              <span>Use cotton Saddi for the initial bridal knot (kanni) to allow proper flex without tearing paper.</span>
+              <span>Use cotton Saddi for the initial bridle knot (kanni) to allow proper flex without tearing paper.</span>
             </div>
           </div>
         </div>
@@ -177,10 +178,11 @@ function KiteGuidePage() {
         {/* Quick CTA */}
         <div className="text-center py-6">
           <Link
-            to="/festival-collections"
+            to="/category/$slug"
+            params={{ slug: "kites" }}
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-all shadow-lg"
           >
-            <span>Explore Tested Ready-To-Fly Kits</span>
+            <span>Shop Kites</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

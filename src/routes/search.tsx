@@ -139,7 +139,7 @@ function SearchPage() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search kites, manja, firkis..."
+              placeholder="Search kites: heart, eye, chapat..."
               className="w-full bg-card border border-border rounded-full pl-12 pr-28 py-3.5 text-sm lg:text-base focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary shadow-sm"
             />
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -229,7 +229,7 @@ function SearchPage() {
           <div className="text-center py-20">
             <Search className="h-16 w-16 mx-auto text-muted-foreground/40 mb-4" />
             <h2 className="text-xl font-semibold mb-2 text-muted-foreground">What are you looking for?</h2>
-            <p className="text-sm text-muted-foreground">Search for kites, manja, firkis and more</p>
+            <p className="text-sm text-muted-foreground">Try heart, eye, chapat, dragon or tricolor</p>
           </div>
         )}
       </main>

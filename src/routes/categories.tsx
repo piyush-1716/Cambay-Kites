@@ -8,7 +8,7 @@ import { canonical, og, twitter } from "@/lib/seo";
 export const Route = createFileRoute("/categories")({
   head: () => {
     const title = "All Kite & Manja Categories — Khambhati Kites";
-    const description = "Browse paper kites, cotton manja, wooden firkis and festival kits at Khambhati Kites.";
+    const description = "Browse handmade paper kites from Khambhat. Cotton manja and wooden firkis coming soon this season.";
     return {
       meta: [
         { title },
@@ -41,7 +41,7 @@ function CategoriesPage() {
           <div className="text-center mb-12">
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold mb-4">All Categories</h1>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Explore our complete collection of kites, manja, firkis and festival kits.
+              Handmade kites from Khambhat. Manja and firkis are coming soon this season.
             </p>
           </div>
 

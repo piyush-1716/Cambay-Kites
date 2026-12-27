@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { productsQuery, cardTitle, kiteSizeLabel, type Product } from "@/lib/products";
 import { useCart } from "@/lib/cart";
-import { PackNote } from "@/components/site/PackNote";
+import { PackNote, QtyPicks } from "@/components/site/PackNote";
 import { ShoppingBag, Check, Minus, Plus } from "lucide-react";
 import { isPack, linePrice, PACK_STEP } from "@/lib/packPrice";
 import { useEffect, useState } from "react";
@@ -151,6 +151,7 @@ function ProductCard({ p }: { p: Product }) {
                 <Plus className="h-4 w-4" />
               </button>
             </div>
+            <QtyPicks p={p} qty={inCart.qty} onPick={(n) => setQty(p.slug, n)} />
             <p className="text-center text-xs font-semibold text-emerald-700">✓ In cart · ₹{linePrice(p, inCart.qty).toLocaleString()}</p>
           </div>
         ) : (

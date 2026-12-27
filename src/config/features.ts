@@ -11,9 +11,9 @@
  * --------------------------------------------------------
  * - Header: no Login button / account icon.
  * - Cart + cart sidebar: "Checkout" goes straight to /checkout.
- * - Checkout: works as guest (email + phone typed in the form). The backend
+ * - Checkout: works as guest (phone required, email optional). The backend
  *   already accepts guest orders (orders.user_id is nullable).
- * - Order tracking: lookup by Order ID + email, no login needed.
+ * - Order tracking: lookup by phone number, no login needed.
  * - Profile page: shows a "not available" message instead of a login prompt.
  * - Reviews: "write a review" is hidden (reviews need a logged-in buyer).
  * - LoginModal is not mounted at all.

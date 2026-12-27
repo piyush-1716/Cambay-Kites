@@ -20,3 +20,25 @@ export function PackNote({ p, className = "" }: { p: Parameters<typeof isPack>[0
     </div>
   );
 }
+
+/** One-tap quantities, so nobody has to press +5 again and again. */
+export function QtyPicks({ p, qty, onPick }: { p: Parameters<typeof isPack>[0]; qty: number; onPick: (n: number) => void }) {
+  if (!isPack(p)) return null;
+  return (
+    <div className="flex gap-1.5">
+      {[50, 100].filter((n) => n > p.min_wholesale_qty!).map((n) => (
+        <button
+          key={n}
+          type="button"
+          onClick={() => onPick(n)}
+          aria-pressed={qty === n}
+          className={`flex-1 whitespace-nowrap rounded-full border px-2.5 py-2 text-xs font-bold transition ${
+            qty === n ? "border-[#1B4F8C] bg-[#1B4F8C] text-white" : "border-slate-300 bg-white text-[#1B4F8C] hover:border-[#1B4F8C]"
+          }`}
+        >
+          {n} kites
+        </button>
+      ))}
+    </div>
+  );
+}

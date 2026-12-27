@@ -9,7 +9,7 @@ Most complete scripts: `../../sql queries/cambay_kites_setup.sql` and `../../sql
 | `products` | Catalogue | `slug`, `price`, `available`, `bestseller`; pack pricing: `min_wholesale_qty` (kites in price, min per design), `step_price` (per 5 extra kites); `box_qty`/`box_charge` dropped 2026-12-27 |
 | `store_settings` | One row (id = 1) edited in Admin → Settings | `delivery_charge` (flat, per order), `min_order_kites` (whole cart), `phone`, `whatsapp`, `email`, `address`; RLS on, backend-only; added 2026-12-27 |
 | `product_images` | Extra gallery images per product | |
-| `orders` | One row per order | billing fields, `subtotal/shipping/total`, `status`, `payment_*`; **`user_id` nullable → guest orders allowed** |
+| `orders` | One row per order | billing fields, `subtotal/shipping/total`, `status`, `payment_*`; **`user_id` nullable → guest orders allowed**; `email` optional at checkout (saved as `''`); `phone` = 10 digits, used for order tracking |
 | `order_items` | Line items | snapshot of title/price/qty/size |
 | `payment_attempts` | Each Razorpay attempt | linked to `orders` |
 | `profiles` / `users` / `customers` / `users_legacy` | User data (auth-related) | only used when login is enabled |
@@ -21,6 +21,9 @@ Most complete scripts: `../../sql queries/cambay_kites_setup.sql` and `../../sql
 | `stones`, `product_stones` | Legacy (GajananGems) | likely unused |
 
 Edge function: `../functions/send-order-email`.
+
+## Access rule
+Orders, order items, payment attempts, customers and form submissions are **backend-only**: RLS on with no policies (migration 2026-12-27_lock-down-orders). Never add an anon/public policy to them; the anon key is visible to every visitor.
 
 ## Order status flow
 `payment_pending → (paid/confirmed) → shipped → delivered`, or `payment_failed` / `payment_cancelled`. Client may only set the last two; paid status is set by the server after payment verification.

@@ -1,16 +1,23 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useRouter, useRouterState } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { productsQuery, type Product } from "./products";
 import { isPack, linePrice, orderKites, snapQty } from "./packPrice";
 import { useSettings } from "./settings";
 import { trackPixel } from "./pixel";
 
+declare module "@tanstack/react-router" {
+  interface HistoryState {
+    cart?: boolean;
+  }
+}
+
 export type CartItem = { slug: string; qty: number; size?: string };
 
 type CartCtx = {
   items: CartItem[];
-  add: (slug: string, qty?: number, size?: string, options?: { openSidebar?: boolean }) => boolean;
+  add: (slug: string, qty?: number, size?: string) => boolean;
   remove: (slug: string, size?: string) => void;
   setQty: (slug: string, qty: number, size?: string) => void;
   clear: () => void;
@@ -50,7 +57,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const { data: catalog, isPending } = useQuery(productsQuery);
   // A fallback catalog cannot confirm stock or invalidate saved cart entries.
   const products = catalog?.isFallback ? undefined : catalog?.products;
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  // The open cart is its own history entry, so the phone's Back button closes it instead of leaving the page.
+  const router = useRouter();
+  const sidebarOpen = useRouterState({ select: (s) => !!s.location.state.cart });
+  const openSidebar = () => {
+    if (router.state.location.state.cart) return;
+    router.navigate({ to: ".", search: true, hash: true, state: (s) => ({ ...s, cart: true }), resetScroll: false });
+  };
+  const closeSidebar = () => {
+    if (router.state.location.state.cart) router.history.back();
+  };
   const [removedItems, setRemovedItems] = useState<Array<{ name: string; reason: string }>>([]);
 
   // Persist cart to localStorage whenever it changes
@@ -91,7 +107,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const getProduct = (slug: string): Product | undefined =>
     products?.find((p) => p.slug === slug && p.available);
 
-  const add: CartCtx["add"] = (slug, qty = 1, size, { openSidebar = true } = {}) => {
+  const add: CartCtx["add"] = (slug, qty = 1, size) => {
     if (!products) {
       toast.error(
         isPending
@@ -123,7 +139,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
     trackPixel("AddToCart", linePrice(product, snapQty(product, qty)), [product.id]);
     toast.success(`લપેટ! 🪁 ${product.name} added to cart`);
-    setSidebarOpen(openSidebar);
     return true;
   };
 
@@ -178,8 +193,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       isLoading: isPending,
       getProduct,
       sidebarOpen,
-      openSidebar: () => setSidebarOpen(true),
-      closeSidebar: () => setSidebarOpen(false),
+      openSidebar,
+      closeSidebar,
       removedItems,
       clearRemovedItemsNotification: () => setRemovedItems([]),
     }}>

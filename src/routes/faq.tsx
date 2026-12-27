@@ -32,7 +32,7 @@ const faqs = [
   },
   {
     q: "How do I track my kite shipment?",
-    a: "Visit our Order Tracking page at any time with your Order ID and billing email to see your order status.",
+    a: "Open our Order Tracking page and enter the mobile number you used while ordering. You will see all your orders and their status.",
   },
 ];
 

@@ -6,6 +6,7 @@ import { isPack, linePrice, PACK_STEP, packLabel } from "@/lib/packPrice";
 import { useAuth } from "@/lib/auth";
 import { AUTH_ENABLED } from "@/config/features";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
+import { QtyPicks } from "@/components/site/PackNote";
 import { OrderProgress } from "@/components/site/OrderProgress";
 
 import { canonical, noindex } from "@/lib/seo";
@@ -66,10 +67,13 @@ function CartPage() {
                       </div>
                     </div>
                     <div className="hidden md:block">₹{p.price.toLocaleString()}<div className="text-xs text-muted-foreground">{packLabel(p)}</div></div>
+                    <div className="w-fit space-y-1.5">
                     <div className="flex items-center border border-border rounded-full w-fit">
                       <button onClick={() => setQty(it.slug, it.qty - step, it.size)} className="p-3.5 md:p-2" aria-label="Decrease"><Minus className="h-3 w-3" /></button>
                       <span className="px-1 md:px-3 text-sm whitespace-nowrap">{it.qty}{step > 1 && " kites"}</span>
                       <button onClick={() => setQty(it.slug, it.qty + step, it.size)} className="p-3.5 md:p-2" aria-label="Increase"><Plus className="h-3 w-3" /></button>
+                    </div>
+                    <QtyPicks p={p} qty={it.qty} onPick={(n) => setQty(it.slug, n, it.size)} />
                     </div>
                     <div className="font-medium">₹{linePrice(p, it.qty).toLocaleString()}</div>
                     <button onClick={() => remove(it.slug, it.size)} className="p-3 md:p-2 text-muted-foreground hover:text-destructive" aria-label="Remove">

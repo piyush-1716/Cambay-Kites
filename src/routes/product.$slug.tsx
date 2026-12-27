@@ -9,7 +9,7 @@ import { fetchProductBySlug, productsQuery, cardTitle, kiteSizeLabel, type Produ
 import { useCart } from "@/lib/cart";
 import { isPack, linePrice, PACK_STEP, snapQty } from "@/lib/packPrice";
 import { trackPixel } from "@/lib/pixel";
-import { PackNote } from "@/components/site/PackNote";
+import { PackNote, QtyPicks } from "@/components/site/PackNote";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { canonical, og, twitter, productSchema, breadcrumbSchema, SITE_URL } from "@/lib/seo";
 
@@ -173,7 +173,7 @@ function ProductGallery({ gallery, productName, hasDiscount }: {
 function ProductPage() {
   const { product, related }: { product: Product; related: Product[] } = Route.useLoaderData();
   const navigate = useNavigate();
-  const { add: addToCart } = useCart();
+  const { add: addToCart, minKites } = useCart();
 
   // Pack products: qty is pieces (MOQ, then +5); plain products: qty is units.
   const pack = isPack(product);
@@ -190,7 +190,7 @@ function ProductPage() {
   };
 
   const handleOrderNow = () => {
-    if (addToCart(product.slug, qty, size, { openSidebar: false })) {
+    if (addToCart(product.slug, qty, size)) {
       navigate({ to: "/checkout" });
     }
   };
@@ -289,7 +289,7 @@ function ProductPage() {
 
               {/* Quantity selector */}
               {pack && <p className="text-sm font-semibold mb-2 text-foreground">How many kites?</p>}
-              <div className="flex items-center gap-4 mb-6">
+              <div className="flex flex-wrap items-center gap-4 mb-6">
                 <div className="flex items-center border border-border rounded-full overflow-hidden bg-card">
                   <button onClick={() => setQty(snapQty(product, qty - step))} disabled={snapQty(product, qty - step) === qty} className="px-4 py-2.5 hover:bg-secondary transition disabled:opacity-40" aria-label="Decrease quantity">
                     <Minus className="h-4 w-4" />
@@ -299,6 +299,7 @@ function ProductPage() {
                     <Plus className="h-4 w-4" />
                   </button>
                 </div>
+                <QtyPicks p={product} qty={qty} onPick={(n) => setQty(snapQty(product, n))} />
               </div>
 
               {pack && (
@@ -310,7 +311,7 @@ function ProductPage() {
                   <p className="text-xl font-bold text-foreground">Your total: ₹{linePrice(product, qty).toLocaleString()}</p>
                   <p className="flex items-start gap-1.5 text-emerald-700 font-medium">
                     <Palette className="h-4 w-4 mt-0.5 shrink-0" />
-                    Mix this with other designs in the same order — one checkout, one delivery
+                    {minKites > 0 && `Minimum order is ${minKites} kites in total. `}Mix this with other designs in the same order — one checkout, one delivery
                   </p>
                   <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
                     <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />

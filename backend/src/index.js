@@ -25,6 +25,10 @@ import settingsRoutes from "./routes/settings.routes.js";
 const app = express();
 const PORT = process.env.PORT || 3001;
 
+app.disable("x-powered-by");
+// Behind Vercel's proxy: without this every visitor shares one IP, and so one rate limit.
+app.set("trust proxy", 1);
+
 // ─── Global Middleware ────────────────────────────────────────────────────────
 
 app.use(corsMiddleware);
@@ -77,14 +81,13 @@ if (process.env.NODE_ENV !== "production") {
     console.log("   GET  /api/categories/:slug");
     console.log("   POST /api/orders/create");
     console.log("   GET  /api/orders/user/:userId");
-    console.log("   GET  /api/orders/track?orderId=&email=");
+    console.log("   POST /api/orders/track");
     console.log("   POST /api/payments/create-order");
     console.log("   POST /api/payments/verify");
     console.log("   POST /api/payments/failure");
     console.log("   POST /api/payments/cancel");
     console.log("   POST /api/contact");
     console.log("   GET  /api/sitemap");
-    console.log("   GET  /api/reviews");
     console.log("   GET  /api/reviews/:productId");
     console.log("   POST /api/reviews");
     console.log("   *    /api/admin/reviews (admin)\n");

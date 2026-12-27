@@ -1,13 +1,15 @@
 import { useSettings } from "@/lib/settings";
+import { useCart } from "@/lib/cart";
 import { MessageCircle } from "lucide-react";
 
 export function WhatsAppFloat() {
   const { whatsapp: WHATSAPP_NUMBER } = useSettings();
+  const { count } = useCart();
   const message = encodeURIComponent("Hi Khambhati Kites! I'd like to inquire about your kites, manja and wholesale deals.");
   const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
 
   return (
-    <aside aria-label="Quick WhatsApp support" className="fixed bottom-6 right-6 z-50">
+    <aside aria-label="Quick WhatsApp support" className={`fixed right-6 z-30 ${count ? "bottom-24" : "bottom-6"}`}>
       <a
         href={href}
         target="_blank"

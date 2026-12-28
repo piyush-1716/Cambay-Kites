@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { PACK_STEP } from "@/lib/packPrice";
+import { PACK_STEP, perKite } from "@/lib/packPrice";
 import { kiteSizeLabel } from "@/lib/products";
 import { adminApi, productImages, type AdminProduct, type AdminOrder, type AdminReview } from "@/services/adminApi";
 import { fetchAllCategories, fetchSettings, type ApiCategory, type ApiSettings } from "@/services/api";
@@ -95,13 +95,6 @@ const EMPTY: Form = {
   kite_size: "", kite_type: "", manja_cord: "", min_wholesale_qty: "", step_price: "", available: true, bestseller: false, is_combo: false,
 };
 
-const unitPriceFormat = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
 function PerKitePrice({
   price,
   count,
@@ -116,7 +109,7 @@ function PerKitePrice({
 
   return (
     <span className="mt-1 block whitespace-nowrap text-xs text-muted-foreground tabular-nums">
-      {unitPriceFormat.format(amount / count)}/kite
+      {inr(perKite(amount, count))}/kite
     </span>
   );
 }

@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  HeadContent,
   Outlet,
   Link,
   createRootRouteWithContext,
@@ -14,10 +15,12 @@ import { CartProvider } from "@/lib/cart";
 import { AuthProvider } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { NotFoundHead } from "@/components/seo/NotFoundHead";
 
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <NotFoundHead />
       <div className="max-w-md text-center">
         <p className="text-6xl" aria-hidden>🪁</p>
         <h1 lang="gu" className="mt-3 text-4xl font-bold text-[#E8590C]">પતંગ કપાઈ ગઈ!</h1>
@@ -85,6 +88,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+        <HeadContent />
         <CartProvider>
           <AuthProvider>
             <Outlet />

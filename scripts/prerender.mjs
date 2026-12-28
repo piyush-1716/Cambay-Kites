@@ -1,169 +1,121 @@
 /**
  * scripts/prerender.mjs
  *
- * Post-build static prerender script for Khambhati Kites.
+ * Runs after `vite build`. Writes one HTML file per page with that page's own title,
+ * description, canonical and social tags, read from the route's head() in src/routes.
+ * The page body is still rendered in the browser.
  *
- * Run AFTER `vite build`. Reads dist/index.html as a template and writes
- * one HTML file per route with the correct page-specific:
- *   - <title>
- *   - <meta name="description">
- *   - <link rel="canonical">
- *   - OG / Twitter meta tags
- *
- * Usage: node scripts/prerender.mjs
+ * Products added after a deploy work straight away; their static tags appear on the next deploy.
  */
 
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
+import { QueryClient } from "@tanstack/react-query";
+import { createMemoryHistory } from "@tanstack/react-router";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, "..");
-const DIST = path.resolve(ROOT, "dist");
-const SITE_URL = "https://www.khambhatikites.shop";
-const DEFAULT_DESC =
-  "Buy handcrafted kites, tournament-grade pure cotton Manja & wooden firkis from Khambhat, Gujarat. Delivered all over India.";
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DIST = path.join(ROOT, "dist");
 
-// ─── helpers ─────────────────────────────────────────────────────────────────
+// Locally the API address is empty (Vite's dev proxy handles it), which Node cannot fetch.
+process.env.VITE_API_BASE_URL ||= "https://www.khambhatikites.shop";
 
-function escAttr(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/\u2014/g, "&#8212;")
-    .replace(/\u2013/g, "&#8211;")
-    .replace(/\u2019/g, "&#8217;");
-}
-
-function injectMeta(template, { title, description, canonical, ogImage }) {
-  const t   = escAttr(title);
-  const d   = escAttr(description.slice(0, 160));
-  const c   = escAttr(canonical);
-  const img = escAttr(ogImage || `${SITE_URL}/web-app-manifest-512x512.png`);
-
-  let html = template;
-
-  html = html.replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`);
-  html = html.replace(
-    /<meta name="description"[^>]*\/?>/,
-    `<meta name="description" content="${d}" />`
-  );
-  html = html.replace(
-    /<meta name="robots"[^>]*\/?>/,
-    `<meta name="robots" content="index, follow" />`
-  );
-  html = html.replace(/<link rel="canonical"[^>]*\/?>\s*/g, "");
-  html = html.replace("</head>", `  <link rel="canonical" href="${c}" />\n</head>`);
-  html = html.replace(/<meta property="og:title"[^>]*\/?>/, `<meta property="og:title" content="${t}" />`);
-  html = html.replace(/<meta property="og:description"[^>]*\/?>/, `<meta property="og:description" content="${d}" />`);
-  html = html.replace(/<meta property="og:url"[^>]*\/?>/, `<meta property="og:url" content="${c}" />`);
-  html = html.replace(/<meta property="og:image"[^>]*\/?>/, `<meta property="og:image" content="${img}" />`);
-  html = html.replace(/<meta name="twitter:title"[^>]*\/?>/, `<meta name="twitter:title" content="${t}" />`);
-  html = html.replace(/<meta name="twitter:description"[^>]*\/?>/, `<meta name="twitter:description" content="${d}" />`);
-
-  return html;
-}
-
-function writeRoute(urlPath, html) {
-  const rel = urlPath === "/" ? "" : urlPath.replace(/^\//, "");
-  const dir = path.join(DIST, rel);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, "index.html"), html, { encoding: "utf8" });
-  console.log(`  OK  ${urlPath}`);
-}
-
-const STATIC_ROUTES = [
-  {
-    path: "/",
-    title: "Kite Shop and Manja Shop Online — Khambhati Kites | Pure Cotton Manjha India",
-    description: DEFAULT_DESC,
-  },
-  {
-    path: "/categories",
-    title: "All Kite & Manja Categories — Khambhati Kites",
-    description: "Browse handmade paper kites from Khambhat. Cotton manja and wooden firkis coming soon this season.",
-  },
-  {
-    path: "/faq",
-    title: "FAQ — Khambhati Kites | Questions Flyers Ask",
-    description: "Answers about manja cord strengths, rigid box packaging, shipping times, and kite sizes.",
-  },
-  {
-    path: "/about-us",
-    title: "About Us — Khambhati Kites | Khambhat's Authentic Kite House",
-    description: "Preserving Gujarat's kite craft since 2010. Handcrafted paper kites and tournament cotton thread.",
-  },
-  {
-    path: "/contact-us",
-    title: "Contact Us — Khambhati Kites | Phone & WhatsApp",
-    description: "Contact Khambhati Kites for order support and wholesale enquiries by phone or WhatsApp.",
-  },
-  {
-    path: "/wholesale",
-    title: "Wholesale Kites — Khambhati Kites",
-    description: "Wholesale kites from Khambhat. Contact us for the price.",
-  },
-  {
-    path: "/bulk-order",
-    title: "Bulk Kite Orders & Corporate Event Supply — Khambhati Kites",
-    description: "Order bulk kites, customized corporate branding kites, and tournament manja spools directly from Gujarat with pan-India transport.",
-  },
-  {
-    path: "/order-tracking",
-    title: "Track Your Order — Khambhati Kites",
-    description: "Check live delivery status for your Khambhati Kites package.",
-  },
-  {
-    path: "/kite-guide",
-    title: "Kite & Manja Guide — Khambhati Kites",
-    description: "Learn how to choose between 6, 9, 12 cord manja and Addhi vs Pauni kites.",
-  },
-  {
-    path: "/privacy-policy",
-    title: "Privacy Policy — Khambhati Kites",
-    description: "How Khambhati Kites protects your privacy and personal information.",
-  },
-  {
-    path: "/terms-conditions",
-    title: "Terms & Conditions — Khambhati Kites",
-    description: "Terms and conditions for purchasing from Khambhati Kites.",
-  },
-  {
-    path: "/shipping-policy",
-    title: "Shipping & Damage-Proof Packaging Policy — Khambhati Kites",
-    description: "Flat delivery & packing charge, anywhere in India, with rigid hardboard kite carton packaging.",
-  },
-  {
-    path: "/returns-refund-policy",
-    title: "Returns & Refund Policy — Khambhati Kites",
-    description: "Our policy on returns, refunds, and damaged transit replacements.",
-  },
+const PAGES = [
+  "/categories",
+  "/faq",
+  "/about-us",
+  "/contact-us",
+  "/wholesale",
+  "/bulk-order",
+  "/order-tracking",
+  "/kite-guide",
+  "/privacy-policy",
+  "/terms-conditions",
+  "/shipping-policy",
+  "/returns-refund-policy",
 ];
 
-async function main() {
-  console.log("\n--- Khambhati Kites Static Prerender ---\n");
+const esc = (s) =>
+  String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-  const templatePath = path.join(DIST, "index.html");
-  if (!fs.existsSync(templatePath)) {
-    console.error("ERROR: dist/index.html not found. Run `vite build` first.");
-    process.exit(1);
-  }
-  const template = fs.readFileSync(templatePath, "utf8");
+const tag = (name, attrs) =>
+  `<${name} data-static-seo ${Object.entries(attrs).map(([k, v]) => `${k}="${esc(v)}"`).join(" ")} />`;
 
-  console.log("Static pages:");
-  for (const route of STATIC_ROUTES) {
-    const html = injectMeta(template, {
-      title: route.title,
-      description: route.description,
-      canonical: `${SITE_URL}${route.path}`,
-    });
-    writeRoute(route.path, html);
-  }
+const template = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
+const SEO_BLOCK = /<!--seo-->[\s\S]*?<!--\/seo-->/;
+if (!SEO_BLOCK.test(template)) throw new Error("dist/index.html has no <!--seo--> block to fill");
 
-  console.log("\n--- Prerender complete ---\n");
-}
-
-main().catch((err) => {
-  console.error("Fatal prerender error:", err);
-  process.exit(1);
+const vite = await createServer({
+  root: ROOT,
+  mode: "production",
+  logLevel: "error",
+  appType: "custom",
+  server: { middlewareMode: true, hmr: false, watch: null },
+  optimizeDeps: { noDiscovery: true },
 });
+
+try {
+  const { getRouter } = await vite.ssrLoadModule("/src/router.tsx");
+  const { fetchProducts } = await vite.ssrLoadModule("/src/lib/products.ts");
+
+  const queryClient = new QueryClient(); // shared, so the product list is downloaded once
+
+  async function readHead(url) {
+    const router = getRouter();
+    router.update({ ...router.options, context: { queryClient }, history: createMemoryHistory({ initialEntries: [url] }) });
+    await router.load();
+    const page = router.state.matches.at(-1);
+    const meta = (page.meta ?? []).filter(Boolean);
+    const title = meta.find((m) => m.title)?.title;
+    if (page.status !== "success" || !title) return null;
+    return { title, meta: meta.filter((m) => !m.title), links: page.links ?? [] };
+  }
+
+  const render = ({ title, meta, links }) =>
+    template.replace(SEO_BLOCK, () =>
+      [
+        `<title data-static-seo>${esc(title)}</title>`,
+        ...meta.map((m) => tag("meta", m)),
+        ...links.map((l) => tag("link", l)),
+      ].join("\n    "),
+    );
+
+  // index.html also answers every URL without its own file, so it must not claim to be the home page.
+  const home = await readHead("/");
+  if (!home) throw new Error("Could not read the home page tags");
+  home.links = [];
+  home.meta = home.meta.filter((m) => m.property !== "og:url");
+  fs.writeFileSync(path.join(DIST, "index.html"), render(home));
+
+  const products = await fetchProducts();
+  if (!products.length) console.warn("[prerender] No products from the API: product pages keep browser-only tags this deploy.");
+  const urls = [
+    ...PAGES,
+    ...new Set(products.filter((p) => p.categorySlug).map((p) => `/category/${p.categorySlug}`)),
+    ...products.map((p) => `/product/${p.slug}`),
+  ];
+
+  let written = 0;
+  const writePage = async (url) => {
+    const head = await readHead(url);
+    if (!head) {
+      // A static page has no reason to fail; a product can (backend hiccup) and still works without its file.
+      if (PAGES.includes(url)) throw new Error(`Could not read tags for ${url}`);
+      console.warn(`[prerender] skipped ${url}`);
+      return;
+    }
+    const canonical = head.links.find((l) => l.rel === "canonical")?.href;
+    if (canonical && new URL(canonical).pathname !== url) throw new Error(`Wrong canonical on ${url}: ${canonical}`);
+    const dir = path.join(DIST, url);
+    if (!dir.startsWith(DIST + path.sep)) throw new Error(`Unsafe path ${url}`);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "index.html"), render(head));
+    written++;
+  };
+  // 8 at a time, so a build never floods the live backend.
+  for (let i = 0; i < urls.length; i += 8) await Promise.all(urls.slice(i, i + 8).map(writePage));
+  console.log(`[prerender] ${written} of ${urls.length} pages + home`);
+} finally {
+  await vite.close();
+}

@@ -57,7 +57,7 @@ export async function getSitemap(req, res) {
     // Fetch all active category slugs + timestamps
     const { data: categories, error: catErr } = await supabase
       .from("categories")
-      .select("slug, created_at")
+      .select("id, slug, created_at")
       .eq("available", true)
       .order("slug");
 
@@ -69,7 +69,7 @@ export async function getSitemap(req, res) {
     // Fetch all active product slugs + timestamps
     const { data: products, error: prodErr } = await supabase
       .from("products")
-      .select("slug, created_at")
+      .select("slug, created_at, category_id")
       .eq("available", true)
       .order("slug");
 
@@ -88,7 +88,9 @@ export async function getSitemap(req, res) {
       })
     );
 
-    const categoryEntries = (categories || []).map((cat) =>
+    // Empty "coming soon" categories are noindex, so they stay out until they have a product.
+    const stocked = new Set((products || []).map((p) => p.category_id));
+    const categoryEntries = (categories || []).filter((cat) => stocked.has(cat.id)).map((cat) =>
       urlEntry({
         loc: `${BASE_URL}/category/${cat.slug}`,
         changefreq: "weekly",

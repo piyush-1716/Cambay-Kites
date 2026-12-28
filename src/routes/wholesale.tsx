@@ -7,23 +7,16 @@ import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 import { canonical, og, twitter } from "@/lib/seo";
 import { useSettings } from "@/lib/settings";
 
+const TITLE = "Khambhat Patang Wholesale | Wholesale Kites — Khambhati Kites";
+const DESC = "Buy Khambhati kites (patang) wholesale, direct from Khambhat, Gujarat. Send your quantity and city to get the wholesale price. Delivered all over India.";
+
 export const Route = createFileRoute("/wholesale")({
   head: () => ({
     meta: [
-      { title: "Wholesale Kites — Khambhati Kites" },
-      {
-        name: "description",
-        content:
-          "Wholesale kites from Khambhat. Contact us for the price.",
-      },
-      ...og({
-        title: "Wholesale Kites — Khambhati Kites",
-        description: "Wholesale kites from Khambhat. Contact us for the price.",
-      }),
-      ...twitter({
-        title: "Wholesale Kites — Khambhati Kites",
-        description: "Wholesale kites from Khambhat. Contact us for the price.",
-      }),
+      { title: TITLE },
+      { name: "description", content: DESC },
+      ...og({ title: TITLE, description: DESC, url: "/wholesale" }),
+      ...twitter({ title: TITLE, description: DESC }),
     ],
     links: [canonical("/wholesale")],
   }),
@@ -35,7 +28,7 @@ function WholesalePage() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
-      <PageBanner title="Wholesale Orders" crumb="Wholesale" subtitle="Contact us for price." />
+      <PageBanner title="Wholesale Kites from Khambhat" crumb="Wholesale" subtitle="Contact us for price." />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 lg:px-6 py-12 sm:py-16">
         <div className="grid md:grid-cols-12 gap-8 items-start">

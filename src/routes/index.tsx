@@ -12,7 +12,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { useSettings } from "@/lib/settings";
 import { canonical, og, twitter, SITE_URL, SITE_NAME, DEFAULT_DESCRIPTION } from "@/lib/seo";
 
-const HOME_TITLE = "Kite Shop and Manja Shop Online — Khambhati Kites | Pure Cotton Manjha India";
+const HOME_TITLE = "Khambhati Patang & Kites Online | Handmade in Khambhat, Gujarat";
 
 const homeSchema = (phone: string, email: string) => [
   {
@@ -24,7 +24,7 @@ const homeSchema = (phone: string, email: string) => [
     logo: { "@type": "ImageObject", url: `${SITE_URL}/web-app-manifest-512x512.png` },
     foundingDate: "2010",
     description:
-      "Handcrafted kites, tournament-grade pure cotton Manja, and wooden firkis from Khambhat, Gujarat.",
+      "Handmade paper kites from Khambhat, Gujarat.",
     address: {
       "@type": "PostalAddress",
       addressLocality: "Khambhat",

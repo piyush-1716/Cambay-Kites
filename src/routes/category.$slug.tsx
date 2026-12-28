@@ -15,7 +15,8 @@ import { ComingSoon } from "@/components/site/ComingSoon";
 import { ChevronRight, SlidersHorizontal, ShoppingBag, X } from "lucide-react";
 import { useState } from "react";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { canonical, og, twitter, breadcrumbSchema, collectionPageSchema } from "@/lib/seo";
+import { NotFoundHead } from "@/components/seo/NotFoundHead";
+import { canonical, noindex, og, twitter, breadcrumbSchema, collectionPageSchema } from "@/lib/seo";
 
 export const Route = createFileRoute("/category/$slug")({
   loader: async ({ params }) => {
@@ -29,15 +30,20 @@ export const Route = createFileRoute("/category/$slug")({
   },
   head: ({ loaderData }) => {
     const cat = loaderData?.category;
-    const title = `${cat?.name ?? "Category"} — Khambhati Kites`;
-    const description = cat?.description ?? `Shop ${cat?.name ?? "kites and manja"} at Khambhati Kites. Explore kite supplies from Khambhat, Gujarat.`;
-    const path = `/category/${cat?.slug ?? ""}`;
+    if (!cat) return {}; // not found or backend down: never publish a canonical for "/category/"
+    const isKites = cat.slug === "kites";
+    const title = isKites ? "Buy Khambhati Kites Online | Handmade Patang from Khambhat" : `${cat.name} — Khambhati Kites`;
+    const description = isKites
+      ? "Shop handmade Khambhati kites (patang) in many sizes and designs, straight from Khambhat, Gujarat. Sold in packs and delivered all over India."
+      : cat.description ?? `Shop ${cat.name} at Khambhati Kites. Explore kite supplies from Khambhat, Gujarat.`;
+    const path = `/category/${cat.slug}`;
     return {
       meta: [
         { title },
         { name: "description", content: description.slice(0, 160) },
-        ...og({ title, description: description.slice(0, 160), url: path, image: cat?.img }),
-        ...twitter({ title, description: description.slice(0, 160), image: cat?.img }),
+        ...og({ title, description: description.slice(0, 160), url: path, image: cat.img }),
+        ...twitter({ title, description: description.slice(0, 160), image: cat.img }),
+        ...(loaderData.products.length ? [] : noindex()), // "coming soon" pages stay out of Google until stocked
       ],
       links: [canonical(path)],
     };
@@ -45,6 +51,7 @@ export const Route = createFileRoute("/category/$slug")({
   component: CategoryPage,
   notFoundComponent: () => (
     <div className="min-h-screen flex flex-col">
+      <NotFoundHead />
       <Header />
       <div className="flex-1 flex items-center justify-center p-8 text-center">
         <div>

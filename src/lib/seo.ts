@@ -9,7 +9,7 @@ export const SITE_URL = "https://www.khambhatikites.shop";
 export const SITE_NAME = "Khambhati Kites";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/web-app-manifest-512x512.png`;
 export const DEFAULT_DESCRIPTION =
-  "Buy premium kites, Manja threads & kite accessories online. Uttarayan & Makar Sankranti specials, wholesale orders. Delivered all over India.";
+  "Buy handmade Khambhati kites (patang) online, straight from Khambhat, Gujarat. Packs for Uttarayan and Makar Sankranti, delivered all over India.";
 
 // ─── Canonical ────────────────────────────────────────────────────────────────
 

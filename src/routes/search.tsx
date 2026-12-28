@@ -9,7 +9,7 @@ import { PackNote } from "@/components/site/PackNote";
 import { cardTitle } from "@/lib/products";
 import { Search, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { z } from "zod";
-import { noindex } from "@/lib/seo";
+import { canonical, noindex } from "@/lib/seo";
 
 // ─── Route ────────────────────────────────────────────────────────────────────
 
@@ -19,8 +19,10 @@ export const Route = createFileRoute("/search")({
     meta: [
       { title: match.search.q ? `Search: "${match.search.q}" — Khambhati Kites` : "Search — Khambhati Kites" },
       { name: "description", content: "Search our collection of kites, manja and accessories." },
-      ...noindex(),
+      ...(match.search.q ? noindex() : []),
     ],
+    // Plain /search lists every kite and already ranks, so hand its ranking to the kites page instead of dropping it.
+    links: match.search.q ? [] : [canonical("/category/kites")],
   }),
   component: SearchPage,
 });

@@ -5,7 +5,7 @@ import { StaticPageLayout } from "@/components/site/StaticPageLayout";
 import { canonical, og, twitter } from "@/lib/seo";
 
 const TITLE = "Bulk Kite Orders & Corporate Event Supply — Khambhati Kites";
-const DESC = "Order bulk kites, customized corporate branding kites, and tournament manja spools directly from Gujarat with pan-India transport.";
+const DESC = "Order bulk kites and custom-printed corporate kites directly from Khambhat, Gujarat, with delivery all over India.";
 
 export const Route = createFileRoute("/bulk-order")({
   head: () => ({

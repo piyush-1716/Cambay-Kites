@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { PACK_STEP } from "@/lib/packPrice";
 import { kiteSizeLabel } from "@/lib/products";
 import { adminApi, productImages, type AdminProduct, type AdminOrder, type AdminReview } from "@/services/adminApi";
 import { fetchAllCategories, fetchSettings, type ApiCategory, type ApiSettings } from "@/services/api";
@@ -94,6 +95,32 @@ const EMPTY: Form = {
   kite_size: "", kite_type: "", manja_cord: "", min_wholesale_qty: "", step_price: "", available: true, bestseller: false, is_combo: false,
 };
 
+const unitPriceFormat = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+function PerKitePrice({
+  price,
+  count,
+}: {
+  price: number | string | null | undefined;
+  count: number;
+}) {
+  if (!Number.isSafeInteger(count) || count <= 0) return null;
+  if (price == null || String(price).trim() === "") return null;
+  const amount = Number(price);
+  if (!Number.isFinite(amount) || amount < 0) return null;
+
+  return (
+    <span className="mt-1 block whitespace-nowrap text-xs text-muted-foreground tabular-nums">
+      {unitPriceFormat.format(amount / count)}/kite
+    </span>
+  );
+}
+
 function Products() {
   const [rows, setRows] = useState<AdminProduct[]>([]);
   const [cats, setCats] = useState<ApiCategory[]>([]);
@@ -164,8 +191,14 @@ function Products() {
               <TableCell>{p.categories?.name ?? "—"}</TableCell>
               <TableCell>{kiteSizeLabel(p.kite_size) ?? "—"}</TableCell>
               <TableCell>{p.min_wholesale_qty ?? "—"}</TableCell>
-              <TableCell>{inr(p.price)}</TableCell>
-              <TableCell>{p.step_price != null ? inr(p.step_price) : "—"}</TableCell>
+              <TableCell>
+                {inr(p.price)}
+                <PerKitePrice price={p.price} count={Number(p.min_wholesale_qty)} />
+              </TableCell>
+              <TableCell>
+                {p.step_price != null ? inr(p.step_price) : "—"}
+                <PerKitePrice price={p.step_price} count={PACK_STEP} />
+              </TableCell>
               <TableCell><input type="checkbox" checked={p.available} onChange={() => toggle(p)} aria-label="Visible in shop" /></TableCell>
               <TableCell className="text-right space-x-2">
                 <Button size="sm" variant="outline" onClick={() => edit(p)}>Edit</Button>
@@ -187,6 +220,12 @@ function Products() {
                 <div key={k} className={k === "title" ? "col-span-full" : ""}>
                   <Label>{label}</Label>
                   <Input value={String(f[k])} onChange={(e) => set(k, e.target.value)} />
+                  {k === "price" && (
+                    <PerKitePrice price={String(f.price)} count={Number(f.min_wholesale_qty)} />
+                  )}
+                  {k === "step_price" && (
+                    <PerKitePrice price={String(f.step_price)} count={PACK_STEP} />
+                  )}
                 </div>
               ))}
               <div className="col-span-full"><Label>Description</Label><Textarea value={String(f.description)} onChange={(e) => set("description", e.target.value)} /></div>

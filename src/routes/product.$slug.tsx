@@ -11,16 +11,21 @@ import { isPack, linePrice, PACK_STEP, snapQty } from "@/lib/packPrice";
 import { trackPixel } from "@/lib/pixel";
 import { PackNote, QtyPicks } from "@/components/site/PackNote";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { NotFoundHead } from "@/components/seo/NotFoundHead";
 import { canonical, og, twitter, productSchema, breadcrumbSchema, SITE_URL } from "@/lib/seo";
 
 export const Route = createFileRoute("/product/$slug")({
   head: ({ loaderData }: { loaderData?: { product?: Product; related?: Product[] } }) => {
     const product = loaderData?.product as Product | undefined;
-    const title = product ? `${product.name} — Khambhati Kites` : "Product — Khambhati Kites";
-    const description = product?.shortDescription
-      ? product.shortDescription.slice(0, 160)
-      : "Shop handmade kites from Khambhati Kites. Delivered all over India.";
-    const path = `/product/${product?.slug ?? ""}`;
+    if (!product) return {}; // not found or backend down: never publish a canonical for "/product/"
+    const facts = [
+      cardTitle(product.name),
+      kiteSizeLabel(product.kite_size),
+      isPack(product) && `Pack of ${product.min_wholesale_qty}`,
+    ].filter(Boolean).join(", ");
+    const title = `${facts} — Khambhati Kites`;
+    const description = `Buy ${facts}. Handmade paper kite from Khambhat, Gujarat. Delivered all over India.`;
+    const path = `/product/${product.slug}`;
     return {
       meta: [
         { title },
@@ -29,26 +34,32 @@ export const Route = createFileRoute("/product/$slug")({
           title,
           description,
           url: path,
-          image: product?.img,
+          image: product.img,
           type: "product",
-          ...(product ? { priceCurrency: "INR", priceAmount: product.price } : {}),
+          priceCurrency: "INR",
+          priceAmount: product.price,
         }),
-        ...twitter({ title, description, image: product?.img }),
+        ...twitter({ title, description, image: product.img }),
       ],
       links: [canonical(path)],
     };
   },
   loader: async ({ params, context }) => {
-    const [product, { products: allProducts }] = await Promise.all([
+    const [product, { products: allProducts, failed }] = await Promise.all([
       fetchProductBySlug(params.slug),
       context.queryClient.ensureQueryData(productsQuery),
     ]);
-    if (!product) throw notFound();
+    if (!product) {
+      // An outage must show the error page, not a "not found" that drops the page from Google.
+      if (failed || allProducts.some((p) => p.slug === params.slug)) throw new Error("Could not load this product. Please try again.");
+      throw notFound();
+    }
     const related = allProducts.filter((p) => p.slug !== params.slug).slice(0, 4);
     return { product, related };
   },
   notFoundComponent: () => (
     <div className="min-h-screen flex flex-col">
+      <NotFoundHead />
       <Header />
       <div className="flex-1 flex items-center justify-center p-8 text-center">
         <div>

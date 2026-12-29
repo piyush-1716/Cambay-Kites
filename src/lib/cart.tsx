@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { productsQuery, type Product } from "./products";
-import { isPack, linePrice, orderKites, snapQty } from "./packPrice";
+import { hasOptions, isPack, linePrice, orderKites, pickOption, snapQty } from "./packPrice";
 import { useSettings } from "./settings";
 import { trackPixel } from "./pixel";
 
@@ -13,6 +13,7 @@ declare module "@tanstack/react-router" {
   }
 }
 
+/** `size` is the chosen manja option, see optionName in packPrice. */
 export type CartItem = { slug: string; qty: number; size?: string };
 
 type CartCtx = {
@@ -31,7 +32,8 @@ type CartCtx = {
   deliveryCharge: number;
   total: number;
   isLoading: boolean;
-  getProduct: (slug: string) => Product | undefined;
+  /** The product on sale, at the chosen option's price. */
+  getProduct: (slug: string, size?: string) => Product | undefined;
   // NEW: Sidebar management
   sidebarOpen: boolean;
   openSidebar: () => void;
@@ -88,10 +90,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const removed: Array<{ name: string; reason: string }> = [];
     const filtered = items.filter((item) => {
       const product = products.find((p) => p.slug === item.slug);
-      if (product?.available) return true;
+      const optionOk = product && (hasOptions(product) ? !!pickOption(product, item.size) : !item.size);
+      if (product?.available && optionOk) return true;
       removed.push({
         name: product?.name ?? item.slug,
-        reason: product ? "Product went out of stock" : "Product is no longer available",
+        reason: !product ? "Product is no longer available" : product.available ? "This length and cord is no longer available" : "Product went out of stock",
       });
       return false;
     });
@@ -111,8 +114,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   }, [products, items]);
 
-  const getProduct = (slug: string): Product | undefined =>
-    products?.find((p) => p.slug === slug && p.available);
+  const getProduct: CartCtx["getProduct"] = (slug, size) => {
+    const product = products?.find((p) => p.slug === slug && p.available);
+    return (product && pickOption(product, size)) ?? undefined;
+  };
 
   const add: CartCtx["add"] = (slug, qty = 1, size) => {
     if (!products) {
@@ -134,6 +139,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return false;
     }
 
+    const chosen = pickOption(product, size);
+    if (!chosen) {
+      toast.error("Please choose a length and cord");
+      return false;
+    }
+
     setItems((prev) => {
       const i = prev.findIndex((x) => x.slug === slug && x.size === size);
       if (i >= 0) {
@@ -144,7 +155,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return [...prev, { slug, qty: snapQty(product, qty), size }];
     });
 
-    trackPixel("AddToCart", linePrice(product, snapQty(product, qty)), [product.id]);
+    trackPixel("AddToCart", linePrice(chosen, snapQty(product, qty)), [product.id]);
     toast.success(`લપેટ! 🪁 ${product.name} added to cart`);
     return true;
   };
@@ -168,15 +179,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // A pack (e.g. 45 kites) counts as one item in the cart badge.
   const count = items.reduce((s, i) => {
-    const p = getProduct(i.slug);
+    const p = getProduct(i.slug, i.size);
     return s + (p && isPack(p) ? 1 : i.qty);
   }, 0);
   const subtotal = items.reduce((s, i) => {
-    const p = getProduct(i.slug);
+    const p = getProduct(i.slug, i.size);
     return s + (p ? linePrice(p, i.qty) : 0);
   }, 0);
   const { delivery_charge: deliveryCharge, min_order_kites: minKites } = useSettings();
-  const kites = orderKites(items.map((i) => ({ product: getProduct(i.slug), qty: i.qty })));
+  const kites = orderKites(items.map((i) => ({ product: getProduct(i.slug, i.size), qty: i.qty })));
   // Same rule as the server: the minimum only applies once the cart has kites.
   const kitesShort = kites > 0 ? Math.max(0, minKites - kites) : 0;
   const total = items.length ? subtotal + deliveryCharge : 0;

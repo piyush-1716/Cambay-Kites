@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { isPack, PACK_STEP, perKite } from "@/lib/packPrice";
 
 /**
@@ -16,6 +17,19 @@ export function PackNote({ p, className = "" }: { p: Parameters<typeof isPack>[0
         Extra kites just ₹{perKite(Number(p.step_price), PACK_STEP)} each
       </p>
     </div>
+  );
+}
+
+/** Replaces a card's "Add to cart" when the buyer must pick a length and cord first. */
+export function ChooseOptions({ slug }: { slug: string }) {
+  return (
+    <Link
+      to="/product/$slug"
+      params={{ slug }}
+      className="block w-full rounded-full border border-primary bg-primary py-3 text-center text-[11px] sm:py-2 sm:text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-primary/90"
+    >
+      Choose options
+    </Link>
   );
 }
 

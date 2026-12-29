@@ -34,7 +34,7 @@ function AboutPage() {
       <article className="prose-policy mx-auto max-w-3xl px-4 py-12">
         <h2>What We Do</h2>
         <p>
-          Khambhati Kites is India's dedicated online destination for authentic handcrafted kites, with cotton manja and firkis coming soon this season. We cater to everyone from rooftop holiday flyers to tournament champion kite fighters, shipping direct from the artisan workshops of Gujarat and Bareilly.
+          Khambhati Kites is India's dedicated online destination for authentic handcrafted kites and cotton manja, with firkis coming soon this season. We cater to everyone from rooftop holiday flyers to tournament champion kite fighters, shipping direct from the artisan workshops of Gujarat and Bareilly.
         </p>
 
         <h2>Rooted in Khambhat (Cambay), Gujarat</h2>
@@ -48,7 +48,7 @@ function AboutPage() {
         <h2>Our Core Offerings</h2>
         <ul>
           <li><strong>Traditional Indian Paper Kites:</strong> Hand-cut tissue paper Addhi, Pauni, Bana and Cheel patangs.</li>
-          <li><strong>Manja &amp; Flying Threads:</strong> 6-cord, 9-cord, 12-cord and 16-cord Surati and Bareilly glass-glazed cotton threads (coming soon this season).</li>
+          <li><strong>Manja &amp; Flying Threads:</strong> Glass-glazed cotton threads in a choice of lengths and cords.</li>
           <li><strong>Firki &amp; Reels:</strong> Smooth-bearing wooden charkhis and heavy-duty polymer reels (coming soon this season).</li>
           <li><strong>Wholesale &amp; Custom Branding:</strong> Supplying retail shops, event planners and corporate campaigns with custom-printed kites.</li>
         </ul>

@@ -4,6 +4,7 @@
  */
 
 import { supabase } from "../lib/supabase.js";
+import { optionName } from "../lib/packPrice.js";
 
 const PRODUCT_BUCKET = process.env.PRODUCT_BUCKET || "products";
 const ORDER_STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancelled"];
@@ -12,14 +13,30 @@ const ORDER_STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancell
 const PRODUCT_FIELDS = [
   "title", "slug", "description", "price", "old_price", "image_url", "category_id",
   "available", "bestseller", "kite_size", "kite_type", "manja_cord", "is_combo", "min_wholesale_qty",
-  "step_price",
+  "step_price", "variants",
 ];
 
 const slugify = (s) => s.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-");
 
+/** Manja options, only the public fields. null: none. undefined: not valid. */
+function cleanVariants(v) {
+  if (v === null || (Array.isArray(v) && !v.length)) return null;
+  if (!Array.isArray(v) || v.length > 100) return undefined;
+  const text = (s) => (typeof s === "string" ? s.trim() : "");
+  const out = v.map((x) => ({ length: text(x?.length), cord: text(x?.cord), price: x?.price }));
+  const ok = out.every((x) => x.length && x.cord && x.length.length <= 60 && x.cord.length <= 60 && Number.isFinite(x.price) && x.price > 0);
+  return ok && new Set(out.map(optionName)).size === out.length ? out : undefined;
+}
+
 function pickProduct(body, { partial }) {
   const out = {};
   for (const k of PRODUCT_FIELDS) if (body[k] !== undefined) out[k] = body[k] === "" ? null : body[k];
+  if (out.variants !== undefined) {
+    out.variants = cleanVariants(out.variants);
+    if (out.variants === undefined) return { error: "Each option needs a different length and cord, and a price above 0" };
+    // `price` is the "From" price on cards; pack and sale prices don't apply to options.
+    if (out.variants) Object.assign(out, { price: Math.min(...out.variants.map((x) => x.price)), old_price: null, min_wholesale_qty: null, step_price: null });
+  }
   if (!partial) {
     if (!out.title || !(Number(out.price) >= 0) || !out.image_url) return { error: "title, price and image_url are required" };
     out.slug = out.slug || slugify(out.title);

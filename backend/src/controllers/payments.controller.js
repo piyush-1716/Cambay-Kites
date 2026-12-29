@@ -47,7 +47,7 @@ export async function createOrder(req, res, next) {
     // An old unpaid order keeps its old prices: don't let it be paid once they have changed.
     const { data: products, error: productsError } = await supabase
       .from("products")
-      .select("id, price, min_wholesale_qty, step_price")
+      .select("id, price, min_wholesale_qty, step_price, variants")
       .eq("available", true)
       .in("id", dbOrder.order_items.map((i) => i.product_id).filter(Boolean));
     if (productsError) throw new Error(`Failed to fetch product prices: ${productsError.message}`);

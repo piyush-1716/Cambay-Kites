@@ -5,7 +5,7 @@ import { useCart } from "@/lib/cart";
 import { PackNote, QtyPicks } from "@/components/site/PackNote";
 import { ComingSoon } from "@/components/site/ComingSoon";
 import { ShoppingBag, Check, Minus, Plus } from "lucide-react";
-import { isPack, linePrice, PACK_STEP } from "@/lib/packPrice";
+import { hasOptions, isPack, linePrice, PACK_STEP } from "@/lib/packPrice";
 import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 
@@ -133,13 +133,21 @@ function ProductCard({ p }: { p: Product }) {
 
         <div className="mt-auto">
           <div className="flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl font-bold text-[#2B1B17]">₹{p.price.toLocaleString()}</span>
+            <span className="text-xl sm:text-2xl font-bold text-[#2B1B17]">{hasOptions(p) && <span className="text-xs font-medium">From </span>}₹{p.price.toLocaleString()}</span>
             {p.old && <span className="text-xs sm:text-sm text-slate-400 line-through">₹{p.old.toLocaleString()}</span>}
           </div>
           <PackNote p={p} className="mt-0.5" />
         </div>
 
-        {inCart ? (
+        {hasOptions(p) ? (
+          <Link
+            to="/product/$slug"
+            params={{ slug: p.slug }}
+            className="mt-1 w-full py-2.5 rounded-full text-sm font-bold transition-all text-center bg-[#1B4F8C] hover:bg-[#153F72] text-white"
+          >
+            Choose options
+          </Link>
+        ) : inCart ? (
           <div className="mt-1 space-y-1">
             <div className="flex items-center justify-between rounded-full border-2 border-[#1B4F8C] overflow-hidden">
               <button onClick={decrease} className="px-2.5 sm:px-3.5 py-3 sm:py-2 text-[#1B4F8C] hover:bg-sky-50" aria-label={`Fewer ${p.name}`}>

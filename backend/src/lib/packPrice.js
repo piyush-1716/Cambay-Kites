@@ -9,6 +9,17 @@ export const MAX_PCS = 5000; // sanity limit per order line
 
 export const isPack = (p) => p.min_wholesale_qty > 0 && p.step_price != null;
 
+/** Manja: `variants` = [{ length, cord, price }], one price per length + cord. Other products have none. */
+export const hasOptions = (p) => p.variants?.length > 0;
+/** An option as saved in cart lines and order_items.size: "2500 var (250 gm), 9 Cord". */
+export const optionName = (v) => `${v.length}, ${v.cord}`;
+/** The product at the chosen option's price, or null if that option is not on sale. No options: the product itself. */
+export function pickOption(p, size) {
+  if (!hasOptions(p)) return p;
+  const v = p.variants.find((x) => optionName(x) === size);
+  return v ? { ...p, price: v.price } : null;
+}
+
 /** Nearest valid qty at or above n: MOQ, MOQ+5, MOQ+10 … up to MAX_PCS. Plain products: n (min 1). */
 export function snapQty(p, n) {
   if (!isPack(p)) return Math.max(1, Math.floor(n));
@@ -31,7 +42,8 @@ export function linePrice(p, qty) {
 export function currentOrderTotal(items, products, shipping) {
   let total = Number(shipping);
   for (const item of items) {
-    const p = products.find((x) => x.id === item.product_id);
+    const product = products.find((x) => x.id === item.product_id);
+    const p = product && pickOption(product, item.size);
     if (!p) return null;
     // Pack lines are saved as qty 1 with the kite count in size ("45 kites").
     total += linePrice(p, item.size?.endsWith(" kites") ? parseInt(item.size, 10) : item.qty);

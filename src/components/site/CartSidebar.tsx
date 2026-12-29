@@ -86,7 +86,7 @@ export function CartSidebar() {
           ) : (
             <div className="space-y-4">
               {items.map((item) => {
-                const product = getProduct(item.slug);
+                const product = getProduct(item.slug, item.size);
                 if (!product) return null;
 
                 const itemTotal = linePrice(product, item.qty);
@@ -116,7 +116,7 @@ export function CartSidebar() {
                           {product.name}
                         </Link>
                         {item.size && (
-                          <div className="text-xs text-muted-foreground mt-1">Size: {item.size}</div>
+                          <div className="text-xs text-muted-foreground mt-1">{item.size}</div>
                         )}
                         <div className="text-sm font-semibold mt-2 text-primary">
                           ₹{itemTotal.toLocaleString()}
@@ -170,7 +170,7 @@ export function CartSidebar() {
             {/* Subtotal */}
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
-                <span>{kites ? `Kites (${kites})` : `Subtotal (${count} items)`}</span>
+                <span>{kites ? `Subtotal (${kites} kites)` : `Subtotal (${count} items)`}</span>
                 <span className="font-medium">₹{subtotal.toLocaleString()}</span>
               </div>
               <div className="flex justify-between text-sm text-muted-foreground">

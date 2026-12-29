@@ -1,3 +1,4 @@
+import type { Variant } from "@/lib/packPrice";
 import { productImageUrl } from "./products";
 
 // Lightweight type for search dropdown results
@@ -6,6 +7,7 @@ export type SearchResult = {
   name: string;
   price: number;
   old?: number;
+  variants?: Variant[] | null;
   img: string;
 };
 
@@ -16,6 +18,7 @@ type RawSearchRow = {
   old_price?: number | null;
   image_url?: string | null;
   slug?: string | null;
+  variants?: Variant[] | null;
 };
 
 /**
@@ -36,6 +39,7 @@ export function normaliseProductForSearch(row: RawSearchRow): SearchResult {
     name: row.title,
     price: row.price,
     old: row.old_price ?? undefined,
+    variants: row.variants,
     img: productImageUrl(row.image_url),
   };
 }

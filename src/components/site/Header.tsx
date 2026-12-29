@@ -5,6 +5,7 @@ import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
 import { AUTH_ENABLED } from "@/config/features";
 import { supabase } from "@/lib/supabase";
+import { hasOptions } from "@/lib/packPrice";
 import { normaliseProductForSearch, type SearchResult } from "@/lib/search";
 import { useSettings } from "@/lib/settings";
 
@@ -39,7 +40,7 @@ export function Header() {
       try {
         const { data } = await supabase
           .from("products")
-          .select("id, title, price, old_price, image_url, slug")
+          .select("id, title, price, old_price, image_url, slug, variants")
           .ilike("title", `%${searchQuery.trim()}%`)
           .eq("available", true)
           .limit(6);
@@ -186,7 +187,7 @@ export function Header() {
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-semibold text-[#2B1B17] line-clamp-1">{r.name}</p>
                             <div className="flex items-center gap-2 mt-0.5">
-                              <span className="text-sm font-bold text-[#E8590C]">₹{r.price}</span>
+                              <span className="text-sm font-bold text-[#E8590C]">{hasOptions(r) && "From "}₹{r.price}</span>
                               {r.old && (
                                 <span className="text-xs text-slate-400 line-through">₹{r.old}</span>
                               )}

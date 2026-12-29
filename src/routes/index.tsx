@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
+import { MoqRules } from "@/components/site/OrderProgress";
 import { HeroSection } from "@/components/site/HeroSection";
 import { TrustBar } from "@/components/site/TrustBar";
 import { FeaturedProducts } from "@/components/site/FeaturedProducts";
@@ -7,7 +8,6 @@ import { HowToOrder } from "@/components/site/HowToOrder";
 import { OurStory } from "@/components/site/OurStory";
 import { CustomerReviews } from "@/components/site/CustomerReviews";
 import { Footer } from "@/components/site/Footer";
-import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { useSettings } from "@/lib/settings";
 import { canonical, og, twitter, SITE_URL, SITE_NAME, DEFAULT_DESCRIPTION } from "@/lib/seo";
@@ -86,6 +86,8 @@ function Index() {
         {/* Mix & match · Add in 5s · Safe packing */}
         <TrustBar />
 
+        <MoqRules className="mx-auto my-4 max-w-xl max-sm:mx-3" />
+
         {/* Pick designs → choose how many → checkout once */}
         <HowToOrder />
 
@@ -98,7 +100,6 @@ function Index() {
         <OurStory />
       </main>
       <Footer />
-      <WhatsAppFloat />
     </div>
   );
 }

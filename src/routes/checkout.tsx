@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useCart } from "@/lib/cart";
-import { OrderProgress } from "@/components/site/OrderProgress";
+import { MoqRules, OrderProgress } from "@/components/site/OrderProgress";
 import { isPack, linePrice } from "@/lib/packPrice";
 import { trackPixel } from "@/lib/pixel";
 import { useEffect, useRef, useState } from "react";
@@ -210,7 +210,7 @@ function CheckoutPage() {
   const rzpOrderIdRef = useRef<string | null>(null);
 
   // Ad tracking: report the checkout once, when the cart has loaded.
-  const productIds = items.flatMap((i) => getProduct(i.slug)?.id ?? []);
+  const productIds = items.flatMap((i) => getProduct(i.slug, i.size)?.id ?? []);
   const checkoutTracked = useRef(false);
   useEffect(() => {
     if (isLoading || !productIds.length || checkoutTracked.current) return;
@@ -470,10 +470,11 @@ function CheckoutPage() {
           notes: billing.notes ? DOMPurify.sanitize(billing.notes) : null,
         },
         items: items.map((item) => {
-          const product = getProduct(item.slug);
+          const product = getProduct(item.slug, item.size);
           return {
             productId: product?.id ?? null,
             qty: item.qty,
+            size: item.size,
           };
         }),
         expectedTotal: total,
@@ -570,6 +571,7 @@ function CheckoutPage() {
             <span>Checkout</span>
           </nav>
           <h1 className="text-3xl lg:text-4xl font-semibold mb-8">Checkout</h1>
+          <MoqRules className="mb-6 max-w-xl" />
 
           {items.length === 0 ? (
             <div className="text-center py-16 border border-border rounded-xl bg-card">
@@ -582,7 +584,7 @@ function CheckoutPage() {
                 Shop now
               </Link>
             </div>
-          ) : items.some((item) => !getProduct(item.slug)) ? (
+          ) : items.some((item) => !getProduct(item.slug, item.size)) ? (
             <p role="status">
               {isLoading
                 ? "Loading your order…"
@@ -758,7 +760,7 @@ function CheckoutPage() {
                 {/* Items */}
                 <div className="space-y-3 max-h-72 overflow-auto pr-1">
                   {items.map((it) => {
-                    const p = getProduct(it.slug);
+                    const p = getProduct(it.slug, it.size);
                     if (!p) return null;
                     return (
                       <div key={`${it.slug}-${it.size ?? ""}`} className="flex gap-3 text-sm">
@@ -771,7 +773,7 @@ function CheckoutPage() {
                           <div className="font-medium line-clamp-1">{DOMPurify.sanitize(p.name)}</div>
                           <div className="text-xs text-muted-foreground">
                             {isPack(p) ? `${it.qty} kites` : `Qty ${it.qty}`}
-                            {it.size ? ` · ${it.size}mm` : ""}
+                            {it.size ? ` · ${it.size}` : ""}
                           </div>
                         </div>
                         <div className="font-medium">₹{linePrice(p, it.qty).toLocaleString()}</div>
@@ -783,7 +785,7 @@ function CheckoutPage() {
                 {/* Totals */}
                 <div className="border-t border-border pt-4 space-y-2 text-sm">
                   <div className="flex justify-between text-muted-foreground">
-                    <span>{kites ? `Kites (${kites})` : "Subtotal"}</span>
+                    <span>{kites ? `Subtotal (${kites} kites)` : "Subtotal"}</span>
                     <span>₹{subtotal.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-muted-foreground">

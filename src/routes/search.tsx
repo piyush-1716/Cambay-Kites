@@ -5,7 +5,8 @@ import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 import { normaliseProductForSearch, type SearchResult } from "@/lib/search";
 import { useCart } from "@/lib/cart";
-import { PackNote } from "@/components/site/PackNote";
+import { ChooseOptions, PackNote } from "@/components/site/PackNote";
+import { hasOptions } from "@/lib/packPrice";
 import { cardTitle } from "@/lib/products";
 import { Search, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { z } from "zod";
@@ -67,20 +68,20 @@ function ProductCard({ p }: { p: SearchResult }) {
         <div className="p-3 sm:p-4">
           <h3 title={p.name} className="text-xs sm:text-sm font-medium font-sans leading-snug line-clamp-2 min-h-[2lh]">{cardTitle(p.name)}</h3>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-base sm:text-lg font-semibold">₹{p.price.toLocaleString()}</span>
+            <span className="text-base sm:text-lg font-semibold">{hasOptions(p) && <span className="text-xs font-medium">From </span>}₹{p.price.toLocaleString()}</span>
             {p.old && <span className="text-xs text-muted-foreground line-through">₹{p.old.toLocaleString()}</span>}
           </div>
           <PackNote p={p} className="mt-1" />
         </div>
       </Link>
       <div className="px-3 sm:px-4 pb-3 sm:pb-4">
-        <button
+        {hasOptions(p) ? <ChooseOptions slug={p.slug} /> : <button
           onClick={() => add(p.slug, 1)}
           className="w-full flex items-center justify-center gap-2 text-[11px] sm:text-xs uppercase tracking-wider font-medium border border-primary text-primary rounded-full py-3 sm:py-2 hover:bg-primary hover:text-white transition-colors"
         >
           <ShoppingBag className="h-3 w-3" />
           Add to Cart
-        </button>
+        </button>}
       </div>
     </div>
   );
@@ -104,7 +105,7 @@ function SearchPage() {
     try {
       const { data } = await supabase
         .from("products")
-        .select("id, title, price, old_price, image_url, slug")
+        .select("id, title, price, old_price, image_url, slug, variants")
         .ilike("title", `%${term.trim()}%`)
         .eq("available", true)
         .limit(48);

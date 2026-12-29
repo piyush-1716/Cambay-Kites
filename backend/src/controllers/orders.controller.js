@@ -6,7 +6,7 @@
  */
 
 import { supabase } from "../lib/supabase.js";
-import { isPack, isValidQty, linePrice, orderKites, MAX_PCS } from "../lib/packPrice.js";
+import { hasOptions, isPack, isValidQty, linePrice, orderKites, pickOption, MAX_PCS } from "../lib/packPrice.js";
 import { loadSettings } from "./settings.controller.js";
 import { getUserFromToken } from "./reviews.controller.js";
 
@@ -22,7 +22,7 @@ const PHONE_RE = /^[6-9]\d{9}$/;
 
 /**
  * POST /api/orders/create
- * Body: { billing, items: [{ productId, qty }], expectedTotal? } — prices, totals and titles always come from the DB.
+ * Body: { billing, items: [{ productId, qty, size? }], expectedTotal? } (size = manja option) — prices, totals and titles always come from the DB.
  */
 export async function createOrder(req, res, next) {
   try {
@@ -63,7 +63,7 @@ export async function createOrder(req, res, next) {
     const productIds = items.map((item) => item.productId);
     const { data: dbProducts, error: productsError } = await supabase
       .from("products")
-      .select("id, slug, title, price, min_wholesale_qty, step_price")
+      .select("id, slug, title, price, min_wholesale_qty, step_price, variants")
       .eq("available", true)
       .in("id", productIds);
 
@@ -75,6 +75,9 @@ export async function createOrder(req, res, next) {
       const dbProduct = dbProducts.find((p) => p.id === item.productId);
       if (!dbProduct) {
         return res.status(400).json({ error: "An item in your cart is no longer available. Please remove it and try again." });
+      }
+      if (!pickOption(dbProduct, item.size)) {
+        return res.status(400).json({ error: `The length and cord you chose for ${dbProduct.title} is no longer available. Please remove it and choose again.` });
       }
       if (isPack(dbProduct) ? !isValidQty(dbProduct, item.qty) : item.qty > 50) {
         return res.status(400).json({ error: `Invalid quantity for ${dbProduct.title}` });
@@ -88,13 +91,13 @@ export async function createOrder(req, res, next) {
 
     let serverSubtotal = 0;
     const validItems = items.map((item) => {
-      const dbProduct = dbProducts.find((p) => p.id === item.productId);
+      const dbProduct = pickOption(dbProducts.find((p) => p.id === item.productId), item.size);
       const total = linePrice(dbProduct, item.qty);
       serverSubtotal += total;
       // Title, slug and size are what you pack from, so they come from the DB too: otherwise a buyer
       // could pay for a cheap product and have the order name an expensive one.
       const line = { product_id: dbProduct.id, slug: dbProduct.slug, title: dbProduct.title };
-      if (!isPack(dbProduct)) return { ...line, price: dbProduct.price, qty: item.qty, size: null };
+      if (!isPack(dbProduct)) return { ...line, price: dbProduct.price, qty: item.qty, size: hasOptions(dbProduct) ? item.size : null };
       // Stored as one line (qty 1, line total) so every order view's price × qty stays right.
       return { ...line, price: total, qty: 1, size: `${item.qty} kites` };
     });

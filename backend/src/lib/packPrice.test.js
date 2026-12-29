@@ -1,7 +1,7 @@
 // Run: node --test backend/src/lib/packPrice.test.js
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { linePrice, snapQty, isValidQty, orderKites } from "./packPrice.js";
+import { linePrice, snapQty, isValidQty, orderKites, pickOption } from "./packPrice.js";
 
 const kite = { price: 300, min_wholesale_qty: 20, step_price: 50 };
 
@@ -49,4 +49,14 @@ test("an unpaid order is re-priced at today's prices", () => {
   const items = [{ product_id: 1, qty: 1, size: "25 kites" }, { product_id: 2, qty: 2, size: null }];
   assert.equal(currentOrderTotal(items, products, 200), 748);
   assert.equal(currentOrderTotal([{ product_id: 3, qty: 1 }], products, 200), null);
+});
+
+test("manja is priced by its length and cord; an unknown option has no price", () => {
+  const manja = { id: 5, price: 400, variants: [{ length: "1000 var", cord: "6 Cord", price: 400 }, { length: "1000 var", cord: "9 Cord", price: 450 }] };
+  assert.equal(pickOption(manja, "1000 var, 9 Cord").price, 450);
+  assert.equal(pickOption(manja, "1000 var, 12 Cord"), null);
+  assert.equal(pickOption(manja, undefined), null);
+  assert.equal(pickOption(kite, "20 kites"), kite);
+  assert.equal(currentOrderTotal([{ product_id: 5, qty: 2, size: "1000 var, 9 Cord" }], [manja], 200), 1100);
+  assert.equal(currentOrderTotal([{ product_id: 5, qty: 2, size: null }], [manja], 200), null); // ordered before it had options
 });

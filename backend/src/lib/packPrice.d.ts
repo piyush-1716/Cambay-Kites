@@ -4,6 +4,11 @@ type PackFields = {
   min_wholesale_qty?: number | null;
   step_price?: number | null;
 };
+export type Variant = { length: string; cord: string; price: number };
+type WithOptions = { price: number; variants?: Variant[] | null };
+export function hasOptions<T extends WithOptions>(p: T): p is T & { variants: Variant[] };
+export function optionName(v: Pick<Variant, "length" | "cord">): string;
+export function pickOption<T extends WithOptions>(p: T, size?: string | null): T | null;
 export const PACK_STEP: number;
 export const MAX_PCS: number;
 export function isPack(p: PackFields): boolean;

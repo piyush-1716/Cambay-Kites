@@ -7,7 +7,8 @@ import { Footer } from "@/components/site/Footer";
 import { CustomerReviews } from "@/components/reviews/CustomerReviews";
 import { fetchProductBySlug, productsQuery, cardTitle, kiteSizeLabel, type Product } from "@/lib/products";
 import { useCart } from "@/lib/cart";
-import { isPack, linePrice, PACK_STEP, snapQty } from "@/lib/packPrice";
+import { MoqRules } from "@/components/site/OrderProgress";
+import { hasOptions, isPack, linePrice, optionName, PACK_STEP, snapQty } from "@/lib/packPrice";
 import { trackPixel } from "@/lib/pixel";
 import { PackNote, QtyPicks } from "@/components/site/PackNote";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -24,7 +25,9 @@ export const Route = createFileRoute("/product/$slug")({
       isPack(product) && `Pack of ${product.min_wholesale_qty}`,
     ].filter(Boolean).join(", ");
     const title = `${facts} — Khambhati Kites`;
-    const description = `Buy ${facts}. Handmade paper kite from Khambhat, Gujarat. Delivered all over India.`;
+    const description = product.categorySlug === "manja-threads"
+      ? `Buy ${facts} kite thread online from Khambhat, Gujarat. Delivered all over India.`
+      : `Buy ${facts}. Handmade paper kite from Khambhat, Gujarat. Delivered all over India.`;
     const path = `/product/${product.slug}`;
     return {
       meta: [
@@ -179,12 +182,40 @@ function ProductGallery({ gallery, productName, hasDiscount }: {
   );
 }
 
+function OptionButtons({ label, values, value, onPick, disabled }: {
+  label: string;
+  values: string[];
+  value: string;
+  onPick: (v: string) => void;
+  disabled?: (v: string) => boolean;
+}) {
+  return (
+    <div role="group" aria-label={label}>
+      <p className="text-sm font-semibold mb-2 text-foreground">{label}</p>
+      <div className="flex flex-wrap gap-2">
+        {values.map((v) => (
+          <button
+            key={v}
+            type="button"
+            onClick={() => onPick(v)}
+            disabled={disabled?.(v)}
+            aria-pressed={value === v}
+            className={`px-4 py-2.5 text-sm font-medium border rounded-full transition disabled:opacity-40 disabled:line-through disabled:pointer-events-none ${value === v ? "border-primary bg-primary text-primary-foreground font-semibold" : "border-border hover:border-primary text-foreground"}`}
+          >
+            {v}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ─── Main Page ───────────────────────────────────────────────────────────────
 
 function ProductPage() {
   const { product, related }: { product: Product; related: Product[] } = Route.useLoaderData();
   const navigate = useNavigate();
-  const { add: addToCart, minKites } = useCart();
+  const { add: addToCart } = useCart();
 
   // Pack products: qty is pieces (MOQ, then +5); plain products: qty is units.
   const pack = isPack(product);
@@ -193,8 +224,16 @@ function ProductPage() {
   useEffect(() => setQty(snapQty(product, 1)), [product.slug, product.min_wholesale_qty]); // related-product links reuse this component
   useEffect(() => trackPixel("ViewContent", product.price, [product.id]), [product.id, product.price]);
   const nextQty = snapQty(product, qty + step);
-  const [size, setSize] = useState<string | undefined>(product.sizes?.[0]);
-
+  // Manja: starts on the cheapest option, which is the "From" price shown on cards.
+  const [picked, setPicked] = useState<string>();
+  const options = hasOptions(product) ? product.variants : [];
+  const option = options.find((v) => optionName(v) === picked) ?? options.find((v) => v.price === product.price) ?? options[0];
+  const size = option && optionName(option);
+  const lengths = [...new Set(options.map((v) => v.length))];
+  const cords = [...new Set(options.map((v) => v.cord))];
+  const find = (length: string, cord: string) => options.find((v) => v.length === length && v.cord === cord);
+  // A length that isn't sold in the current cord moves to the first cord it has.
+  const pickLength = (length: string) => setPicked(optionName(find(length, option!.cord) ?? options.find((v) => v.length === length)!));
 
   const handleAddToCart = () => {
     addToCart(product.slug, qty, size);
@@ -256,7 +295,7 @@ function ProductPage() {
 
               {/* Price */}
               <div className="flex items-center gap-3 mb-6">
-                <span className="text-3xl font-bold text-foreground">₹{product.price.toLocaleString()}</span>
+                <span className="text-3xl font-bold text-foreground" aria-live="polite">₹{(option ?? product).price.toLocaleString()}</span>
                 {product.old && (
                   <>
                     <span className="text-lg text-muted-foreground line-through">₹{product.old}</span>
@@ -280,21 +319,11 @@ function ProductPage() {
                 </p>
               )}
 
-              {/* Size / Variant selector */}
-              {product.sizes && product.sizes.length > 0 && (
-                <div className="mb-6">
-                  <p className="text-sm font-semibold mb-2 text-foreground">Size / Reel Option</p>
-                  <div className="flex flex-wrap gap-2">
-                    {product.sizes.map((s) => (
-                      <button
-                        key={s}
-                        onClick={() => setSize(s)}
-                        className={`px-3.5 py-1.5 text-sm font-medium border rounded-full transition ${size === s ? "border-primary bg-primary text-primary-foreground font-semibold" : "border-border hover:border-primary text-foreground"}`}
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
+              {/* Manja length and cord */}
+              {option && (
+                <div className="mb-6 space-y-4">
+                  <OptionButtons label="Length" values={lengths} value={option.length} onPick={pickLength} />
+                  <OptionButtons label="Cord" values={cords} value={option.cord} onPick={(c) => setPicked(optionName(find(option.length, c)!))} disabled={(c) => !find(option.length, c)} />
                 </div>
               )}
 
@@ -322,7 +351,7 @@ function ProductPage() {
                   <p className="text-xl font-bold text-foreground">Your total: ₹{linePrice(product, qty).toLocaleString()}</p>
                   <p className="flex items-start gap-1.5 text-emerald-700 font-medium">
                     <Palette className="h-4 w-4 mt-0.5 shrink-0" />
-                    {minKites > 0 && `Minimum order is ${minKites} kites in total. `}Mix this with other designs in the same order — one checkout, one delivery
+                    Mix this with other designs in the same order — one checkout, one delivery
                   </p>
                   <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
                     <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
@@ -330,6 +359,8 @@ function ProductPage() {
                   </p>
                 </div>
               )}
+
+              <MoqRules className="mb-4" />
 
               {/* Action buttons */}
               <div className="grid grid-cols-2 gap-3 mb-6">
@@ -414,7 +445,7 @@ function ProductPage() {
                   </div>
                   <div className="p-3 sm:p-4">
                     <h3 title={r.name} className="text-xs sm:text-sm font-semibold font-sans leading-snug line-clamp-2 min-h-[2lh] text-foreground">{cardTitle(r.name)}</h3>
-                    <div className="mt-2 text-base font-bold text-primary">₹{r.price}</div>
+                    <div className="mt-2 text-base font-bold text-primary">{hasOptions(r) && "From "}₹{r.price}</div>
                     <PackNote p={r} className="mt-1" />
                   </div>
                 </Link>

@@ -589,7 +589,7 @@ function ProfilePage() {
                                     </p>
                                     <p className="text-xs text-muted-foreground">
                                       Qty {item.qty}
-                                      {item.size ? ` · Size ${item.size}` : ""}
+                                      {item.size ? ` · ${item.size}` : ""}
                                     </p>
                                   </div>
                                   <span className="font-medium text-sm ml-4">

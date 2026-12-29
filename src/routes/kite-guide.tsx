@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PageBanner } from "@/components/PageBanner";
-import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 import { canonical, og, twitter } from "@/lib/seo";
 import { CheckCircle, Wind, ShieldAlert, Sparkles, ArrowRight } from "lucide-react";
 
@@ -118,7 +117,7 @@ function KiteGuidePage() {
               2. Understanding Manja Cord Ratings (Strand Count)
             </h3>
           </div>
-          <p className="mb-4 text-sm font-semibold text-primary">Our manja and firkis are coming soon this season.</p>
+          <p className="mb-4 text-sm font-semibold text-primary">Our manja is on sale now. Firkis are coming soon this season.</p>
 
           <div className="overflow-x-auto rounded-2xl border border-border bg-card">
             <table className="w-full text-left text-sm">
@@ -189,7 +188,6 @@ function KiteGuidePage() {
       </main>
 
       <Footer />
-      <WhatsAppFloat />
     </div>
   );
 }

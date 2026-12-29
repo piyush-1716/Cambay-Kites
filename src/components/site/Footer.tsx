@@ -19,7 +19,7 @@ export function Footer() {
             <span className="text-xl">🪁</span>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
-            Khambhat's trusted kite house since 2010. Handcrafted paper patangs, with pure cotton manja and wooden firkis coming soon this season.
+            Khambhat's trusted kite house since 2010. Handcrafted paper patangs and pure cotton manja, with wooden firkis coming soon this season.
           </p>
 
           <div className="space-y-2 text-xs text-slate-300">

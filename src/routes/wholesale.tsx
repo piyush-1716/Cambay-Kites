@@ -3,7 +3,6 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { PageBanner } from "@/components/PageBanner";
 import { ContactForm } from "@/components/ContactForm";
-import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 import { canonical, og, twitter } from "@/lib/seo";
 import { useSettings } from "@/lib/settings";
 
@@ -60,7 +59,6 @@ function WholesalePage() {
       </main>
 
       <Footer />
-      <WhatsAppFloat />
     </div>
   );
 }

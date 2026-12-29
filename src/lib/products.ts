@@ -5,6 +5,7 @@
  * Products come only from the backend API, so the site sells exactly what Admin lists.
  */
 
+import type { Variant } from "@/lib/packPrice";
 import { queryOptions } from "@tanstack/react-query";
 import {
   fetchAllProducts,
@@ -73,13 +74,13 @@ export type Product = {
   tag?: string;
   rating?: number;
   reviews?: number;
-  sizes?: string[];
   kite_size?: string | null;
   kite_type?: string | null;
   manja_cord?: string | null;
   is_combo?: boolean;
   min_wholesale_qty?: number | null;
   step_price?: number | null; // pack pricing, see lib/packPrice
+  variants?: Variant[] | null; // manja options, see lib/packPrice
 };
 
 export type Category = {

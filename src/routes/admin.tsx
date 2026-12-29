@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { PACK_STEP, perKite, isPack, linePrice, orderProfit, PAYMENT_FEE_RATE } from "@/lib/packPrice";
+import { hasOptions, PACK_STEP, perKite, isPack, linePrice, orderProfit, PAYMENT_FEE_RATE, type Variant } from "@/lib/packPrice";
 import { kiteSizeLabel } from "@/lib/products";
 import { adminApi, productImages, type AdminProduct, type AdminOrder, type AdminReview } from "@/services/adminApi";
 import { fetchAllCategories, fetchSettings, type ApiCategory, type ApiSettings } from "@/services/api";
@@ -102,11 +102,62 @@ function Login({ denied }: { denied: boolean }) {
 // ─── Products ─────────────────────────────────────────────────────────────────
 
 type Form = Record<string, string | boolean>;
-type Editing = { id: number | null; form: Form; images: string[] };
+type Editing = { id: number | null; form: Form; images: string[]; grid: Grid };
+
+/** Manja price table: a row per length, a column per cord. An empty price means that option isn't sold. */
+type Grid = { cords: string[]; rows: Array<{ length: string; prices: string[] }> };
+const CORDS = ["6 Cord", "9 Cord", "12 Cord"];
+const LENGTHS = ["1000 var (100 gm)", "2500 var (250 gm)", "5000 var (500 gm)"];
+const toGrid = (variants: Variant[]): Grid => {
+  const cords = [...new Set([...CORDS, ...variants.map((v) => v.cord)])];
+  const lengths = [...new Set([...LENGTHS, ...variants.map((v) => v.length)])];
+  return { cords, rows: lengths.map((length) => ({ length, prices: cords.map((cord) => String(variants.find((v) => v.length === length && v.cord === cord)?.price ?? "")) })) };
+};
+const fromGrid = (g: Grid): Variant[] =>
+  g.rows.flatMap((r) => g.cords.flatMap((cord, i) => (r.prices[i].trim() ? [{ length: r.length, cord, price: Number(r.prices[i]) }] : [])));
+const KITE_FIELDS = ["kite_size", "kite_type", "min_wholesale_qty", "step_price"];
+const ONE_PRICE_FIELDS = ["price", "old_price", "manja_cord"]; // unused once the price table is filled
 const EMPTY: Form = {
   title: "", slug: "", description: "", price: "", old_price: "", image_url: "", category_id: "",
   kite_size: "", kite_type: "", manja_cord: "", min_wholesale_qty: "", step_price: "", cost_min: "", cost_max: "", available: true, bestseller: false, is_combo: false,
 };
+
+function ManjaPrices({ grid, onChange }: { grid: Grid; onChange: (g: Grid) => void }) {
+  const { cords, rows } = grid;
+  const swap = <T,>(a: T[], i: number, v: T) => a.map((x, j) => (j === i ? v : x));
+  return (
+    <div className="col-span-full space-y-2 rounded-md border p-3">
+      <Label>Your selling price for one firki (₹)</Label>
+      <p className="text-xs text-muted-foreground">Leave a box empty if you don't sell that option or it is sold out. You can rename the lengths and cords.</p>
+      <div className="overflow-x-auto">
+        <table className="text-sm">
+          <thead>
+            <tr>
+              <th className="p-1 text-left font-medium">Length</th>
+              {cords.map((c, i) => (
+                <th key={i} className="p-1"><Input className="min-w-24" aria-label={`Cord ${i + 1} name`} value={c} onChange={(e) => onChange({ ...grid, cords: swap(cords, i, e.target.value) })} /></th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, ri) => (
+              <tr key={ri}>
+                <td className="p-1"><Input className="min-w-44" aria-label={`Length ${ri + 1} name`} value={r.length} onChange={(e) => onChange({ ...grid, rows: swap(rows, ri, { ...r, length: e.target.value }) })} /></td>
+                {r.prices.map((price, i) => (
+                  <td key={i} className="p-1"><Input inputMode="decimal" placeholder="—" aria-label={`Price for ${r.length}, ${cords[i]}`} value={price} onChange={(e) => onChange({ ...grid, rows: swap(rows, ri, { ...r, prices: swap(r.prices, i, e.target.value) }) })} /></td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex gap-2">
+        <Button type="button" size="sm" variant="outline" onClick={() => onChange({ ...grid, rows: [...rows, { length: "", prices: cords.map(() => "") }] })}>+ Length</Button>
+        <Button type="button" size="sm" variant="outline" onClick={() => onChange({ cords: [...cords, ""], rows: rows.map((r) => ({ ...r, prices: [...r.prices, ""] })) })}>+ Cord</Button>
+      </div>
+    </div>
+  );
+}
 
 function PerKitePrice({
   price,
@@ -137,11 +188,13 @@ function Products() {
   const load = useCallback(() => adminApi.products().then(setRows).catch((e) => toast.error(errMsg(e))), []);
   useEffect(() => { load(); fetchAllCategories().then((r) => r.data && setCats(r.data)); }, [load]);
 
+  // With options, `price` is only the lowest one: leave it empty so clearing the table can't turn it into the price of every firki.
   const edit = (p?: AdminProduct) =>
     setEditing({
       id: p?.id ?? null,
       images: p ? productImages(p) : [],
-      form: p ? Object.fromEntries(Object.keys(EMPTY).map((k) => [k, ({ ...p, ...p.product_costs } as Record<string, unknown>)[k] ?? (typeof EMPTY[k] === "boolean" ? false : "")])) as Form : { ...EMPTY },
+      grid: toGrid(p?.variants ?? []),
+      form: p ? Object.fromEntries(Object.keys(EMPTY).map((k) => [k, ({ ...p, ...p.product_costs, ...(hasOptions(p) && { price: "" }) } as Record<string, unknown>)[k] ?? (typeof EMPTY[k] === "boolean" ? false : "")])) as Form : { ...EMPTY },
     });
 
   const set = (k: string, v: string | boolean) => setEditing((s) => s && { ...s, form: { ...s.form, [k]: v } });
@@ -160,10 +213,14 @@ function Products() {
     if (!editing) return;
     setBusy(true);
     try {
-      const { form: f, images } = editing;
+      const { images } = editing;
+      const f = { ...editing.form };
+      if (manja) KITE_FIELDS.forEach((k) => (f[k] = ""));
+      if (variants.length) ONE_PRICE_FIELDS.forEach((k) => (f[k] = ""));
+      else if (String(f.price).trim() === "") { toast.error(manja ? "Fill in at least one price. If everything is sold out, untick Available instead." : "Add a price"); setBusy(false); return; }
       if (!images.length) { toast.error("Add at least one image"); setBusy(false); return; }
       const num = (v: string | boolean) => (v === "" ? null : Number(v));
-      await adminApi.saveProduct(editing.id, { ...f, images, price: num(f.price), old_price: num(f.old_price), category_id: num(f.category_id), min_wholesale_qty: num(f.min_wholesale_qty), step_price: num(f.step_price) });
+      await adminApi.saveProduct(editing.id, { ...f, images, price: num(f.price), old_price: num(f.old_price), category_id: num(f.category_id), min_wholesale_qty: num(f.min_wholesale_qty), step_price: num(f.step_price), variants: variants.length ? variants : null });
       toast.success("Saved");
       setEditing(null);
       load();
@@ -179,6 +236,8 @@ function Products() {
 
   const shown = rows.filter((p) => p.title.toLowerCase().includes(q.toLowerCase()));
   const f = editing?.form;
+  const manja = cats.find((c) => String(c.id) === String(f?.category_id))?.slug === "manja-threads";
+  const variants = manja ? fromGrid(editing!.grid) : [];
 
   return (
     <div className="space-y-4">
@@ -198,7 +257,7 @@ function Products() {
               <TableCell>{kiteSizeLabel(p.kite_size) ?? "—"}</TableCell>
               <TableCell>{p.min_wholesale_qty ?? "—"}</TableCell>
               <TableCell>
-                {inr(p.price)}
+                {hasOptions(p) ? `From ${inr(p.price)} (${p.variants.length} options)` : inr(p.price)}
                 <PerKitePrice price={p.price} count={Number(p.min_wholesale_qty)} />
               </TableCell>
               <TableCell>
@@ -223,10 +282,10 @@ function Products() {
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {([["title", "Title *"], ["slug", "Slug (auto if empty)"], ["price", "Price * (kites only, for the min kites)"], ["old_price", "Old price"],
                 ["kite_size", "Kite size (inches, number only, e.g. 27)"], ["kite_type", "Kite type"], ["manja_cord", "Manja cord"], ["min_wholesale_qty", "Min kites per design (e.g. 20)"],
-                ["step_price", "Price per extra 5 kites"], ["cost_min", "Your cost per kite / piece, low (optional, private)"], ["cost_max", "Your cost per kite / piece, high (optional)"]] as const).map(([k, label]) => (
+                ["step_price", "Price per extra 5 kites"], ["cost_min", "Your cost per kite / piece, low (optional, private)"], ["cost_max", "Your cost per kite / piece, high (optional)"]] as const).filter(([k]) => !manja || !KITE_FIELDS.includes(k)).map(([k, label]) => (
                 <div key={k} className={k === "title" ? "col-span-full" : ""}>
-                  <Label>{label}</Label>
-                  <Input value={String(f[k])} onChange={(e) => set(k, e.target.value)} />
+                  <Label>{manja && k === "price" ? "Price (only if the table below is empty)" : label}</Label>
+                  <Input disabled={variants.length > 0 && ONE_PRICE_FIELDS.includes(k)} value={String(f[k])} onChange={(e) => set(k, e.target.value)} />
                   {k === "price" && (
                     <PerKitePrice price={String(f.price)} count={Number(f.min_wholesale_qty)} />
                   )}
@@ -243,6 +302,7 @@ function Products() {
                   {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
+              {manja && <ManjaPrices grid={editing!.grid} onChange={(grid) => setEditing((s) => s && { ...s, grid })} />}
               <div className="col-span-full">
                 <Label>Images * (first one is the main image)</Label>
                 <div className="flex flex-wrap gap-2 my-2">

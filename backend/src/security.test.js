@@ -16,7 +16,10 @@ Object.assign(process.env, {
 const realFetch = globalThis.fetch;
 let calls, orderStatus, orderTotal;
 
-const PRODUCTS = [{ id: 1, slug: "cheap", title: "Cheap kite", price: 300, min_wholesale_qty: 20, step_price: 50 }];
+const PRODUCTS = [{ id: 1, slug: "cheap", title: "Cheap kite", price: 300, min_wholesale_qty: 20, step_price: 50 }, {
+  id: 2, slug: "manja", title: "Manja", price: 400, min_wholesale_qty: null, step_price: null,
+  variants: [{ length: "1000 var", cord: "6 Cord", price: 400 }, { length: "5000 var", cord: "9 Cord", price: 1500 }],
+}];
 
 globalThis.fetch = async (input, init = {}) => {
   const url = new URL(typeof input === "string" ? input : input.url ?? input);
@@ -194,4 +197,30 @@ test("an unpaid order with an old price cannot be paid", async () => {
   orderTotal = 450;
   assert.equal((await send("POST", "/api/payments/create-order", { receipt: "order_7" })).status, 409);
   assert.equal(calls.find((c) => c.path === "/v1/orders"), undefined);
+});
+
+test("manja is charged at the chosen option's price; missing or made-up options are refused", async () => {
+  const order = (items) => send("POST", "/api/orders/create", { billing, items });
+  for (const size of [undefined, "5000 var, 6 Cord", { length: "1000 var" }]) {
+    assert.equal((await order([{ productId: 2, qty: 1, size, price: 1 }])).status, 400);
+  }
+  assert.equal(written("orders", "POST"), undefined);
+  assert.equal((await order([{ productId: 2, qty: 1, size: "1000 var, 6 Cord" }, { productId: 2, qty: 2, size: "5000 var, 9 Cord" }])).status, 200);
+  assert.equal(written("orders", "POST").body[0].total, 3600); // 400 + 2 × 1500 + 200 delivery
+  assert.deepEqual(written("order_items", "POST").body.map((i) => [i.size, i.price, i.qty]), [["1000 var, 6 Cord", 400, 1], ["5000 var, 9 Cord", 1500, 2]]);
+});
+
+test("admin options are checked, and the product price becomes the lowest one", async () => {
+  const { default: jwt } = await import("jsonwebtoken");
+  const admin = { Authorization: `Bearer ${jwt.sign({ sub: "me", app_metadata: { role: "admin" } }, "fake-jwt-secret")}` };
+  const save = (variants) => send("PATCH", "/api/admin/products/2", { variants, step_price: 50 }, admin);
+  const a = { length: "1000 var", cord: "6 Cord", price: 400 };
+  for (const bad of ["x", [null], [{ ...a, price: 0 }], [{ ...a, price: "400" }], [{ ...a, cord: " " }], [a, a]]) {
+    assert.equal((await save(bad)).status, 400);
+  }
+  assert.equal(written("products", "PATCH"), undefined);
+  assert.equal((await save([{ ...a, price: 450, cost: 330 }, { ...a, cord: "9 Cord" }])).status, 200);
+  assert.deepEqual(written("products", "PATCH").body, {
+    variants: [{ ...a, price: 450 }, { ...a, cord: "9 Cord" }], price: 400, old_price: null, min_wholesale_qty: null, step_price: null,
+  });
 });

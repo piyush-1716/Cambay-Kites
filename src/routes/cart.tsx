@@ -53,7 +53,7 @@ function CartPage() {
                 <span>Product</span><span>Price</span><span>Quantity</span><span>Subtotal</span><span></span>
               </div>
               {items.map((it) => {
-                const p = getProduct(it.slug);
+                const p = getProduct(it.slug, it.size);
                 if (!p) return null;
                 const step = isPack(p) ? PACK_STEP : 1;
                 return (
@@ -62,7 +62,7 @@ function CartPage() {
                       <img src={p.img} alt={p.name} className="h-20 w-20 rounded-lg object-cover" />
                       <div>
                         <Link to="/product/$slug" params={{ slug: p.slug }} className="font-medium hover:text-primary">{p.name}</Link>
-                        {it.size && <div className="text-xs text-muted-foreground mt-1">Size: {it.size}</div>}
+                        {it.size && <div className="text-xs text-muted-foreground mt-1">{it.size}</div>}
                         <div className="md:hidden text-sm mt-1">₹{p.price.toLocaleString()} <span className="text-xs text-muted-foreground">{packLabel(p)}</span></div>
                       </div>
                     </div>
@@ -88,7 +88,7 @@ function CartPage() {
             <aside className="border border-border rounded-xl p-4 sm:p-6 bg-card h-fit space-y-4">
               <h2 className="text-lg font-semibold">Cart Totals</h2>
               <OrderProgress />
-              <div className="flex justify-between text-sm"><span>{kites ? `Kites (${kites})` : `Items (${count})`}</span><span>₹{subtotal.toLocaleString()}</span></div>
+              <div className="flex justify-between text-sm"><span>{kites ? `Subtotal (${kites} kites)` : `Items (${count})`}</span><span>₹{subtotal.toLocaleString()}</span></div>
               <div className="flex justify-between text-sm">
                 <span>Delivery & packing</span>
                 <span className="font-semibold">₹{deliveryCharge.toLocaleString()}</span>

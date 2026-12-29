@@ -8,6 +8,8 @@
  *   - In production:  set VITE_API_BASE_URL to your deployed backend URL
  */
 
+import type { Variant } from "@/lib/packPrice";
+
 // ─── Base URL ─────────────────────────────────────────────────────────────────
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:3001";
@@ -89,6 +91,7 @@ export type ApiProduct = {
   is_combo?: boolean;
   min_wholesale_qty?: number | null;
   step_price?: number | null; // pack pricing, see lib/packPrice
+  variants?: Variant[] | null; // manja options, see lib/packPrice
 };
 
 export type ApiCategory = {
@@ -223,10 +226,11 @@ export async function createOrder(payload: {
   items: Array<{
     productId?: number | null;
     qty: number;
+    size?: string; // chosen manja option
   }>;
   expectedTotal: number; // what the buyer was shown; the server rejects the order if prices moved
 }) {
-  // Only ids and quantities are sent: the server looks up titles and prices itself.
+  // Only ids, options and quantities are sent: the server looks up titles and prices itself.
   return apiFetch<{ orderId: number }>("/api/orders/create", {
     method: "POST",
     headers: await getAuthHeaders(),

@@ -131,8 +131,8 @@ export function HeroSection() {
               Kai Po <span className="text-[#E8590C]">Che!</span>
             </span>
             <span lang="gu" className="block mt-2 text-3xl sm:text-4xl font-bold text-[#E8590C]">કાઈ પો છે!</span>
-            <span className="block mt-4 text-xl sm:text-2xl font-semibold leading-snug">
-              Real Khambhat kites, delivered to your terrace.
+            <span lang="gu" className="block mt-4 text-xl sm:text-2xl font-semibold leading-snug">
+              ખંભાતના અસલી પતંગ, સીધા તમારા ધાબે!
             </span>
           </h1>
 

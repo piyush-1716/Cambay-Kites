@@ -2,6 +2,12 @@
 
 Newest first. One entry per change. See [README.md](README.md) for the rules.
 
+## 2026-12-30 — Manja options (length and cord)
+- **Migration:** migrations/2026-12-30_manja-options.sql
+- **Why:** one manja product sells in several lengths and cords, each with its own price.
+- **Changes:** `products.variants jsonb` (nullable), a list of length, cord and price. `products.price` holds the lowest one. The chosen option is saved in `order_items.size`. Run before deploying, or checkout and search fail.
+- **Applied:** yes (checked 2026-12-30: the column exists and has manja options)
+
 ## 2026-12-29 — Kite costs by size
 - **Migration:** migrations/2026-12-29_kite-costs-by-size.sql
 - **Why:** the owner gave one cost range per kite size.

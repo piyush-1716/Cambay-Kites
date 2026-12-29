@@ -12,7 +12,7 @@ const ORDER_STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancell
 // Only these columns can be written; anything else in the body is ignored.
 const PRODUCT_FIELDS = [
   "title", "slug", "description", "price", "old_price", "image_url", "category_id",
-  "available", "bestseller", "kite_size", "kite_type", "manja_cord", "is_combo", "min_wholesale_qty",
+  "available", "show_on_home", "bestseller", "kite_size", "kite_type", "manja_cord", "is_combo", "min_wholesale_qty",
   "step_price", "variants",
 ];
 

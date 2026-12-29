@@ -78,6 +78,7 @@ export type ApiProduct = {
   created_at: string;
   category_id: number | null;
   available: boolean;
+  show_on_home?: boolean; // false = off the home page only
   bestseller: boolean;
   gallery: string[];
   categorySlug?: string;

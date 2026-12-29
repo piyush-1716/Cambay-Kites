@@ -57,6 +57,7 @@ export type Product = {
   id: number;
   // Only live catalog entries have confirmed stock.
   available?: boolean;
+  show_on_home?: boolean; // false = off the home page only
   title: string;
   name: string;
   slug: string;

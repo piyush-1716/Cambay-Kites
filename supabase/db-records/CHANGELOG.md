@@ -2,6 +2,12 @@
 
 Newest first. One entry per change. See [README.md](README.md) for the rules.
 
+## 2026-12-30 — Hide a product from the home page only
+- **Migration:** migrations/2026-12-30_show-on-home.sql
+- **Why:** the owner wants the home page to show unique products, without removing similar ones from the shop.
+- **Changes:** `products.show_on_home boolean not null default true`. Only the home page shelves read it. Run before deploying, or saving a product in Admin fails.
+- **Applied:** yes (checked 2026-12-30: the column exists)
+
 ## 2026-12-30 — Manja options (length and cord)
 - **Migration:** migrations/2026-12-30_manja-options.sql
 - **Why:** one manja product sells in several lengths and cords, each with its own price.

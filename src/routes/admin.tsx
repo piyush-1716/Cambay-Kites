@@ -119,7 +119,7 @@ const KITE_FIELDS = ["kite_size", "kite_type", "min_wholesale_qty", "step_price"
 const ONE_PRICE_FIELDS = ["price", "old_price", "manja_cord"]; // unused once the price table is filled
 const EMPTY: Form = {
   title: "", slug: "", description: "", price: "", old_price: "", image_url: "", category_id: "",
-  kite_size: "", kite_type: "", manja_cord: "", min_wholesale_qty: "", step_price: "", cost_min: "", cost_max: "", available: true, bestseller: false, is_combo: false,
+  kite_size: "", kite_type: "", manja_cord: "", min_wholesale_qty: "", step_price: "", cost_min: "", cost_max: "", available: true, show_on_home: true, bestseller: false, is_combo: false,
 };
 
 function ManjaPrices({ grid, onChange }: { grid: Grid; onChange: (g: Grid) => void }) {
@@ -232,7 +232,7 @@ function Products() {
     try { await adminApi.deleteProduct(p.id); load(); } catch (e) { toast.error(errMsg(e)); }
   };
 
-  const toggle = (p: AdminProduct) => adminApi.saveProduct(p.id, { available: !p.available }).then(load).catch((e) => toast.error(errMsg(e)));
+  const toggle = (p: AdminProduct, k: "available" | "show_on_home") => adminApi.saveProduct(p.id, { [k]: !p[k] }).then(load).catch((e) => toast.error(errMsg(e)));
 
   const shown = rows.filter((p) => p.title.toLowerCase().includes(q.toLowerCase()));
   const f = editing?.form;
@@ -246,7 +246,7 @@ function Products() {
         <Button className="ml-auto" onClick={() => edit()}>+ Add product</Button>
       </div>
       <Table>
-        <TableHeader><TableRow><TableHead>Images</TableHead><TableHead>Title</TableHead><TableHead>Description</TableHead><TableHead>Category</TableHead><TableHead>Kite size</TableHead><TableHead>Min kites</TableHead><TableHead>Price</TableHead><TableHead>Extra 5 kites</TableHead><TableHead>Your cost / kite</TableHead><TableHead>Visible</TableHead><TableHead /></TableRow></TableHeader>
+        <TableHeader><TableRow><TableHead>Images</TableHead><TableHead>Title</TableHead><TableHead>Description</TableHead><TableHead>Category</TableHead><TableHead>Kite size</TableHead><TableHead>Min kites</TableHead><TableHead>Price</TableHead><TableHead>Extra 5 kites</TableHead><TableHead>Your cost / kite</TableHead><TableHead>Visible</TableHead><TableHead>Home page</TableHead><TableHead /></TableRow></TableHeader>
         <TableBody>
           {shown.map((p) => (
             <TableRow key={p.id}>
@@ -265,7 +265,8 @@ function Products() {
                 <PerKitePrice price={p.step_price} count={PACK_STEP} />
               </TableCell>
               <TableCell className="whitespace-nowrap">{p.product_costs ? range(Number(p.product_costs.cost_min), Number(p.product_costs.cost_max)) : "—"}</TableCell>
-              <TableCell><input type="checkbox" checked={p.available} onChange={() => toggle(p)} aria-label="Visible in shop" /></TableCell>
+              <TableCell><input type="checkbox" checked={p.available} onChange={() => toggle(p, "available")} aria-label="Visible in shop" /></TableCell>
+              <TableCell><input type="checkbox" checked={!!p.show_on_home} onChange={() => toggle(p, "show_on_home")} aria-label="Show on home page" /></TableCell>
               <TableCell className="text-right space-x-2">
                 <Button size="sm" variant="outline" onClick={() => edit(p)}>Edit</Button>
                 <Button size="sm" variant="destructive" onClick={() => remove(p)}>Delete</Button>
@@ -319,9 +320,9 @@ function Products() {
                 </div>
                 <Input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
               </div>
-              {(["available", "bestseller", "is_combo"] as const).map((k) => (
+              {(["available", "show_on_home", "bestseller", "is_combo"] as const).map((k) => (
                 <label key={k} className="flex items-center gap-2 text-sm capitalize">
-                  <input type="checkbox" checked={!!f[k]} onChange={(e) => set(k, e.target.checked)} />{k.replace("_", " ")}
+                  <input type="checkbox" checked={!!f[k]} onChange={(e) => set(k, e.target.checked)} />{k.replaceAll("_", " ")}
                 </label>
               ))}
               <Button className="col-span-full" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save"}</Button>

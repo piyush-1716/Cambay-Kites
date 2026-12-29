@@ -64,6 +64,7 @@ function normaliseProduct(row) {
     created_at: row.created_at,
     category_id: row.category_id,
     available: row.available,
+    show_on_home: row.show_on_home ?? true,
     bestseller: row.bestseller ?? false,
     gallery,
     categorySlug: joined?.slug ?? undefined,

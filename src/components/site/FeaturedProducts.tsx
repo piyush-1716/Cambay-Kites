@@ -176,7 +176,7 @@ function ProductCard({ p }: { p: Product }) {
   );
 }
 
-// shortcut: every matching product is shown on its shelf; add a cap here if the catalogue grows to dozens per category.
+// shortcut: every matching product ticked "Home page" in Admin is shown on its shelf; add a cap here if the catalogue grows to dozens per category.
 const SHELVES = [
   {
     title: "Kites · પતંગ",
@@ -237,7 +237,7 @@ function Shelf({ shelf, products, loading, failed }: { shelf: (typeof SHELVES)[n
         <ComingSoon slug={shelf.slug} name={shelf.title} />
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-          {items.map((p) => (
+          {items.filter((p) => p.show_on_home !== false).map((p) => (
             <ProductCard key={p.id} p={p} />
           ))}
         </div>

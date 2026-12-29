@@ -7,7 +7,6 @@ import { Footer } from "@/components/site/Footer";
 import { CustomerReviews } from "@/components/reviews/CustomerReviews";
 import { fetchProductBySlug, productsQuery, cardTitle, kiteSizeLabel, type Product } from "@/lib/products";
 import { useCart } from "@/lib/cart";
-import { MoqRules } from "@/components/site/OrderProgress";
 import { hasOptions, isPack, linePrice, optionName, PACK_STEP, snapQty } from "@/lib/packPrice";
 import { trackPixel } from "@/lib/pixel";
 import { PackNote, QtyPicks } from "@/components/site/PackNote";
@@ -215,7 +214,7 @@ function OptionButtons({ label, values, value, onPick, disabled }: {
 function ProductPage() {
   const { product, related }: { product: Product; related: Product[] } = Route.useLoaderData();
   const navigate = useNavigate();
-  const { add: addToCart } = useCart();
+  const { add: addToCart, minKites } = useCart();
 
   // Pack products: qty is pieces (MOQ, then +5); plain products: qty is units.
   const pack = isPack(product);
@@ -351,7 +350,7 @@ function ProductPage() {
                   <p className="text-xl font-bold text-foreground">Your total: ₹{linePrice(product, qty).toLocaleString()}</p>
                   <p className="flex items-start gap-1.5 text-emerald-700 font-medium">
                     <Palette className="h-4 w-4 mt-0.5 shrink-0" />
-                    Mix this with other designs in the same order — one checkout, one delivery
+                    {minKites > 0 && `Minimum order is ${minKites} kites in total. `}Mix this with other designs in the same order — one checkout, one delivery
                   </p>
                   <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
                     <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
@@ -359,8 +358,6 @@ function ProductPage() {
                   </p>
                 </div>
               )}
-
-              <MoqRules className="mb-4" />
 
               {/* Action buttons */}
               <div className="grid grid-cols-2 gap-3 mb-6">

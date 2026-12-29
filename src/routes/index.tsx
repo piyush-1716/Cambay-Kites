@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
-import { MoqRules } from "@/components/site/OrderProgress";
 import { HeroSection } from "@/components/site/HeroSection";
 import { TrustBar } from "@/components/site/TrustBar";
 import { FeaturedProducts } from "@/components/site/FeaturedProducts";
@@ -85,8 +84,6 @@ function Index() {
 
         {/* Mix & match · Add in 5s · Safe packing */}
         <TrustBar />
-
-        <MoqRules className="mx-auto my-4 max-w-xl max-sm:mx-3" />
 
         {/* Pick designs → choose how many → checkout once */}
         <HowToOrder />

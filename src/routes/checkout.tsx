@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useCart } from "@/lib/cart";
-import { MoqRules, OrderProgress } from "@/components/site/OrderProgress";
+import { OrderProgress } from "@/components/site/OrderProgress";
 import { isPack, linePrice } from "@/lib/packPrice";
 import { trackPixel } from "@/lib/pixel";
 import { useEffect, useRef, useState } from "react";
@@ -571,7 +571,6 @@ function CheckoutPage() {
             <span>Checkout</span>
           </nav>
           <h1 className="text-3xl lg:text-4xl font-semibold mb-8">Checkout</h1>
-          <MoqRules className="mb-6 max-w-xl" />
 
           {items.length === 0 ? (
             <div className="text-center py-16 border border-border rounded-xl bg-card">
@@ -599,6 +598,9 @@ function CheckoutPage() {
                 className="inline-flex bg-primary text-primary-foreground rounded-full px-6 py-3 text-sm font-medium hover:bg-primary/90 transition-colors"
               >
                 Add more kites
+              </Link>
+              <Link to="/cart" className="block text-sm font-medium text-primary underline">
+                Edit cart
               </Link>
             </div>
           ) : (

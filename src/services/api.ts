@@ -17,7 +17,7 @@ const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "h
 async function apiFetch<T>(
   path: string,
   options?: RequestInit
-): Promise<{ data: T | null; error: string | null }> {
+): Promise<{ data: T | null; error: string | null; status?: number }> {
   const url = `${BASE_URL}${path}`;
 
   console.log(`[api] ${options?.method ?? "GET"} ${url}`);
@@ -39,7 +39,7 @@ async function apiFetch<T>(
     if (!res.ok) {
       const errMsg = data?.error ?? `Request failed: ${res.status} ${res.statusText}`;
       console.error(`[api] ✗ ${options?.method ?? "GET"} ${url} — ${res.status}: ${errMsg}`);
-      return { data: null, error: errMsg };
+      return { data: null, error: errMsg, status: res.status };
     }
 
     console.log(`[api] ✓ ${options?.method ?? "GET"} ${url} — 200`);

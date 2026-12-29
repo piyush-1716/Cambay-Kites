@@ -203,6 +203,7 @@ function CheckoutPage() {
   const razorpayReady = useRazorpayScript();
   const [placing, setPlacing] = useState(false);
   const [paymentAttemptError, setPaymentAttemptError] = useState<string | null>(null);
+  const [priceNotice, setPriceNotice] = useState<string | null>(null);
   const pendingOrderId = useRef<number | null>(null);
 
   // Razorpay order ID returned by /api/create-order (server-generated)
@@ -450,11 +451,12 @@ function CheckoutPage() {
 
     setPlacing(true);
     setPaymentAttemptError(null);
+    setPriceNotice(null);
 
     try {
       // ── Step 1: Create order row in Supabase via backend ─────────────────────
       console.log(`[checkout] Creating order via backend API, total=₹${total}`);
-      const { data: orderData, error: createError } = await apiCreateOrder({
+      const { data: orderData, error: createError, status } = await apiCreateOrder({
         billing: {
           firstName: DOMPurify.sanitize(billing.firstName),
           lastName: DOMPurify.sanitize(billing.lastName),
@@ -476,6 +478,15 @@ function CheckoutPage() {
         }),
         expectedTotal: total,
       });
+
+      // 409: the total on screen was out of date. Not a failure, so no error styling.
+      if (status === 409 && createError) {
+        setPriceNotice(createError);
+        toast.info(createError);
+        setPlacing(false);
+        queryClient.invalidateQueries();
+        return;
+      }
 
       if (createError || !orderData) {
         throw new Error(createError || "Failed to create order");
@@ -504,7 +515,7 @@ function CheckoutPage() {
       toast.error(errorMsg);
       setPlacing(false);
       setPaymentAttemptError(`${errorMsg} If this keeps happening, contact ${CONTACT_EMAIL}`);
-      queryClient.invalidateQueries(); // the usual cause is a price or stock change: show the current ones
+      queryClient.invalidateQueries(); // e.g. an item went out of stock: show the current catalog
     }
   };
 
@@ -592,6 +603,16 @@ function CheckoutPage() {
             <form onSubmit={handleSubmit(onSubmit)} className="grid lg:grid-cols-3 gap-8">
               {/* ── Left: Billing details ───────────────────────────────────── */}
               <div className="lg:col-span-2 space-y-6">
+                {priceNotice && (
+                  <div role="status" className="rounded-xl border border-sky-200 bg-sky-50 p-4 flex gap-3">
+                    <Info className="h-5 w-5 text-sky-700 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-sm font-medium text-sky-900">Price updated</p>
+                      <p className="text-sm text-sky-800 mt-1">{priceNotice} You have not been charged.</p>
+                    </div>
+                  </div>
+                )}
+
                 {/* Payment error alert */}
                 {paymentAttemptError && (
                   <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 flex gap-3">

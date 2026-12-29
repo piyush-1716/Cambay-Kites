@@ -88,7 +88,7 @@ function Index() {
         {/* Pick designs → choose how many → checkout once */}
         <HowToOrder />
 
-        {/* Kite packs (with design chips), then thread & accessories */}
+        {/* Thread first, then kite packs & accessories */}
         <FeaturedProducts />
 
         <CustomerReviews />

@@ -187,7 +187,7 @@ function Products() {
         <Button className="ml-auto" onClick={() => edit()}>+ Add product</Button>
       </div>
       <Table>
-        <TableHeader><TableRow><TableHead>Images</TableHead><TableHead>Title</TableHead><TableHead>Description</TableHead><TableHead>Category</TableHead><TableHead>Kite size</TableHead><TableHead>Min kites</TableHead><TableHead>Price</TableHead><TableHead>Extra 5 kites</TableHead><TableHead>Visible</TableHead><TableHead /></TableRow></TableHeader>
+        <TableHeader><TableRow><TableHead>Images</TableHead><TableHead>Title</TableHead><TableHead>Description</TableHead><TableHead>Category</TableHead><TableHead>Kite size</TableHead><TableHead>Min kites</TableHead><TableHead>Price</TableHead><TableHead>Extra 5 kites</TableHead><TableHead>Your cost / kite</TableHead><TableHead>Visible</TableHead><TableHead /></TableRow></TableHeader>
         <TableBody>
           {shown.map((p) => (
             <TableRow key={p.id}>
@@ -205,6 +205,7 @@ function Products() {
                 {p.step_price != null ? inr(p.step_price) : "—"}
                 <PerKitePrice price={p.step_price} count={PACK_STEP} />
               </TableCell>
+              <TableCell className="whitespace-nowrap">{p.product_costs ? range(Number(p.product_costs.cost_min), Number(p.product_costs.cost_max)) : "—"}</TableCell>
               <TableCell><input type="checkbox" checked={p.available} onChange={() => toggle(p)} aria-label="Visible in shop" /></TableCell>
               <TableCell className="text-right space-x-2">
                 <Button size="sm" variant="outline" onClick={() => edit(p)}>Edit</Button>

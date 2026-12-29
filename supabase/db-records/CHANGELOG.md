@@ -2,6 +2,12 @@
 
 Newest first. One entry per change. See [README.md](README.md) for the rules.
 
+## 2026-12-29 — Kite costs by size
+- **Migration:** migrations/2026-12-29_kite-costs-by-size.sql
+- **Why:** the owner gave one cost range per kite size.
+- **Changes:** data only — `product_costs` for every product sized 27 (₹6-7), 30 (₹10-12), 34 (₹12-20) and 42 (₹25-30). Existing order lines without a cost took these values.
+- **Applied:** yes (2026-12-29, via API)
+
 ## 2026-12-29 — Costs for the profit calculator
 - **Migration:** migrations/2026-12-29_profit-costs.sql
 - **Why:** the shop owner wants to see profit per order.

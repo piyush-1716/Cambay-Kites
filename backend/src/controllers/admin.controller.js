@@ -110,7 +110,7 @@ export async function createUploadUrl(req, res, next) {
 /** GET /api/admin/orders?status= — shortcut: no pagination (capped at 500), add it when orders grow. */
 export async function listOrders(req, res, next) {
   try {
-    let q = supabase.from("orders").select("*, order_items(id, title, qty, price, size, slug)")
+    let q = supabase.from("orders").select("*, order_items(id, title, qty, price, size, slug, products(slug, image_url, kite_size))")
       .order("created_at", { ascending: false }).limit(500);
     if (req.query.status) q = q.eq("status", req.query.status);
     const { data, error } = await q;

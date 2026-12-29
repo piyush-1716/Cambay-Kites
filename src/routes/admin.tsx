@@ -302,8 +302,24 @@ function Orders() {
               <p><b>{open.first_name} {open.last_name}</b><br />{[open.phone, open.email].filter(Boolean).join(" · ")}<br />{open.address}, {open.city}, {open.state} {open.pin}</p>
               {open.notes && <p>Notes: {open.notes}</p>}
               <ul className="border rounded-md divide-y">
-                {open.order_items.map((i) => <li key={i.id} className="p-2 flex justify-between"><span>{i.title}{i.size ? ` (${i.size})` : ""} × {i.qty}</span><span>{inr(i.price * i.qty)}</span></li>)}
+                {open.order_items.map((i) => {
+                  const p = i.products;
+                  const size = kiteSizeLabel(p?.kite_size);
+                  const name = `${i.title}${i.size ? ` (${i.size})` : ""} × ${i.qty}`;
+                  return (
+                    <li key={i.id} className="p-2 flex items-center gap-3">
+                      <Thumb src={p?.image_url} size="h-14 w-14 shrink-0" />
+                      <div className="flex-1">
+                        {p ? <a href={`/product/${p.slug}`} target="_blank" rel="noreferrer" className="underline underline-offset-2">{name}</a> : name}
+                        {size && <div className="text-muted-foreground">Size: {size}</div>}
+                      </div>
+                      <span>{inr(i.price * i.qty)}</span>
+                    </li>
+                  );
+                })}
               </ul>
+              {/* Pack lines carry their kite count in size ("20 kites"); other lines aren't kites. */}
+              <p><b>Total kites: {open.order_items.reduce((n, i) => n + (i.size?.endsWith(" kites") ? parseInt(i.size, 10) * i.qty : 0), 0)}</b></p>
               <p>Subtotal {inr(open.subtotal)} · Shipping {inr(open.shipping)} · <b>Total {inr(open.total)}</b> · {open.payment_method}</p>
               <div className="flex flex-wrap gap-2">
                 {ORDER_STATUSES.map((s) => <Button key={s} size="sm" variant={open.status === s ? "default" : "outline"} onClick={() => change(open, s)}>{s}</Button>)}

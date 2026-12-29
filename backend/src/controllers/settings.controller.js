@@ -18,7 +18,7 @@ export async function loadSettings() {
 /** GET /api/settings */
 export async function getSettings(_req, res, next) {
   try {
-    res.set("Cache-Control", "public, max-age=60");
+    res.set("Cache-Control", "no-cache");
     res.json(await loadSettings());
   } catch (e) { next(e); }
 }

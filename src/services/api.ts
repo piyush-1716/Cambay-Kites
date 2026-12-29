@@ -224,6 +224,7 @@ export async function createOrder(payload: {
     productId?: number | null;
     qty: number;
   }>;
+  expectedTotal: number; // what the buyer was shown; the server rejects the order if prices moved
 }) {
   // Only ids and quantities are sent: the server looks up titles and prices itself.
   return apiFetch<{ orderId: number }>("/api/orders/create", {

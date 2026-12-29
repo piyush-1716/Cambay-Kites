@@ -22,11 +22,11 @@ const PHONE_RE = /^[6-9]\d{9}$/;
 
 /**
  * POST /api/orders/create
- * Body: { billing, items: [{ productId, qty }] } — prices, totals and titles always come from the DB.
+ * Body: { billing, items: [{ productId, qty }], expectedTotal? } — prices, totals and titles always come from the DB.
  */
 export async function createOrder(req, res, next) {
   try {
-    const { billing, items } = req.body;
+    const { billing, items, expectedTotal } = req.body;
     // Delivery & packing charge and order minimum come from Admin → Settings — never trust client values.
     const { delivery_charge, min_order_kites } = await loadSettings();
     const shipping = Number(delivery_charge);
@@ -101,6 +101,10 @@ export async function createOrder(req, res, next) {
 
     const serverTotal = serverSubtotal + Number(shipping);
     console.log(`[orders] Server-computed total: ₹${serverTotal}`);
+    // Never charge an amount the buyer was not shown (their page may predate a price change).
+    if (expectedTotal !== undefined && Number(expectedTotal) !== serverTotal) {
+      return res.status(409).json({ error: `Prices have changed. Your new total is ₹${serverTotal}. Please check it and tap Pay again.` });
+    }
 
     // Only a verified login can attach the order to an account; guests send no token.
     const user = await getUserFromToken(req.headers.authorization);

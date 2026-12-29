@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -67,6 +67,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (router.state.location.state.cart) router.history.back();
   };
   const [removedItems, setRemovedItems] = useState<Array<{ name: string; reason: string }>>([]);
+
+  // Category and product pages hold their own loader copy of prices: reload it when the catalog changes.
+  const seenProducts = useRef(products);
+  useEffect(() => {
+    if (!products) return;
+    if (seenProducts.current && seenProducts.current !== products) router.invalidate();
+    seenProducts.current = products;
+  }, [products, router]);
 
   // Persist cart to localStorage whenever it changes
   useEffect(() => {

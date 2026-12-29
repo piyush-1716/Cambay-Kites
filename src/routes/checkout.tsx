@@ -7,6 +7,7 @@ import { OrderProgress } from "@/components/site/OrderProgress";
 import { isPack, linePrice } from "@/lib/packPrice";
 import { trackPixel } from "@/lib/pixel";
 import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -197,6 +198,7 @@ function CheckoutPage() {
   const { email: CONTACT_EMAIL } = useSettings();
   const { items, subtotal, kites, kitesShort, deliveryCharge, total, getProduct, isLoading } = useCart();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { retry, resume } = Route.useSearch();
   const razorpayReady = useRazorpayScript();
   const [placing, setPlacing] = useState(false);
@@ -472,6 +474,7 @@ function CheckoutPage() {
             qty: item.qty,
           };
         }),
+        expectedTotal: total,
       });
 
       if (createError || !orderData) {
@@ -500,9 +503,8 @@ function CheckoutPage() {
       console.error("Checkout error:", err);
       toast.error(errorMsg);
       setPlacing(false);
-      setPaymentAttemptError(
-        `Failed to create order. Please check your connection and try again, or contact ${CONTACT_EMAIL}`
-      );
+      setPaymentAttemptError(`${errorMsg} If this keeps happening, contact ${CONTACT_EMAIL}`);
+      queryClient.invalidateQueries(); // the usual cause is a price or stock change: show the current ones
     }
   };
 

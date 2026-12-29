@@ -14,7 +14,7 @@ Object.assign(process.env, {
 });
 
 const realFetch = globalThis.fetch;
-let calls, orderStatus;
+let calls, orderStatus, orderTotal;
 
 const PRODUCTS = [{ id: 1, slug: "cheap", title: "Cheap kite", price: 300, min_wholesale_qty: 20, step_price: 50 }];
 
@@ -30,7 +30,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (table === "store_settings") return json({ delivery_charge: 200, min_order_kites: 20 });
   if (table === "products") return json(PRODUCTS);
   if (method !== "GET") return table === "orders" && method === "POST" ? json({ id: 7 }, 201) : json([], 200);
-  if (table === "orders") return json({ total: 500, status: orderStatus });
+  if (table === "orders") return json({ total: orderTotal, status: orderStatus, order_items: [{ product_id: 1, qty: 1, size: "20 kites" }] });
   if (table === "payment_attempts") {
     const rzp = url.searchParams.get("razorpay_order_id");
     if (!rzp) return json([]);
@@ -49,7 +49,7 @@ before(async () => {
   base = `http://127.0.0.1:${server.address().port}`;
 });
 after(() => server.close());
-beforeEach(() => { calls = []; orderStatus = "payment_pending"; });
+beforeEach(() => { calls = []; orderStatus = "payment_pending"; orderTotal = 500; });
 
 // Each request comes from its own visitor IP unless a test sets one, so rate limits don't interfere.
 let visitor = 0;
@@ -179,4 +179,19 @@ test("costs are admin-only and validated", async () => {
   assert.deepEqual(written("orders", "PATCH").body, { courier_cost: 50 });
   assert.equal((await send("PATCH", "/api/admin/products/1", { cost_min: 12, cost_max: "" }, admin)).status, 200);
   assert.deepEqual(written("product_costs", "POST").body, { product_id: 1, cost_min: 12, cost_max: 12 });
+});
+
+test("a buyer shown an old total is told the new one, and no order is saved", async () => {
+  const send20 = (expectedTotal) => send("POST", "/api/orders/create", { billing, items: [{ productId: 1, qty: 20 }], expectedTotal });
+  const stale = await send20(450);
+  assert.equal(stale.status, 409);
+  assert.match(stale.body.error, /₹500/);
+  assert.equal(written("orders", "POST"), undefined);
+  assert.equal((await send20(500)).status, 200);
+});
+
+test("an unpaid order with an old price cannot be paid", async () => {
+  orderTotal = 450;
+  assert.equal((await send("POST", "/api/payments/create-order", { receipt: "order_7" })).status, 409);
+  assert.equal(calls.find((c) => c.path === "/v1/orders"), undefined);
 });

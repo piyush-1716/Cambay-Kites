@@ -27,6 +27,18 @@ export function linePrice(p, qty) {
   return price + ((qty - p.min_wholesale_qty) / PACK_STEP) * Number(p.step_price);
 }
 
+/** A saved, unpaid order's total at today's prices, or null if an item is no longer on sale. */
+export function currentOrderTotal(items, products, shipping) {
+  let total = Number(shipping);
+  for (const item of items) {
+    const p = products.find((x) => x.id === item.product_id);
+    if (!p) return null;
+    // Pack lines are saved as qty 1 with the kite count in size ("45 kites").
+    total += linePrice(p, item.size?.endsWith(" kites") ? parseInt(item.size, 10) : item.qty);
+  }
+  return total;
+}
+
 /** Kites in an order: pack lines only (manja, firki… don't count toward the order minimum). */
 export const orderKites = (lines) => lines.reduce((n, { product, qty }) => n + (product && isPack(product) ? qty : 0), 0);
 

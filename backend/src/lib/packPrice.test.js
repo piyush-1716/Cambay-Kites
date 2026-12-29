@@ -42,3 +42,11 @@ test("profit is a range, and unknown while a cost is missing", () => {
   order.order_items[1].cost_min = null;
   assert.equal(orderProfit(order), null);
 });
+
+import { currentOrderTotal } from "./packPrice.js";
+test("an unpaid order is re-priced at today's prices", () => {
+  const products = [{ id: 1, ...kite }, { id: 2, price: 99 }];
+  const items = [{ product_id: 1, qty: 1, size: "25 kites" }, { product_id: 2, qty: 2, size: null }];
+  assert.equal(currentOrderTotal(items, products, 200), 748);
+  assert.equal(currentOrderTotal([{ product_id: 3, qty: 1 }], products, 200), null);
+});

@@ -190,7 +190,7 @@ function ProductPage() {
   const pack = isPack(product);
   const step = pack ? PACK_STEP : 1;
   const [qty, setQty] = useState(() => snapQty(product, 1));
-  useEffect(() => setQty(snapQty(product, 1)), [product.slug]); // related-product links reuse this component
+  useEffect(() => setQty(snapQty(product, 1)), [product.slug, product.min_wholesale_qty]); // related-product links reuse this component
   useEffect(() => trackPixel("ViewContent", product.price, [product.id]), [product.id, product.price]);
   const nextQty = snapQty(product, qty + step);
   const [size, setSize] = useState<string | undefined>(product.sizes?.[0]);

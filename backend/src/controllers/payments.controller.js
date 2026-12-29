@@ -8,6 +8,8 @@
 import { createRazorpayOrder, verifyRazorpaySignature } from "../lib/razorpay.js";
 import { supabase } from "../lib/supabase.js";
 import { UNPAID_STATUSES } from "./orders.controller.js";
+import { loadSettings } from "./settings.controller.js";
+import { currentOrderTotal } from "../lib/packPrice.js";
 
 // ── Create Razorpay Order ─────────────────────────────────────────────────────
 
@@ -31,7 +33,7 @@ export async function createOrder(req, res, next) {
     // Fetch authoritative order total from the database
     const { data: dbOrder, error: orderError } = await supabase
       .from("orders")
-      .select("total, status")
+      .select("total, status, order_items(product_id, qty, size)")
       .eq("id", orderId)
       .single();
 
@@ -40,6 +42,18 @@ export async function createOrder(req, res, next) {
     }
     if (!UNPAID_STATUSES.includes(dbOrder.status)) {
       return res.status(409).json({ error: "This order is already paid or closed." });
+    }
+
+    // An old unpaid order keeps its old prices: don't let it be paid once they have changed.
+    const { data: products, error: productsError } = await supabase
+      .from("products")
+      .select("id, price, min_wholesale_qty, step_price")
+      .eq("available", true)
+      .in("id", dbOrder.order_items.map((i) => i.product_id).filter(Boolean));
+    if (productsError) throw new Error(`Failed to fetch product prices: ${productsError.message}`);
+    const { delivery_charge } = await loadSettings();
+    if (currentOrderTotal(dbOrder.order_items, products, delivery_charge) !== Number(dbOrder.total)) {
+      return res.status(409).json({ error: "Prices have changed since this order was made. Please place a new order." });
     }
 
     const serverAmount = Math.round(dbOrder.total * 100); // in paise

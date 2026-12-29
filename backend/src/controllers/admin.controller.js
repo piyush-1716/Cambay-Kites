@@ -30,6 +30,23 @@ function pickProduct(body, { partial }) {
   return { data: out };
 }
 
+/** Optional private cost per kite/piece. undefined: leave as is; null: clear; one value fills both ends. */
+function pickCost(body) {
+  if (body.cost_min === undefined && body.cost_max === undefined) return {};
+  const [a, b] = [body.cost_min, body.cost_max].map((v) => (v === "" || v == null ? null : Number(v)));
+  if (a === null && b === null) return { cost: null };
+  const cost = { cost_min: a ?? b, cost_max: b ?? a };
+  if (!(cost.cost_min >= 0 && cost.cost_max >= cost.cost_min && cost.cost_max < 1e6)) return { error: "Cost must be 0 or more, and low cost not above high cost" };
+  return { cost };
+}
+
+async function saveCost(productId, cost) {
+  if (cost === undefined) return null;
+  const table = supabase.from("product_costs");
+  const { error } = cost ? await table.upsert({ product_id: Number(productId), ...cost }) : await table.delete().eq("product_id", productId);
+  return error;
+}
+
 const fail = (res, error) => res.status(error.code === "23505" ? 409 : 500).json({ error: error.message });
 
 // ── Products ──────────────────────────────────────────────────────────────────
@@ -37,7 +54,7 @@ const fail = (res, error) => res.status(error.code === "23505" ? 409 : 500).json
 export async function listProducts(_req, res, next) {
   try {
     const { data, error } = await supabase
-      .from("products").select("*, categories(id, name, slug), product_images(id, image_url, sort_order)").order("id", { ascending: false });
+      .from("products").select("*, categories(id, name, slug), product_images(id, image_url, sort_order), product_costs(cost_min, cost_max)").order("id", { ascending: false });
     if (error) return fail(res, error);
     res.json(data);
   } catch (e) { next(e); }
@@ -63,10 +80,13 @@ export async function createProduct(req, res, next) {
     const images = cleanImages(req.body.images);
     if (images?.length) req.body.image_url = images[0];
     const { data, error: bad } = pickProduct(req.body, { partial: false });
-    if (bad) return res.status(400).json({ error: bad });
+    const { cost, error: badCost } = pickCost(req.body);
+    if (bad || badCost) return res.status(400).json({ error: bad || badCost });
     const { data: row, error } = await supabase.from("products").insert(data).select().single();
     if (error) return fail(res, error);
     if (images) { const e = await saveImages(row.id, images); if (e) return fail(res, e); }
+    const costError = await saveCost(row.id, cost);
+    if (costError) return fail(res, costError);
     res.status(201).json(row);
   } catch (e) { next(e); }
 }
@@ -76,10 +96,13 @@ export async function updateProduct(req, res, next) {
     const images = cleanImages(req.body.images);
     if (images?.length) req.body.image_url = images[0];
     const { data, error: bad } = pickProduct(req.body, { partial: true });
-    if (bad) return res.status(400).json({ error: bad });
+    const { cost, error: badCost } = pickCost(req.body);
+    if (bad || badCost) return res.status(400).json({ error: bad || badCost });
     const { data: row, error } = await supabase.from("products").update(data).eq("id", req.params.id).select().single();
     if (error) return fail(res, error);
     if (images?.length) { const e = await saveImages(row.id, images); if (e) return fail(res, e); }
+    const costError = await saveCost(req.params.id, cost);
+    if (costError) return fail(res, costError);
     res.json(row);
   } catch (e) { next(e); }
 }
@@ -110,12 +133,34 @@ export async function createUploadUrl(req, res, next) {
 /** GET /api/admin/orders?status= — shortcut: no pagination (capped at 500), add it when orders grow. */
 export async function listOrders(req, res, next) {
   try {
-    let q = supabase.from("orders").select("*, order_items(id, title, qty, price, size, slug, products(slug, image_url, kite_size))")
+    let q = supabase.from("orders").select("*, order_items(id, title, qty, price, size, slug, admin_note, cost_min, cost_max, products(slug, image_url, kite_size, price, min_wholesale_qty, step_price))")
       .order("created_at", { ascending: false }).limit(500);
     if (req.query.status) q = q.eq("status", req.query.status);
     const { data, error } = await q;
     if (error) return fail(res, error);
     res.json(data);
+  } catch (e) { next(e); }
+}
+
+/** PATCH /api/admin/order-items/:id/note { note } — the shop's private packing note; empty clears it. */
+export async function setItemNote(req, res, next) {
+  try {
+    const { note } = req.body;
+    if (typeof note !== "string" || note.length > 500) return res.status(400).json({ error: "Note must be text, up to 500 characters" });
+    const { error } = await supabase.from("order_items").update({ admin_note: note.trim() || null }).eq("id", req.params.id);
+    if (error) return fail(res, error);
+    res.json({ success: true });
+  } catch (e) { next(e); }
+}
+
+/** PATCH /api/admin/orders/:id/courier { cost } — what you paid to pack and send it; null clears it. */
+export async function setCourierCost(req, res, next) {
+  try {
+    const { cost } = req.body;
+    if (cost !== null && !(typeof cost === "number" && cost >= 0 && cost < 1e6)) return res.status(400).json({ error: "Cost must be a number, 0 or more" });
+    const { error } = await supabase.from("orders").update({ courier_cost: cost }).eq("id", req.params.id);
+    if (error) return fail(res, error);
+    res.json({ success: true });
   } catch (e) { next(e); }
 }
 

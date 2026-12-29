@@ -31,3 +31,14 @@ test("order minimum counts kites across designs, not other products", () => {
   const lines = [{ product: kite, qty: 40 }, { product: kite, qty: 60 }, { product: { price: 99 }, qty: 3 }, { product: undefined, qty: 9 }];
   assert.equal(orderKites(lines), 100);
 });
+
+import { orderProfit } from "./packPrice.js";
+test("profit is a range, and unknown while a cost is missing", () => {
+  const order = { total: 1000, courier_cost: 100, order_items: [
+    { qty: 1, size: "20 kites", cost_min: 10, cost_max: 12 },
+    { qty: 2, size: null, cost_min: 50, cost_max: 50 },
+  ] };
+  assert.deepEqual(orderProfit(order), { costMin: 300, costMax: 340, fee: 24, min: 536, max: 576 });
+  order.order_items[1].cost_min = null;
+  assert.equal(orderProfit(order), null);
+});

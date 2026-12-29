@@ -17,16 +17,16 @@ async function call<T>(path: string, method = "GET", body?: unknown): Promise<T>
   return json as T;
 }
 
-export type AdminProduct = Omit<ApiProduct, "gallery" | "img"> & { categories?: { id: number; name: string } | null };
+export type AdminProduct = Omit<ApiProduct, "gallery" | "img"> & { categories?: { id: number; name: string } | null; product_costs?: { cost_min: number; cost_max: number } | null };
 /** All images of a product, main first. */
 export const productImages = (p: AdminProduct) =>
   [p.image_url, ...(p.product_images ?? []).sort((a, b) => a.sort_order - b.sort_order).map((i) => i.image_url)].filter(Boolean) as string[];
 export type AdminOrder = {
   id: number; status: string; created_at: string; first_name: string; last_name: string; email: string; phone: string;
   address: string; city: string; state: string; pin: string; notes: string | null;
-  subtotal: number; shipping: number; total: number; payment_method: string;
+  subtotal: number; shipping: number; total: number; payment_method: string; courier_cost: number | null;
   /** `size` is the pack ("20 kites"); `products` is the product as it is now, null once deleted. */
-  order_items: Array<{ id: number; title: string; qty: number; price: number; size: string | null; products: { slug: string; image_url: string | null; kite_size: string | null } | null }>;
+  order_items: Array<{ id: number; title: string; qty: number; price: number; size: string | null; admin_note: string | null; cost_min: number | null; cost_max: number | null; products: { slug: string; image_url: string | null; kite_size: string | null; price: number; min_wholesale_qty: number | null; step_price: number | null } | null }>;
 };
 
 export type AdminReview = ApiReview & { products?: { id: number; title: string } | null };
@@ -38,6 +38,8 @@ export const adminApi = {
   deleteProduct: (id: number) => call<{ success: boolean }>(`/products/${id}`, "DELETE"),
   orders: (status = "") => call<AdminOrder[]>(`/orders${status ? `?status=${status}` : ""}`),
   setOrderStatus: (id: number, status: string) => call<{ success: boolean }>(`/orders/${id}/status`, "PATCH", { status }),
+  setItemNote: (id: number, note: string) => call<{ success: boolean }>(`/order-items/${id}/note`, "PATCH", { note }),
+  setCourierCost: (id: number, cost: number | null) => call<{ success: boolean }>(`/orders/${id}/courier`, "PATCH", { cost }),
   reviews: () => call<AdminReview[]>("/reviews"),
   saveReview: (id: number | null, r: Record<string, unknown>) =>
     id ? call<{ review: AdminReview }>(`/reviews/${id}`, "PATCH", r) : call<{ review: AdminReview }>("/reviews", "POST", r),

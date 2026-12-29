@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { PACK_STEP, perKite } from "@/lib/packPrice";
+import { PACK_STEP, perKite, isPack, linePrice, orderProfit, PAYMENT_FEE_RATE } from "@/lib/packPrice";
 import { kiteSizeLabel } from "@/lib/products";
 import { adminApi, productImages, type AdminProduct, type AdminOrder, type AdminReview } from "@/services/adminApi";
 import { fetchAllCategories, fetchSettings, type ApiCategory, type ApiSettings } from "@/services/api";
@@ -26,6 +26,19 @@ const imgUrl = (path?: string | null) =>
   !path ? "" : path.startsWith("http") ? path : supabase.storage.from("products").getPublicUrl(path).data.publicUrl;
 const Thumb = ({ src, size = "h-12 w-12" }: { src?: string | null; size?: string }) =>
   src ? <img src={imgUrl(src)} alt="" loading="lazy" className={`${size} rounded-md object-cover border`} /> : <div className={`${size} rounded-md bg-muted`} />;
+/** "20 × ₹449 + 6 × 5 × ₹27 = ₹611" (pack of 20, then 6 steps of 5) for a pack order line, null if it can't be shown truthfully. */
+function packBreakdown(i: AdminOrder["order_items"][number]) {
+  const p = i.products;
+  const kites = i.size?.endsWith(" kites") ? parseInt(i.size, 10) : 0;
+  // Uses today's product prices, so show it only while they still add up to what was charged.
+  if (!kites || !p || !isPack(p) || linePrice(p, kites) !== i.price) return null;
+  const moq = p.min_wholesale_qty!;
+  const steps = (kites - moq) / PACK_STEP;
+  const extra = steps ? ` + ${steps} × ${PACK_STEP} × ${inr(Number(p.step_price))}` : "";
+  return `${moq} × ${inr(Number(p.price))}${extra} = ${inr(i.price)}`;
+}
+const range = (a: number, b: number) => (a === b ? inr(a) : `${inr(a)} to ${inr(b)}`);
+const PAID = ["confirmed", "shipped", "delivered"];
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong");
 
 // UX gate only — the backend re-checks the admin role on every request.
@@ -92,7 +105,7 @@ type Form = Record<string, string | boolean>;
 type Editing = { id: number | null; form: Form; images: string[] };
 const EMPTY: Form = {
   title: "", slug: "", description: "", price: "", old_price: "", image_url: "", category_id: "",
-  kite_size: "", kite_type: "", manja_cord: "", min_wholesale_qty: "", step_price: "", available: true, bestseller: false, is_combo: false,
+  kite_size: "", kite_type: "", manja_cord: "", min_wholesale_qty: "", step_price: "", cost_min: "", cost_max: "", available: true, bestseller: false, is_combo: false,
 };
 
 function PerKitePrice({
@@ -128,7 +141,7 @@ function Products() {
     setEditing({
       id: p?.id ?? null,
       images: p ? productImages(p) : [],
-      form: p ? Object.fromEntries(Object.keys(EMPTY).map((k) => [k, (p as Record<string, unknown>)[k] ?? (typeof EMPTY[k] === "boolean" ? false : "")])) as Form : { ...EMPTY },
+      form: p ? Object.fromEntries(Object.keys(EMPTY).map((k) => [k, ({ ...p, ...p.product_costs } as Record<string, unknown>)[k] ?? (typeof EMPTY[k] === "boolean" ? false : "")])) as Form : { ...EMPTY },
     });
 
   const set = (k: string, v: string | boolean) => setEditing((s) => s && { ...s, form: { ...s.form, [k]: v } });
@@ -209,7 +222,7 @@ function Products() {
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {([["title", "Title *"], ["slug", "Slug (auto if empty)"], ["price", "Price * (kites only, for the min kites)"], ["old_price", "Old price"],
                 ["kite_size", "Kite size (inches, number only, e.g. 27)"], ["kite_type", "Kite type"], ["manja_cord", "Manja cord"], ["min_wholesale_qty", "Min kites per design (e.g. 20)"],
-                ["step_price", "Price per extra 5 kites"]] as const).map(([k, label]) => (
+                ["step_price", "Price per extra 5 kites"], ["cost_min", "Your cost per kite / piece, low (optional, private)"], ["cost_max", "Your cost per kite / piece, high (optional)"]] as const).map(([k, label]) => (
                 <div key={k} className={k === "title" ? "col-span-full" : ""}>
                   <Label>{label}</Label>
                   <Input value={String(f[k])} onChange={(e) => set(k, e.target.value)} />
@@ -273,8 +286,41 @@ function Orders() {
     try { await adminApi.setOrderStatus(o.id, s); setOpen(null); load(); } catch (e) { toast.error(errMsg(e)); }
   };
 
+  const saveNote = async (itemId: number, note: string) => {
+    try {
+      await adminApi.setItemNote(itemId, note);
+      const withNote = (o: AdminOrder) => ({ ...o, order_items: o.order_items.map((i) => (i.id === itemId ? { ...i, admin_note: note || null } : i)) });
+      setRows((r) => r.map(withNote));
+      setOpen((o) => o && withNote(o));
+      toast.success("Note saved");
+    } catch (e) { toast.error(`Note not saved: ${errMsg(e)}`); }
+  };
+
+  const saveCourier = async (id: number, cost: number | null) => {
+    try {
+      await adminApi.setCourierCost(id, cost);
+      const withCost = (o: AdminOrder) => (o.id === id ? { ...o, courier_cost: cost } : o);
+      setRows((r) => r.map(withCost));
+      setOpen((o) => o && withCost(o));
+      toast.success("Courier cost saved");
+    } catch (e) { toast.error(`Courier cost not saved: ${errMsg(e)}`); }
+  };
+
+  const paid = rows.filter((o) => PAID.includes(o.status));
+  const known = paid.flatMap((o) => { const x = orderProfit(o); return x ? [{ ...x, courier: o.courier_cost }] : []; });
+  const noCourier = known.filter((x) => x.courier == null).length;
+  const profit = open && orderProfit(open);
+
   return (
     <div className="space-y-4">
+      {paid.length > 0 && (
+        <p className="text-sm">
+          <b>Profit: {known.length ? range(known.reduce((n, x) => n + x.min, 0), known.reduce((n, x) => n + x.max, 0)) : "—"}</b>
+          {" "}from {known.length} paid {known.length === 1 ? "order" : "orders"} in this list
+          {paid.length > known.length && ` · ${paid.length - known.length} left out (product cost missing)`}
+          {noCourier > 0 && ` · ${noCourier} without courier cost`}
+        </p>
+      )}
       <select className="border rounded-md h-9 px-2 bg-background" value={status} onChange={(e) => setStatus(e.target.value)}>
         <option value="">All statuses</option>
         {["payment_pending", ...ORDER_STATUSES, "payment_failed", "payment_cancelled"].map((s) => <option key={s}>{s}</option>)}
@@ -295,7 +341,7 @@ function Orders() {
       </Table>
 
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto" onEscapeKeyDown={() => (document.activeElement as HTMLElement | null)?.blur()}>
           <DialogHeader><DialogTitle>Order #{open?.id}</DialogTitle></DialogHeader>
           {open && (
             <div className="space-y-3 text-sm">
@@ -305,6 +351,7 @@ function Orders() {
                 {open.order_items.map((i) => {
                   const p = i.products;
                   const size = kiteSizeLabel(p?.kite_size);
+                  const breakdown = packBreakdown(i);
                   const name = `${i.title}${i.size ? ` (${i.size})` : ""} × ${i.qty}`;
                   return (
                     <li key={i.id} className="p-2 flex items-center gap-3">
@@ -312,6 +359,19 @@ function Orders() {
                       <div className="flex-1">
                         {p ? <a href={`/product/${p.slug}`} target="_blank" rel="noreferrer" className="underline underline-offset-2">{name}</a> : name}
                         {size && <div className="text-muted-foreground">Size: {size}</div>}
+                        {i.size?.endsWith(" kites") && (
+                          <div className="text-muted-foreground">{[breakdown, `${inr(perKite(i.price, parseInt(i.size, 10)))} per kite`].filter(Boolean).join(" · ")}</div>
+                        )}
+                        <Input
+                          key={i.id}
+                          className="mt-1 h-8"
+                          maxLength={500}
+                          placeholder="Add a note..."
+                          aria-label={`Note for ${i.title}`}
+                          defaultValue={i.admin_note ?? ""}
+                          onBlur={(e) => { const note = e.target.value.trim(); if (note !== (i.admin_note ?? "")) saveNote(i.id, note); }}
+                          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                        />
                       </div>
                       <span>{inr(i.price * i.qty)}</span>
                     </li>
@@ -321,6 +381,27 @@ function Orders() {
               {/* Pack lines carry their kite count in size ("20 kites"); other lines aren't kites. */}
               <p><b>Total kites: {open.order_items.reduce((n, i) => n + (i.size?.endsWith(" kites") ? parseInt(i.size, 10) * i.qty : 0), 0)}</b></p>
               <p>Subtotal {inr(open.subtotal)} · Shipping {inr(open.shipping)} · <b>Total {inr(open.total)}</b> · {open.payment_method}</p>
+              <div className="border rounded-md p-2 space-y-2">
+                <Label htmlFor="courier">Courier & packing you paid (₹, optional)</Label>
+                <Input
+                  id="courier"
+                  key={open.id}
+                  type="number"
+                  min="0"
+                  className="h-8 w-40"
+                  defaultValue={open.courier_cost ?? ""}
+                  onBlur={(e) => { const cost = e.target.value === "" ? null : Number(e.target.value); if (cost !== (open.courier_cost == null ? null : Number(open.courier_cost))) saveCourier(open.id, cost); }}
+                  onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                />
+                {profit ? (
+                  <p>
+                    Kite cost {range(profit.costMin, profit.costMax)} · Payment fee {inr(profit.fee)} ({+(PAYMENT_FEE_RATE * 100).toFixed(2)}%)<br />
+                    <b>Profit {range(profit.min, profit.max)}</b>{open.courier_cost == null && " (before courier)"}
+                  </p>
+                ) : (
+                  <p className="text-muted-foreground">To see profit, add your cost for: {open.order_items.filter((i) => i.cost_min == null).map((i) => i.title).join(", ")}</p>
+                )}
+              </div>
               <div className="flex flex-wrap gap-2">
                 {ORDER_STATUSES.map((s) => <Button key={s} size="sm" variant={open.status === s ? "default" : "outline"} onClick={() => change(open, s)}>{s}</Button>)}
               </div>

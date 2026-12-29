@@ -5,7 +5,7 @@
 import { Router } from "express";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import {
-  listProducts, createProduct, updateProduct, deleteProduct, createUploadUrl, listOrders, setOrderStatus,
+  listProducts, createProduct, updateProduct, deleteProduct, createUploadUrl, listOrders, setOrderStatus, setItemNote, setCourierCost,
 } from "../controllers/admin.controller.js";
 import { updateSettings } from "../controllers/settings.controller.js";
 import { getAllReviews, adminSubmitReview, adminUpdateReview, adminDeleteReview, adminReorderReviews } from "../controllers/reviews.controller.js";
@@ -20,6 +20,8 @@ router.delete("/products/:id", deleteProduct);
 router.post("/upload-url", createUploadUrl);
 router.get("/orders", listOrders);
 router.patch("/orders/:id/status", setOrderStatus);
+router.patch("/order-items/:id/note", setItemNote);
+router.patch("/orders/:id/courier", setCourierCost);
 router.get("/reviews", getAllReviews);
 router.post("/reviews", adminSubmitReview);
 router.put("/reviews/order", adminReorderReviews);

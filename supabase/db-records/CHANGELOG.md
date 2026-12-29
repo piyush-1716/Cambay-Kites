@@ -2,6 +2,18 @@
 
 Newest first. One entry per change. See [README.md](README.md) for the rules.
 
+## 2026-12-29 — Costs for the profit calculator
+- **Migration:** migrations/2026-12-29_profit-costs.sql
+- **Why:** the shop owner wants to see profit per order.
+- **Changes:** new private table `product_costs` (cost range per kite/piece); `order_items.cost_min/cost_max` (filled by triggers); `orders.courier_cost`. Run before deploying the backend, or the admin Products and Orders lists fail.
+- **Applied:** no
+
+## 2026-12-29 — Admin note on order items
+- **Migration:** migrations/2026-12-29_order-item-admin-note.sql
+- **Why:** the shop owner wants to write a packing note against each item in an order.
+- **Changes:** `order_items.admin_note text` (nullable). Only the admin API reads or writes it. Run before deploying the backend, or the admin Orders list fails.
+- **Applied:** no
+
 ## 2026-12-27 — Product spelling fixes
 - **Migration:** migrations/2026-12-27_product-spelling.sql
 - **Why:** "Khambati", "uniqe" and "Multcolor" showed on the shop.

@@ -11,3 +11,9 @@ export function snapQty(p: PackFields, n: number): number;
 export function isValidQty(p: PackFields, qty: number): boolean;
 export function linePrice(p: PackFields, qty: number): number;
 export function orderKites(lines: Array<{ product: PackFields | undefined | null; qty: number }>): number;
+export const PAYMENT_FEE_RATE: number;
+export function orderProfit(order: {
+  total: number;
+  courier_cost: number | null;
+  order_items: Array<{ qty: number; size: string | null; cost_min: number | null; cost_max: number | null }>;
+}): { costMin: number; costMax: number; fee: number; min: number; max: number } | null;

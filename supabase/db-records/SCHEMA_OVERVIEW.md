@@ -10,7 +10,8 @@ Most complete scripts: `../../sql queries/cambay_kites_setup.sql` and `../../sql
 | `store_settings` | One row (id = 1) edited in Admin → Settings | `delivery_charge` (flat, per order), `min_order_kites` (whole cart), `phone`, `whatsapp`, `email`, `address`; RLS on, backend-only; added 2026-12-27 |
 | `product_images` | Extra gallery images per product | |
 | `orders` | One row per order | billing fields, `subtotal/shipping/total`, `status`, `payment_*`; **`user_id` nullable → guest orders allowed**; `email` optional at checkout (saved as `''`); `phone` = 10 digits, used for order tracking |
-| `order_items` | Line items | snapshot of title/price/qty/size |
+| `order_items` | Line items | snapshot of title/price/qty/size; `admin_note` = shop's private note; `cost_min/cost_max` = private cost per piece at order time |
+| `product_costs` | Shop's private cost per kite/piece | backend only; `orders.courier_cost` = courier and packing paid |
 | `payment_attempts` | Each Razorpay attempt | linked to `orders` |
 | `profiles` / `users` / `customers` / `users_legacy` | User data (auth-related) | only used when login is enabled |
 | `reviews` / `review_images` | Reviews shown (mixed, all products) on product pages | created 2026-12-26; `source` = user (verified buyer, needs login) or admin (added in /admin, can backdate `created_at`, not shown to customers); `sort_order` = admin display order (lower first); `product_id` nullable (null = general admin review); RLS on, backend-only |

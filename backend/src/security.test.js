@@ -153,3 +153,30 @@ test("admin and other people's orders need the right login", async () => {
   assert.equal(await get("/api/orders/user/victim", auth({ sub: "me" })), 403);
   assert.equal(await get("/api/orders/user/me", auth({ sub: "me" })), 200);
 });
+
+test("only an admin can write an item note, and only short text", async () => {
+  const { default: jwt } = await import("jsonwebtoken");
+  const admin = { Authorization: `Bearer ${jwt.sign({ sub: "me", app_metadata: { role: "admin" } }, "fake-jwt-secret")}` };
+  const save = (note, headers) => send("PATCH", "/api/admin/order-items/3/note", { note }, headers);
+  assert.equal((await save("x")).status, 401);
+  assert.equal((await save("x".repeat(501), admin)).status, 400);
+  assert.equal((await save({ a: 1 }, admin)).status, 400);
+  assert.equal(written("order_items", "PATCH"), undefined);
+  assert.equal((await save("  packed  ", admin)).status, 200);
+  assert.deepEqual(written("order_items", "PATCH").body, { admin_note: "packed" });
+});
+
+test("costs are admin-only and validated", async () => {
+  const { default: jwt } = await import("jsonwebtoken");
+  const admin = { Authorization: `Bearer ${jwt.sign({ sub: "me", app_metadata: { role: "admin" } }, "fake-jwt-secret")}` };
+  const courier = (cost, headers) => send("PATCH", "/api/admin/orders/7/courier", { cost }, headers);
+  assert.equal((await courier(50)).status, 401);
+  assert.equal((await courier(-1, admin)).status, 400);
+  assert.equal((await courier("50", admin)).status, 400);
+  assert.equal((await send("PATCH", "/api/admin/products/1", { cost_min: 20, cost_max: 10 }, admin)).status, 400);
+  assert.equal(written("products", "PATCH"), undefined);
+  assert.equal((await courier(50, admin)).status, 200);
+  assert.deepEqual(written("orders", "PATCH").body, { courier_cost: 50 });
+  assert.equal((await send("PATCH", "/api/admin/products/1", { cost_min: 12, cost_max: "" }, admin)).status, 200);
+  assert.deepEqual(written("product_costs", "POST").body, { product_id: 1, cost_min: 12, cost_max: 12 });
+});

@@ -29,3 +29,19 @@ export function linePrice(p, qty) {
 
 /** Kites in an order: pack lines only (manja, firki… don't count toward the order minimum). */
 export const orderKites = (lines) => lines.reduce((n, { product, qty }) => n + (product && isPack(product) ? qty : 0), 0);
+
+// shortcut: Razorpay's standard 2% + 18% GST; change it here if your dashboard shows another rate.
+export const PAYMENT_FEE_RATE = 0.0236;
+
+/** Profit range of an admin order, or null while any item has no cost. */
+export function orderProfit(order) {
+  const items = order.order_items;
+  if (items.some((i) => i.cost_min == null || i.cost_max == null)) return null;
+  // Pack lines keep their kite count in size ("20 kites"); other lines count qty.
+  const pieces = (i) => (i.size?.endsWith(" kites") ? parseInt(i.size, 10) : 1) * i.qty;
+  const cost = (k) => Math.round(items.reduce((n, i) => n + pieces(i) * Number(i[k]), 0));
+  const costMin = cost("cost_min"), costMax = cost("cost_max");
+  const fee = Math.round(Number(order.total) * PAYMENT_FEE_RATE);
+  const left = Number(order.total) - fee - Number(order.courier_cost ?? 0);
+  return { costMin, costMax, fee, min: left - costMax, max: left - costMin };
+}

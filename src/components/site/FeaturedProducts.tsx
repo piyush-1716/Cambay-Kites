@@ -179,18 +179,18 @@ function ProductCard({ p }: { p: Product }) {
 // shortcut: every matching product ticked "Home page" in Admin is shown on its shelf; add a cap here if the catalogue grows to dozens per category.
 const SHELVES = [
   {
-    title: "Manja & dor",
-    desc: "Pure cotton threads with rice & glass coating",
-    slug: "manja-threads",
-    linkText: "View all thread →",
-    match: (p: Product) => p.categorySlug === "manja-threads" || !!p.manja_cord,
-  },
-  {
     title: "Kites · પતંગ",
     desc: "Handmade in Khambhat · Mix any designs in one order",
     slug: "kites",
     linkText: "View all kites →",
     match: (p: Product) => p.categorySlug === "kites" || !!p.kite_size || !!p.is_combo,
+  },
+  {
+    title: "Manja & dor",
+    desc: "Pure cotton threads with rice & glass coating",
+    slug: "manja-threads",
+    linkText: "View all thread →",
+    match: (p: Product) => p.categorySlug === "manja-threads" || !!p.manja_cord,
   },
   {
     title: "Firki & accessories",

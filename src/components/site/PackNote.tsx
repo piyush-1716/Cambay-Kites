@@ -4,14 +4,15 @@ import { isPack, PACK_STEP, perKite } from "@/lib/packPrice";
 /**
  * Lines under a card's price: "for 20 kites (₹32/kite)" and "Extra kites just ₹10 each".
  * Extra kites cost less per kite than the first 20 — worth showing. Nothing for non-pack products.
+ * The home page hides the "(₹32/kite)" part.
  */
-export function PackNote({ p, className = "" }: { p: Parameters<typeof isPack>[0]; className?: string }) {
+export function PackNote({ p, className = "", hidePerKite = false }: { p: Parameters<typeof isPack>[0]; className?: string; hidePerKite?: boolean }) {
   if (!isPack(p)) return null;
   const moq = p.min_wholesale_qty!;
   return (
     <div className={`space-y-1 ${className}`}>
       <p className="text-[11px] sm:text-xs text-slate-600">
-        for <span className="font-semibold text-[#2B1B17]">{moq} kites</span> (₹{perKite(Number(p.price), moq)}/kite)
+        for <span className="font-semibold text-[#2B1B17]">{moq} kites</span>{!hidePerKite && <> (₹{perKite(Number(p.price), moq)}/kite)</>}
       </p>
       <p className="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] sm:text-xs font-semibold text-emerald-700">
         Extra kites just ₹{perKite(Number(p.step_price), PACK_STEP)} each

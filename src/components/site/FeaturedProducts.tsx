@@ -136,7 +136,7 @@ function ProductCard({ p }: { p: Product }) {
             <span className="text-xl sm:text-2xl font-bold text-[#2B1B17]">{hasOptions(p) && <span className="text-xs font-medium">From </span>}₹{p.price.toLocaleString()}</span>
             {p.old && <span className="text-xs sm:text-sm text-slate-400 line-through">₹{p.old.toLocaleString()}</span>}
           </div>
-          <PackNote p={p} className="mt-0.5" />
+          <PackNote p={p} className="mt-0.5" hidePerKite />
         </div>
 
         {hasOptions(p) ? (

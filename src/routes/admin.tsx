@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { toast } from "sonner";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
@@ -7,15 +7,16 @@ import { hasOptions, PACK_STEP, perKite, isPack, linePrice, orderProfit, PAYMENT
 import { kiteSizeLabel } from "@/lib/products";
 import { adminApi, productImages, type AdminProduct, type AdminOrder, type AdminReview } from "@/services/adminApi";
 import { fetchAllCategories, fetchSettings, type ApiCategory, type ApiSettings } from "@/services/api";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Admin — Khambhati Kites" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [{ title: "Admin — Khambhati Kites" }, { name: "robots", content: "noindex, nofollow" }, { name: "format-detection", content: "telephone=no" }] }),
   component: AdminPage,
 });
 
@@ -37,8 +38,11 @@ function packBreakdown(i: AdminOrder["order_items"][number]) {
   const extra = steps ? ` + ${steps} × ${PACK_STEP} × ${inr(Number(p.step_price))}` : "";
   return `${moq} × ${inr(Number(p.price))}${extra} = ${inr(i.price)}`;
 }
+/** Pack lines carry their kite count in size ("20 kites"); other lines aren't kites. */
+const kiteCount = (o: AdminOrder) => o.order_items.reduce((n, i) => n + (i.size?.endsWith(" kites") ? parseInt(i.size, 10) * i.qty : 0), 0);
 const range = (a: number, b: number) => (a === b ? inr(a) : `${inr(a)} to ${inr(b)}`);
-const PAID = ["confirmed", "shipped", "delivered"];
+/** On phones each table row becomes a two-column card; a cell's data-label is shown above its value. */
+const CARDS = "max-md:block max-md:[&_thead]:hidden max-md:[&_tbody]:block max-md:[&_tr]:grid max-md:[&_tr]:grid-cols-2 max-md:[&_tr]:py-2 max-md:[&_td]:py-1 max-md:[&_td]:before:block max-md:[&_td]:before:text-xs max-md:[&_td]:before:text-muted-foreground max-md:[&_td]:before:content-[attr(data-label)] max-md:[&_input]:size-5";
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong");
 
 // UX gate only — the backend re-checks the admin role on every request.
@@ -60,11 +64,13 @@ function AdminPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b px-4 py-3 flex items-center gap-4">
+      <header className="border-b px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="font-semibold">Khambhati Kites Admin</h1>
-        {(["products", "orders", "reviews", "settings"] as const).map((t) => (
-          <Button key={t} size="sm" variant={tab === t ? "default" : "ghost"} onClick={() => setTab(t)} className="capitalize">{t}</Button>
-        ))}
+        <nav className="flex gap-4 max-sm:order-last max-sm:w-full max-sm:justify-between max-sm:gap-1">
+          {(["products", "orders", "reviews", "settings"] as const).map((t) => (
+            <Button key={t} size="sm" variant={tab === t ? "default" : "ghost"} onClick={() => setTab(t)} className="capitalize">{t}</Button>
+          ))}
+        </nav>
         <Button size="sm" variant="outline" className="ml-auto" onClick={() => supabase.auth.signOut()}>Sign out</Button>
       </header>
       <main className="max-w-7xl mx-auto p-4">{tab === "products" ? <Products /> : tab === "orders" ? <Orders /> : tab === "reviews" ? <Reviews /> : <Settings />}</main>
@@ -183,6 +189,8 @@ function Products() {
   const [cats, setCats] = useState<ApiCategory[]>([]);
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<Editing | null>(null);
+  const [deleting, setDeleting] = useState<AdminProduct | null>(null);
+  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(() => adminApi.products().then(setRows).catch((e) => toast.error(errMsg(e))), []);
@@ -228,8 +236,7 @@ function Products() {
   };
 
   const remove = async (p: AdminProduct) => {
-    if (!confirm(`Delete "${p.title}"? Past orders keep their item details.`)) return;
-    try { await adminApi.deleteProduct(p.id); load(); } catch (e) { toast.error(errMsg(e)); }
+    try { await adminApi.deleteProduct(p.id); toast.success("Product deleted"); load(); } catch (e) { toast.error(errMsg(e)); }
   };
 
   const toggle = (p: AdminProduct, k: "available" | "show_on_home") => adminApi.saveProduct(p.id, { [k]: !p[k] }).then(load).catch((e) => toast.error(errMsg(e)));
@@ -245,31 +252,31 @@ function Products() {
         <Input placeholder="Search products…" value={q} onChange={(e) => setQ(e.target.value)} className="max-w-xs" />
         <Button className="ml-auto" onClick={() => edit()}>+ Add product</Button>
       </div>
-      <Table>
+      <Table className={CARDS}>
         <TableHeader><TableRow><TableHead>Images</TableHead><TableHead>Title</TableHead><TableHead>Description</TableHead><TableHead>Category</TableHead><TableHead>Kite size</TableHead><TableHead>Min kites</TableHead><TableHead>Price</TableHead><TableHead>Extra 5 kites</TableHead><TableHead>Your cost / kite</TableHead><TableHead>Visible</TableHead><TableHead>Home page</TableHead><TableHead /></TableRow></TableHeader>
         <TableBody>
           {shown.map((p) => (
             <TableRow key={p.id}>
-              <TableCell><div className="flex flex-wrap gap-1 w-40">{productImages(p).map((img, i) => <Thumb key={`${i}-${img}`} src={img} />)}</div></TableCell>
-              <TableCell>{p.title}</TableCell>
-              <TableCell><p className="w-56 line-clamp-3 text-xs text-muted-foreground" title={p.description ?? ""}>{p.description || "—"}</p></TableCell>
-              <TableCell>{p.categories?.name ?? "—"}</TableCell>
-              <TableCell>{kiteSizeLabel(p.kite_size) ?? "—"}</TableCell>
-              <TableCell>{p.min_wholesale_qty ?? "—"}</TableCell>
-              <TableCell>
+              <TableCell className="max-md:col-span-full"><div className="flex flex-wrap gap-1 w-40 max-md:w-full">{productImages(p).map((img, i) => <Thumb key={`${i}-${img}`} src={img} />)}</div></TableCell>
+              <TableCell className="max-md:col-span-full max-md:font-medium">{p.title}</TableCell>
+              <TableCell className="max-md:col-span-full"><p className="w-56 max-md:w-full line-clamp-3 text-xs text-muted-foreground" title={p.description ?? ""}>{p.description || "—"}</p></TableCell>
+              <TableCell data-label="Category">{p.categories?.name ?? "—"}</TableCell>
+              <TableCell data-label="Kite size">{kiteSizeLabel(p.kite_size) ?? "—"}</TableCell>
+              <TableCell data-label="Min kites">{p.min_wholesale_qty ?? "—"}</TableCell>
+              <TableCell data-label="Price">
                 {hasOptions(p) ? `From ${inr(p.price)} (${p.variants.length} options)` : inr(p.price)}
                 <PerKitePrice price={p.price} count={Number(p.min_wholesale_qty)} />
               </TableCell>
-              <TableCell>
+              <TableCell data-label="Extra 5 kites">
                 {p.step_price != null ? inr(p.step_price) : "—"}
                 <PerKitePrice price={p.step_price} count={PACK_STEP} />
               </TableCell>
-              <TableCell className="whitespace-nowrap">{p.product_costs ? range(Number(p.product_costs.cost_min), Number(p.product_costs.cost_max)) : "—"}</TableCell>
-              <TableCell><input type="checkbox" checked={p.available} onChange={() => toggle(p, "available")} aria-label="Visible in shop" /></TableCell>
-              <TableCell><input type="checkbox" checked={!!p.show_on_home} onChange={() => toggle(p, "show_on_home")} aria-label="Show on home page" /></TableCell>
-              <TableCell className="text-right space-x-2">
+              <TableCell data-label="Your cost / kite" className="whitespace-nowrap">{p.product_costs ? range(Number(p.product_costs.cost_min), Number(p.product_costs.cost_max)) : "—"}</TableCell>
+              <TableCell data-label="Visible"><input type="checkbox" checked={p.available} onChange={() => toggle(p, "available")} aria-label="Visible in shop" /></TableCell>
+              <TableCell data-label="Home page"><input type="checkbox" checked={!!p.show_on_home} onChange={() => toggle(p, "show_on_home")} aria-label="Show on home page" /></TableCell>
+              <TableCell className="text-right space-x-2 max-md:col-span-full">
                 <Button size="sm" variant="outline" onClick={() => edit(p)}>Edit</Button>
-                <Button size="sm" variant="destructive" onClick={() => remove(p)}>Delete</Button>
+                <Button size="sm" variant="destructive" onClick={() => { setCode(""); setDeleting(p); }}>Delete</Button>
               </TableCell>
             </TableRow>
           ))}
@@ -280,7 +287,7 @@ function Products() {
         <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>{editing?.id ? "Edit product" : "New product"}</DialogTitle></DialogHeader>
           {f && (
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
               {([["title", "Title *"], ["slug", "Slug (auto if empty)"], ["price", "Price * (kites only, for the min kites)"], ["old_price", "Old price"],
                 ["kite_size", "Kite size (inches, number only, e.g. 27)"], ["kite_type", "Kite type"], ["manja_cord", "Manja cord"], ["min_wholesale_qty", "Min kites per design (e.g. 20)"],
                 ["step_price", "Price per extra 5 kites"], ["cost_min", "Your cost per kite / piece, low (optional, private)"], ["cost_max", "Your cost per kite / piece, high (optional)"]] as const).filter(([k]) => !manja || !KITE_FIELDS.includes(k)).map(([k, label]) => (
@@ -330,6 +337,24 @@ function Products() {
           )}
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this product?</AlertDialogTitle>
+            <AlertDialogDescription>This can't be undone. Past orders keep their item details. To only hide it from the shop, cancel and untick Visible instead.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="flex items-center gap-3 font-medium"><Thumb src={deleting?.image_url} size="h-14 w-14 shrink-0" />{deleting?.title}</div>
+          <div>
+            <Label htmlFor="delete-code">Type 123 to delete</Label>
+            <Input id="delete-code" inputMode="numeric" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction disabled={code.trim() !== "123"} className={buttonVariants({ variant: "destructive" })} onClick={() => deleting && remove(deleting)}>Delete product</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -340,6 +365,8 @@ function Orders() {
   const [rows, setRows] = useState<AdminOrder[]>([]);
   const [status, setStatus] = useState("");
   const [open, setOpen] = useState<AdminOrder | null>(null);
+  const [shooting, setShooting] = useState(false);
+  const popup = useRef<HTMLDivElement>(null);
 
   const load = useCallback(() => adminApi.orders(status).then(setRows).catch((e) => toast.error(errMsg(e))), [status]);
   useEffect(() => { load(); }, [load]);
@@ -368,45 +395,66 @@ function Orders() {
     } catch (e) { toast.error(`Courier cost not saved: ${errMsg(e)}`); }
   };
 
-  const paid = rows.filter((o) => PAID.includes(o.status));
-  const known = paid.flatMap((o) => { const x = orderProfit(o); return x ? [{ ...x, courier: o.courier_cost }] : []; });
-  const noCourier = known.filter((x) => x.courier == null).length;
+  const saveScreenshot = async (id: number) => {
+    const el = popup.current;
+    if (!el) return;
+    setShooting(true);
+    try {
+      const { domToBlob } = await import("modern-screenshot");
+      const blob = await domToBlob(el, {
+        scale: 2,
+        // The whole popup, not only the part scrolled into view, less the private cost box and its 12px gap.
+        height: el.scrollHeight - el.querySelector<HTMLElement>("#order-costs")!.offsetHeight - 12,
+        style: { maxHeight: "none", overflow: "visible", transform: "none", translate: "none", left: "0", top: "0" },
+        font: false, // the site's security policy blocks reading the web fonts; the picture uses the device font
+        filter: (n) => !(n instanceof HTMLElement && n.dataset.noShot !== undefined),
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `order-${id}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+    } catch (e) { toast.error(`Screenshot not saved: ${errMsg(e)}`); } finally { setShooting(false); }
+  };
+
   const profit = open && orderProfit(open);
 
   return (
     <div className="space-y-4">
-      {paid.length > 0 && (
-        <p className="text-sm">
-          <b>Profit: {known.length ? range(known.reduce((n, x) => n + x.min, 0), known.reduce((n, x) => n + x.max, 0)) : "—"}</b>
-          {" "}from {known.length} paid {known.length === 1 ? "order" : "orders"} in this list
-          {paid.length > known.length && ` · ${paid.length - known.length} left out (product cost missing)`}
-          {noCourier > 0 && ` · ${noCourier} without courier cost`}
-        </p>
-      )}
       <select className="border rounded-md h-9 px-2 bg-background" value={status} onChange={(e) => setStatus(e.target.value)}>
         <option value="">All statuses</option>
         {["payment_pending", ...ORDER_STATUSES, "payment_failed", "payment_cancelled"].map((s) => <option key={s}>{s}</option>)}
       </select>
-      <Table>
-        <TableHeader><TableRow><TableHead>#</TableHead><TableHead>Date</TableHead><TableHead>Customer</TableHead><TableHead>Total</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+      <Table className={CARDS}>
+        <TableHeader><TableRow><TableHead>#</TableHead><TableHead>Date</TableHead><TableHead>Customer</TableHead><TableHead>City</TableHead><TableHead>Items</TableHead><TableHead>Total</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
         <TableBody>
-          {rows.map((o) => (
+          {rows.map((o) => {
+            const kites = kiteCount(o);
+            return (
             <TableRow key={o.id} className="cursor-pointer" onClick={() => setOpen(o)}>
-              <TableCell>{o.id}</TableCell>
-              <TableCell>{new Date(o.created_at).toLocaleString("en-IN")}</TableCell>
-              <TableCell>{o.first_name} {o.last_name}</TableCell>
-              <TableCell>{inr(o.total)}</TableCell>
-              <TableCell>{o.status}</TableCell>
+              <TableCell data-label="Order">{o.id}</TableCell>
+              <TableCell data-label="Date">{new Date(o.created_at).toLocaleString("en-IN")}</TableCell>
+              <TableCell data-label="Customer">{o.first_name} {o.last_name}<div className="text-xs text-muted-foreground">{o.phone}</div></TableCell>
+              <TableCell data-label="City">{o.city}<div className="text-xs text-muted-foreground">{o.state}</div></TableCell>
+              <TableCell data-label="Items">{o.order_items.length} {o.order_items.length === 1 ? "item" : "items"}{kites > 0 && <div className="text-xs text-muted-foreground">{kites} kites</div>}</TableCell>
+              <TableCell data-label="Total">{inr(o.total)}</TableCell>
+              <TableCell data-label="Status">{o.status}</TableCell>
             </TableRow>
-          ))}
+            );
+          })}
         </TableBody>
       </Table>
 
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto" onEscapeKeyDown={() => (document.activeElement as HTMLElement | null)?.blur()}>
+        {/* Focus the popup, not the first note box, so phones don't open the keyboard. */}
+        <DialogContent ref={popup} className="sm:max-w-2xl max-h-[90vh] overflow-y-auto outline-none" onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }} onEscapeKeyDown={() => (document.activeElement as HTMLElement | null)?.blur()}>
           <DialogHeader><DialogTitle>Order #{open?.id}</DialogTitle></DialogHeader>
           {open && (
             <div className="space-y-3 text-sm">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-muted-foreground">Placed {new Date(open.created_at).toLocaleString("en-IN")} · {open.status}</p>
+                <Button data-no-shot size="sm" variant="outline" disabled={shooting} onClick={() => saveScreenshot(open.id)}>{shooting ? "Saving…" : "Save screenshot"}</Button>
+              </div>
               <p><b>{open.first_name} {open.last_name}</b><br />{[open.phone, open.email].filter(Boolean).join(" · ")}<br />{open.address}, {open.city}, {open.state} {open.pin}</p>
               {open.notes && <p>Notes: {open.notes}</p>}
               <ul className="border rounded-md divide-y">
@@ -440,10 +488,11 @@ function Orders() {
                   );
                 })}
               </ul>
-              {/* Pack lines carry their kite count in size ("20 kites"); other lines aren't kites. */}
-              <p><b>Total kites: {open.order_items.reduce((n, i) => n + (i.size?.endsWith(" kites") ? parseInt(i.size, 10) * i.qty : 0), 0)}</b></p>
+              <p><b>Total kites: {kiteCount(open)}</b></p>
               <p>Subtotal {inr(open.subtotal)} · Shipping {inr(open.shipping)} · <b>Total {inr(open.total)}</b> · {open.payment_method}</p>
-              <div className="border rounded-md p-2 space-y-2">
+              <p className="break-words">{open.razorpay_payment_id ? `Payment ID: ${open.razorpay_payment_id}` : `No payment recorded${open.payment_error ? `: ${open.payment_error}` : ""}`}</p>
+              {/* Left out of the screenshot: your costs and profit are private. */}
+              <div id="order-costs" data-no-shot className="border rounded-md p-2 space-y-2">
                 <Label htmlFor="courier">Courier & packing you paid (₹, optional)</Label>
                 <Input
                   id="courier"
@@ -599,20 +648,20 @@ function Reviews() {
         <p className="text-sm text-muted-foreground">{rows.length} reviews · shown in this order on the home page and every product page (use ↑ ↓)</p>
         <Button className="ml-auto" onClick={() => edit()}>+ Add review</Button>
       </div>
-      <Table>
+      <Table className={CARDS}>
         <TableHeader><TableRow><TableHead>Order</TableHead><TableHead>Date</TableHead><TableHead>Customer</TableHead><TableHead>Stars</TableHead><TableHead>Review</TableHead><TableHead /></TableRow></TableHeader>
         <TableBody>
           {rows.map((r, i) => (
             <TableRow key={r.id}>
-              <TableCell className="whitespace-nowrap">
+              <TableCell data-label="Order" className="whitespace-nowrap">
                 <Button size="sm" variant="ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up">↑</Button>
                 <Button size="sm" variant="ghost" disabled={i === rows.length - 1} onClick={() => move(i, 1)} aria-label="Move down">↓</Button>
               </TableCell>
-              <TableCell className="whitespace-nowrap">{new Date(r.created_at).toLocaleDateString("en-IN")}</TableCell>
-              <TableCell>{r.reviewer_name}{r.verified && <span className="ml-1 text-xs text-primary">✓</span>}</TableCell>
-              <TableCell>{"★".repeat(r.rating)}</TableCell>
-              <TableCell className="max-w-xs truncate">{r.title || r.body || "—"}{r.review_images?.length ? ` · ${r.review_images.length} 📷` : ""}</TableCell>
-              <TableCell className="text-right space-x-2 whitespace-nowrap">
+              <TableCell data-label="Date" className="whitespace-nowrap">{new Date(r.created_at).toLocaleDateString("en-IN")}</TableCell>
+              <TableCell data-label="Customer">{r.reviewer_name}{r.verified && <span className="ml-1 text-xs text-primary">✓</span>}</TableCell>
+              <TableCell data-label="Stars">{"★".repeat(r.rating)}</TableCell>
+              <TableCell data-label="Review" className="max-w-xs truncate max-md:col-span-full">{r.title || r.body || "—"}{r.review_images?.length ? ` · ${r.review_images.length} 📷` : ""}</TableCell>
+              <TableCell className="text-right space-x-2 whitespace-nowrap max-md:col-span-full">
                 <Button size="sm" variant="outline" onClick={() => edit(r)}>Edit</Button>
                 <Button size="sm" variant="destructive" onClick={() => remove(r)}>Delete</Button>
               </TableCell>
@@ -625,7 +674,7 @@ function Reviews() {
         <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>{editing?.id ? "Edit review" : "New review"}</DialogTitle></DialogHeader>
           {f && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div><Label>Customer name *</Label><Input value={f.reviewer_name} onChange={(e) => set("reviewer_name", e.target.value)} /></div>
               <div>
                 <Label>Stars *</Label>

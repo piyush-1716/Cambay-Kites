@@ -25,6 +25,7 @@ export type AdminOrder = {
   id: number; status: string; created_at: string; first_name: string; last_name: string; email: string; phone: string;
   address: string; city: string; state: string; pin: string; notes: string | null;
   subtotal: number; shipping: number; total: number; payment_method: string; courier_cost: number | null;
+  razorpay_payment_id: string | null; payment_error: string | null;
   /** `size` is the pack ("20 kites"); `products` is the product as it is now, null once deleted. */
   order_items: Array<{ id: number; title: string; qty: number; price: number; size: string | null; admin_note: string | null; cost_min: number | null; cost_max: number | null; products: { slug: string; image_url: string | null; kite_size: string | null; price: number; min_wholesale_qty: number | null; step_price: number | null } | null }>;
 };

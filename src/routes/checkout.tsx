@@ -4,6 +4,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { useCart } from "@/lib/cart";
 import { OrderProgress } from "@/components/site/OrderProgress";
+import { OrderByNote } from "@/components/site/OrderByNote";
 import { isPack, linePrice } from "@/lib/packPrice";
 import { trackPixel } from "@/lib/pixel";
 import { useEffect, useRef, useState } from "react";
@@ -107,16 +108,19 @@ function useRazorpayScript() {
 // ─── Validation schema ────────────────────────────────────────────────────────
 
 const schema = z.object({
-  firstName: z.string().min(1, "First name is required"),
-  lastName: z.string().min(1, "Last name is required"),
+  name: z.string().trim().min(1, "તમારું નામ લખો · Enter your name"),
   email: z.string().trim().email("Please enter a valid email address, or leave it empty").or(z.literal("")),
-  phone: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"),
-  address: z.string().min(5, "Please enter your full street address"),
-  city: z.string().min(1, "City is required"),
-  state: z.string().min(1, "State is required"),
-  pin: z.string().regex(/^\d{6}$/, "PIN code must be 6 digits"),
+  phone: z.string().regex(/^[6-9]\d{9}$/, "10 આંકડાનો સાચો મોબાઇલ નંબર લખો · Enter a valid 10-digit mobile number"),
+  address: z.string().trim().min(5, "પૂરું સરનામું લખો · Enter your full address"),
+  city: z.string().trim().min(1, "ગામ કે શહેર લખો · Enter your town or city"),
+  state: z.string().min(1, "રાજ્ય પસંદ કરો · Choose your state"),
+  pin: z.string().regex(/^\d{6}$/, "6 આંકડાનો પિન કોડ લખો · PIN code must be 6 digits"),
   country: z.string().min(1, "Country is required"),
   notes: z.string().optional(),
+}).refine((b) => b.state !== "Gujarat" || !/^\d{6}$/.test(b.pin) || /^3[6-9]/.test(b.pin), {
+  // Gujarat is pre-selected, so catch buyers from other states who did not change it.
+  path: ["state"],
+  message: "આ પિન કોડ ગુજરાતનો નથી, રાજ્ય તપાસો · This PIN code is not in Gujarat, check your state",
 });
 
 type BillingFormData = z.infer<typeof schema>;
@@ -169,12 +173,15 @@ const INDIAN_STATES = [
 
 function Field({
   label,
+  gu,
   error,
   required,
   className = "",
   children,
 }: {
   label: string;
+  /** Gujarati label, shown before the English one. */
+  gu: string;
   error?: string;
   required?: boolean;
   className?: string;
@@ -183,7 +190,7 @@ function Field({
   return (
     <div className={className}>
       <label className="block text-sm font-medium mb-1.5">
-        {label}
+        <span lang="gu">{gu}</span> <span className="font-normal text-muted-foreground">{label}</span>
         {required && <span className="text-destructive ml-0.5">*</span>}
       </label>
       {children}
@@ -204,6 +211,7 @@ function CheckoutPage() {
   const [placing, setPlacing] = useState(false);
   const [paymentAttemptError, setPaymentAttemptError] = useState<string | null>(null);
   const [priceNotice, setPriceNotice] = useState<string | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false); // optional email and note fields
   const pendingOrderId = useRef<number | null>(null);
 
   // Razorpay order ID returned by /api/create-order (server-generated)
@@ -226,7 +234,7 @@ function CheckoutPage() {
     formState: { errors },
   } = useForm<BillingFormData>({
     resolver: zodResolver(schema),
-    defaultValues: { country: "India" },
+    defaultValues: { country: "India", state: "Gujarat", email: "" },
   });
 
   // ── Auth: auto-fill email & phone from logged-in user ──────────────────────
@@ -240,12 +248,8 @@ function CheckoutPage() {
     if (user?.phone) {
       setValue("phone", user.phone, { shouldValidate: false });
     }
-    if (user?.first_name) {
-      setValue("firstName", DOMPurify.sanitize(user.first_name), { shouldValidate: false });
-    }
-    if (user?.last_name) {
-      setValue("lastName", DOMPurify.sanitize(user.last_name), { shouldValidate: false });
-    }
+    const name = [user?.first_name, user?.last_name].filter(Boolean).join(" ");
+    if (name) setValue("name", DOMPurify.sanitize(name), { shouldValidate: false });
   }, [user, setValue]);
 
   // Show login modal if not logged in — only when login is enabled (config/features.ts).
@@ -306,7 +310,7 @@ function CheckoutPage() {
       try {
         sessionStorage.setItem(
           "cambay_kites_order_confirm",
-          JSON.stringify({ orderId, firstName: billing.firstName, total, payMethod: "razorpay" })
+          JSON.stringify({ orderId, firstName: billing.name, total, payMethod: "razorpay" })
         );
       } catch { /* sessionStorage unavailable — safe to ignore */ }
       navigate({ to: "/order-confirmation", search: { orderId: String(orderId) } });
@@ -317,7 +321,7 @@ function CheckoutPage() {
       try {
         sessionStorage.setItem(
           "cambay_kites_order_confirm",
-          JSON.stringify({ orderId, firstName: billing.firstName, total, payMethod: "razorpay" })
+          JSON.stringify({ orderId, firstName: billing.name, total, payMethod: "razorpay" })
         );
       } catch { /* sessionStorage unavailable — safe to ignore */ }
       navigate({ to: "/order-confirmation", search: { orderId: String(orderId) } });
@@ -401,7 +405,7 @@ function CheckoutPage() {
         await handlePaymentSuccess(orderId, rzpOrderId, billing, response);
       },
       prefill: {
-        name: `${billing.firstName} ${billing.lastName}`,
+        name: billing.name,
         email: billing.email || undefined,
         contact: billing.phone,
       },
@@ -453,13 +457,15 @@ function CheckoutPage() {
     setPaymentAttemptError(null);
     setPriceNotice(null);
 
+    const [firstName, ...lastNames] = DOMPurify.sanitize(billing.name).split(/\s+/);
+
     try {
       // ── Step 1: Create order row in Supabase via backend ─────────────────────
       console.log(`[checkout] Creating order via backend API, total=₹${total}`);
       const { data: orderData, error: createError, status } = await apiCreateOrder({
         billing: {
-          firstName: DOMPurify.sanitize(billing.firstName),
-          lastName: DOMPurify.sanitize(billing.lastName),
+          firstName,
+          lastName: lastNames.join(" "),
           email: billing.email.toLowerCase(),
           phone: DOMPurify.sanitize(billing.phone),
           address: DOMPurify.sanitize(billing.address),
@@ -522,6 +528,28 @@ function CheckoutPage() {
 
   const inputCls =
     "w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors";
+
+  const payButton = (
+    <button
+      type="submit"
+      disabled={placing || !razorpayReady}
+      className="w-full bg-primary text-primary-foreground rounded-full py-3.5 text-base lg:text-sm font-semibold hover:bg-primary/90 disabled:opacity-60 transition-all flex items-center justify-center gap-2"
+    >
+        {placing ? (
+          <>
+            <span className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+            Processing…
+          </>
+        ) : !razorpayReady ? (
+          "Loading payment gateway…"
+        ) : (
+          <>
+            <Lock className="h-4 w-4" />
+            <span><span lang="gu">ચૂકવો</span> · Pay ₹{total.toLocaleString()}</span>
+          </>
+        )}
+    </button>
+  );
 
   // ── Auth gate ─────────────────────────────────────────────────────────────
 
@@ -604,7 +632,17 @@ function CheckoutPage() {
               </Link>
             </div>
           ) : (
-            <form onSubmit={handleSubmit(onSubmit)} className="grid lg:grid-cols-3 gap-8">
+            <form noValidate onSubmit={handleSubmit(onSubmit, (e) => e.email && setMoreOpen(true))} className="grid lg:grid-cols-3 gap-6 lg:gap-8">
+              {/* Phones: what they pay and when it comes, before the form */}
+              <div className="lg:hidden space-y-3">
+                <dl className="rounded-xl border border-border bg-card p-4 text-sm space-y-1">
+                  <div className="flex justify-between"><dt>{kites ? `${kites} kites` : "Items"}</dt><dd>₹{subtotal.toLocaleString()}</dd></div>
+                  <div className="flex justify-between"><dt><span lang="gu">ડિલિવરી</span> Delivery & packing</dt><dd>₹{deliveryCharge.toLocaleString()}</dd></div>
+                  <div className="flex justify-between border-t border-border pt-1 text-base font-bold"><dt><span lang="gu">કુલ</span> Total</dt><dd>₹{total.toLocaleString()}</dd></div>
+                </dl>
+                <OrderByNote />
+              </div>
+
               {/* ── Left: Billing details ───────────────────────────────────── */}
               <div className="lg:col-span-2 space-y-6">
                 {priceNotice && (
@@ -632,15 +670,12 @@ function CheckoutPage() {
                 )}
 
                 <section className="border border-border rounded-xl p-4 sm:p-6 bg-card">
-                  <h2 className="text-lg font-semibold mb-5">Billing Details</h2>
+                  <h2 className="text-lg font-semibold mb-5"><span lang="gu">ડિલિવરીનું સરનામું</span> <span className="text-sm font-normal text-muted-foreground">Delivery address</span></h2>
                   <div className="grid sm:grid-cols-2 gap-4">
-                    <Field label="First name" required error={errors.firstName?.message}>
-                      <input {...register("firstName")} autoComplete="given-name" className={inputCls} placeholder="Raj" />
+                    <Field gu="પૂરું નામ" label="Full name" required error={errors.name?.message} className="sm:col-span-2">
+                      <input {...register("name")} autoComplete="name" aria-label="Full name" className={inputCls} placeholder="Raj Patel" />
                     </Field>
-                    <Field label="Last name" required error={errors.lastName?.message}>
-                      <input {...register("lastName")} autoComplete="family-name" className={inputCls} placeholder="Sharma" />
-                    </Field>
-                    <Field label="Mobile number" required error={errors.phone?.message} className="sm:col-span-2">
+                    <Field gu="મોબાઇલ નંબર" label="Mobile number" required error={errors.phone?.message} className="sm:col-span-2">
                       <div className="flex">
                         <span className="border border-input border-r-0 rounded-l-lg px-3 py-2.5 bg-secondary text-sm text-muted-foreground select-none">
                           +91
@@ -661,28 +696,20 @@ function CheckoutPage() {
                         Please check this number again. You need it to track your order, and we call it for delivery.
                       </p>
                     </Field>
-                    <Field label="Email (optional)" error={errors.email?.message} className="sm:col-span-2">
-                      <input
-                        {...register("email")}
-                        autoComplete="email"
-                        type="email"
-                        className={inputCls}
-                        placeholder="raj@example.com"
-                      />
-                    </Field>
-                    <Field label="Street address" required error={errors.address?.message} className="sm:col-span-2">
+                    <Field gu="સરનામું" label="Address" required error={errors.address?.message} className="sm:col-span-2">
                       <input
                         {...register("address")}
                         autoComplete="street-address"
+                        aria-label="Address"
                         className={inputCls}
                         placeholder="House no., street, area"
                       />
                     </Field>
-                    <Field label="Town / City" required error={errors.city?.message}>
-                      <input {...register("city")} autoComplete="address-level2" className={inputCls} placeholder="Mumbai" />
+                    <Field gu="ગામ / શહેર" label="Town / City" required error={errors.city?.message}>
+                      <input {...register("city")} autoComplete="address-level2" aria-label="Town or city" className={inputCls} placeholder="Ahmedabad" />
                     </Field>
-                    <Field label="State" required error={errors.state?.message}>
-                      <select {...register("state")} autoComplete="address-level1" className={inputCls}>
+                    <Field gu="રાજ્ય" label="State" required error={errors.state?.message}>
+                      <select {...register("state")} autoComplete="address-level1" aria-label="State" className={inputCls}>
                         <option value="">Select state</option>
                         {INDIAN_STATES.map((s) => (
                           <option key={s} value={s}>
@@ -691,31 +718,45 @@ function CheckoutPage() {
                         ))}
                       </select>
                     </Field>
-                    <Field label="PIN Code" required error={errors.pin?.message}>
+                    <Field gu="પિન કોડ" label="PIN code" required error={errors.pin?.message}>
                       <input
                         {...register("pin")}
                         autoComplete="postal-code"
                         inputMode="numeric"
                         className={inputCls}
-                        placeholder="400001"
+                        aria-label="PIN code"
+                        placeholder="380001"
                         maxLength={6}
                       />
                     </Field>
-                    <Field label="Country" error={errors.country?.message}>
-                      <input {...register("country")} className={inputCls} readOnly />
-                    </Field>
                   </div>
-                  <div className="mt-4">
-                    <label className="block text-sm font-medium mb-1.5">
-                      Order notes <span className="text-muted-foreground font-normal">(optional)</span>
-                    </label>
-                    <textarea
-                      {...register("notes")}
-                      rows={3}
-                      placeholder="Preferred colour mix, delivery instructions, etc."
-                      className={`${inputCls} resize-none`}
-                    />
-                  </div>
+                  {/* An email error must open this, or the buyer cannot see why Pay does nothing. */}
+                  <details className="mt-4" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
+                    <summary className="cursor-pointer py-1 text-sm font-medium text-primary">
+                      <span lang="gu">ઈમેલ કે નોંધ ઉમેરો</span> Add email or order note (optional)
+                    </summary>
+                    <div className="mt-3 space-y-4">
+                      <Field gu="ઈમેલ" label="Email" error={errors.email?.message}>
+                        <input
+                          {...register("email")}
+                          autoComplete="email"
+                          type="email"
+                          aria-label="Email"
+                          className={inputCls}
+                          placeholder="raj@example.com"
+                        />
+                      </Field>
+                      <Field gu="નોંધ" label="Order note">
+                        <textarea
+                          {...register("notes")}
+                          rows={3}
+                          aria-label="Order note"
+                          placeholder="Preferred colour mix, delivery instructions, etc."
+                          className={`${inputCls} resize-none`}
+                        />
+                      </Field>
+                    </div>
+                  </details>
                 </section>
 
                 {/* ── Payment info ─────────────────────────────────────────── */}
@@ -800,26 +841,9 @@ function CheckoutPage() {
                   </div>
                 </div>
 
-                {/* CTA */}
-                <button
-                  type="submit"
-                  disabled={placing || !razorpayReady}
-                  className="w-full bg-primary text-primary-foreground rounded-full py-3.5 text-sm font-semibold hover:bg-primary/90 disabled:opacity-60 transition-all flex items-center justify-center gap-2"
-                >
-                  {placing ? (
-                    <>
-                      <span className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      Processing…
-                    </>
-                  ) : !razorpayReady ? (
-                    "Loading payment gateway…"
-                  ) : (
-                    <>
-                      <Lock className="h-4 w-4" />
-                      Pay ₹{total.toLocaleString()} Securely
-                    </>
-                  )}
-                </button>
+                {/* CTA: phones get the fixed bar at the bottom of the screen instead */}
+                <div className="hidden lg:block">{payButton}</div>
+                <OrderByNote className="hidden lg:flex" />
 
                 {/* Trust badges */}
                 <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground pt-1">
@@ -834,11 +858,18 @@ function CheckoutPage() {
                   Powered by <strong>Razorpay</strong> — India's most trusted payment gateway
                 </p>
               </aside>
+
+              {/* Phones: the Pay button never scrolls away */}
+              <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl">
+                {payButton}
+              </div>
             </form>
           )}
         </div>
       </main>
       <Footer />
+      {/* Keeps the end of the footer scrollable above the fixed Pay button */}
+      {items.length > 0 && <div aria-hidden className="h-20 bg-[#2B1B17] lg:hidden" />}
     </div>
   );
 }

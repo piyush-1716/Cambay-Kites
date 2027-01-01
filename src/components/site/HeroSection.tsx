@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowRight } from "lucide-react";
+import { OrderByNote } from "@/components/site/OrderByNote";
 import { productsQuery } from "@/lib/products";
 import { isPack } from "@/lib/packPrice";
 import { useSettings } from "@/lib/settings";
@@ -137,6 +138,7 @@ export function HeroSection() {
           </h1>
 
           <Countdown />
+          <OrderByNote className="max-w-md" />
 
           {cheapest && (
             <p className="text-base sm:text-lg text-[#2B1B17]/80">

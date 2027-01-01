@@ -13,7 +13,7 @@ import { getUserFromToken } from "./reviews.controller.js";
 /** Orders in these statuses can still be paid; anything else is already paid or closed. */
 export const UNPAID_STATUSES = ["payment_pending", "payment_failed", "payment_cancelled", "pending"];
 
-const REQUIRED_BILLING = ["firstName", "lastName", "phone", "address", "city", "state", "pin"];
+const REQUIRED_BILLING = ["firstName", "phone", "address", "city", "state", "pin"];
 
 /** Indian mobile, saved as 10 digits. It is how customers find their orders, so it must be exact. */
 const PHONE_RE = /^[6-9]\d{9}$/;
@@ -43,6 +43,8 @@ export async function createOrder(req, res, next) {
     if (!PHONE_RE.test(billing.phone)) {
       return res.status(400).json({ error: "Enter a valid 10-digit mobile number" });
     }
+    // Checkout asks for one full name, so a one-word name has no last name; the column is NOT NULL, so save "".
+    const lastName = String(billing.lastName ?? "").trim().slice(0, 300);
     // Email is optional; the column is NOT NULL, so no email is saved as "".
     const email = String(billing.email ?? "").trim().toLowerCase();
     if (email && (email.length > 300 || !/^\S+@\S+\.\S+$/.test(email))) {
@@ -119,7 +121,7 @@ export async function createOrder(req, res, next) {
         {
           user_id: user?.id ?? null,
           first_name: billing.firstName,
-          last_name: billing.lastName,
+          last_name: lastName,
           email,
           phone: billing.phone,
           address: billing.address,

@@ -1,4 +1,5 @@
 import { SHIPS_IN } from "@/config";
+import { OrderByNote } from "@/components/site/OrderByNote";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useState, useCallback, useEffect } from "react";
 import { Minus, Plus, Truck, ShieldCheck, Sparkles, ChevronRight, ChevronLeft, ShoppingBag, ArrowRight, Ruler, Info, Palette } from "lucide-react";
@@ -358,6 +359,8 @@ function ProductPage() {
                   </p>
                 </div>
               )}
+
+              <OrderByNote className="mb-4" />
 
               {/* Action buttons */}
               <div className="grid grid-cols-2 gap-3 mb-6">

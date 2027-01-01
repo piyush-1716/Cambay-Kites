@@ -95,6 +95,13 @@ test("email is optional", async () => {
   assert.equal(written("orders", "POST").body[0].email, "");
 });
 
+test("a one-word name is accepted, no name is not", async () => {
+  const order = (b) => send("POST", "/api/orders/create", { billing: { ...billing, ...b }, items: [{ productId: 1, qty: 20 }] });
+  assert.equal((await order({ firstName: "Raj", lastName: "" })).status, 200);
+  assert.equal(written("orders", "POST").body[0].last_name, "");
+  assert.equal((await order({ firstName: " ", lastName: "Patel" })).status, 400);
+});
+
 test("tracking by phone never asks the database for personal details", async () => {
   assert.equal((await send("POST", "/api/orders/track", { phone: "98765" })).status, 400);
   assert.equal((await send("POST", "/api/orders/track", { phone: { like: "%" } })).status, 400);

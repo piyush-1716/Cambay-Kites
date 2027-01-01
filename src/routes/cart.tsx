@@ -8,6 +8,7 @@ import { AUTH_ENABLED } from "@/config/features";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { QtyPicks } from "@/components/site/PackNote";
 import { OrderProgress } from "@/components/site/OrderProgress";
+import { OrderByNote } from "@/components/site/OrderByNote";
 
 import { canonical, noindex } from "@/lib/seo";
 
@@ -88,6 +89,7 @@ function CartPage() {
             <aside className="border border-border rounded-xl p-4 sm:p-6 bg-card h-fit space-y-4">
               <h2 className="text-lg font-semibold">Cart Totals</h2>
               <OrderProgress />
+              <OrderByNote />
               <div className="flex justify-between text-sm"><span>{kites ? `Subtotal (${kites} kites)` : `Items (${count})`}</span><span>₹{subtotal.toLocaleString()}</span></div>
               <div className="flex justify-between text-sm">
                 <span>Delivery & packing</span>

@@ -224,3 +224,15 @@ test("admin options are checked, and the product price becomes the lowest one", 
     variants: [{ ...a, price: 450 }, { ...a, cord: "9 Cord" }], price: 400, old_price: null, min_wholesale_qty: null, step_price: null,
   });
 });
+
+test("only an admin can tick an order packed or couriered", async () => {
+  const { default: jwt } = await import("jsonwebtoken");
+  const admin = { Authorization: `Bearer ${jwt.sign({ sub: "me", app_metadata: { role: "admin" } }, "fake-jwt-secret")}` };
+  const tick = (body, headers) => send("PATCH", "/api/admin/orders/7/done", body, headers);
+  assert.equal((await tick({ step: "packed", done: true })).status, 401);
+  assert.equal((await tick({ step: "status", done: true }, admin)).status, 400);
+  assert.equal((await tick({ step: "packed", done: "yes" }, admin)).status, 400);
+  assert.equal(written("orders", "PATCH"), undefined);
+  assert.equal((await tick({ step: "couriered", done: false }, admin)).status, 200);
+  assert.deepEqual(written("orders", "PATCH").body, { couriered_at: null });
+});

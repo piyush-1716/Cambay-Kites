@@ -181,6 +181,18 @@ export async function setCourierCost(req, res, next) {
   } catch (e) { next(e); }
 }
 
+/** PATCH /api/admin/orders/:id/done { step: "packed" | "couriered", done } — the shop's private ticks; customers never see them. */
+export async function setOrderDone(req, res, next) {
+  try {
+    const { step, done } = req.body;
+    if (!["packed", "couriered"].includes(step) || typeof done !== "boolean") return res.status(400).json({ error: "step must be packed or couriered, done true or false" });
+    const at = done ? new Date().toISOString() : null;
+    const { error } = await supabase.from("orders").update({ [`${step}_at`]: at }).eq("id", req.params.id);
+    if (error) return fail(res, error);
+    res.json({ at });
+  } catch (e) { next(e); }
+}
+
 export async function setOrderStatus(req, res, next) {
   try {
     const { status } = req.body;

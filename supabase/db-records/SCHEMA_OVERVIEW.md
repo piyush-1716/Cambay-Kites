@@ -9,7 +9,7 @@ Most complete scripts: `../../sql queries/cambay_kites_setup.sql` and `../../sql
 | `products` | Catalogue | `slug`, `price`, `available`, `show_on_home` (false = off the home page only), `bestseller`; pack pricing: `min_wholesale_qty` (kites in price, min per design), `step_price` (per 5 extra kites); manja: `variants` (list of length, cord, price; `price` = the lowest); `box_qty`/`box_charge` dropped 2026-12-27 |
 | `store_settings` | One row (id = 1) edited in Admin → Settings | `delivery_charge` (flat, per order), `min_order_kites` (whole cart), `phone`, `whatsapp`, `email`, `address`; RLS on, backend-only; added 2026-12-27 |
 | `product_images` | Extra gallery images per product | |
-| `orders` | One row per order | billing fields, `subtotal/shipping/total`, `status`, `payment_*`; **`user_id` nullable → guest orders allowed**; `email` optional at checkout (saved as `''`); `phone` = 10 digits, used for order tracking |
+| `orders` | One row per order | billing fields, `subtotal/shipping/total`, `status`, `payment_*`; **`user_id` nullable → guest orders allowed**; `email` optional at checkout (saved as `''`); `phone` = 10 digits, used for order tracking; `packed_at`/`couriered_at` = the shop's private ticks, never sent to customers |
 | `order_items` | Line items | snapshot of title/price/qty/size; `admin_note` = shop's private note; `cost_min/cost_max` = private cost per piece at order time |
 | `product_costs` | Shop's private cost per kite/piece | backend only; `orders.courier_cost` = courier and packing paid |
 | `payment_attempts` | Each Razorpay attempt | linked to `orders` |

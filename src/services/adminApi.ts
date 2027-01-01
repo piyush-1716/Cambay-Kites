@@ -25,6 +25,8 @@ export type AdminOrder = {
   id: number; status: string; created_at: string; first_name: string; last_name: string; email: string; phone: string;
   address: string; city: string; state: string; pin: string; notes: string | null;
   subtotal: number; shipping: number; total: number; payment_method: string; courier_cost: number | null;
+  /** Private ticks for the shop; never sent to customers. */
+  packed_at: string | null; couriered_at: string | null;
   razorpay_payment_id: string | null; payment_error: string | null;
   /** `size` is the pack ("20 kites"); `products` is the product as it is now, null once deleted. */
   order_items: Array<{ id: number; title: string; qty: number; price: number; size: string | null; admin_note: string | null; cost_min: number | null; cost_max: number | null; products: { slug: string; image_url: string | null; kite_size: string | null; price: number; min_wholesale_qty: number | null; step_price: number | null } | null }>;
@@ -41,6 +43,7 @@ export const adminApi = {
   setOrderStatus: (id: number, status: string) => call<{ success: boolean }>(`/orders/${id}/status`, "PATCH", { status }),
   setItemNote: (id: number, note: string) => call<{ success: boolean }>(`/order-items/${id}/note`, "PATCH", { note }),
   setCourierCost: (id: number, cost: number | null) => call<{ success: boolean }>(`/orders/${id}/courier`, "PATCH", { cost }),
+  setOrderDone: (id: number, step: "packed" | "couriered", done: boolean) => call<{ at: string | null }>(`/orders/${id}/done`, "PATCH", { step, done }),
   reviews: () => call<AdminReview[]>("/reviews"),
   saveReview: (id: number | null, r: Record<string, unknown>) =>
     id ? call<{ review: AdminReview }>(`/reviews/${id}`, "PATCH", r) : call<{ review: AdminReview }>("/reviews", "POST", r),

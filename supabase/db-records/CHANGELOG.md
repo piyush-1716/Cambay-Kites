@@ -2,6 +2,12 @@
 
 Newest first. One entry per change. See [README.md](README.md) for the rules.
 
+## 2027-01-02 — Private packed / couriered ticks on orders
+- **Migration:** migrations/2027-01-02_order-packed-couriered.sql
+- **Why:** the owner tracks which orders are packed and handed to the courier, apart from the order status customers see.
+- **Changes:** `orders.packed_at` and `orders.couriered_at` (`timestamptz`, nullable). `orders` is backend-only, and the public order queries list their columns, so customers never get them. Run before deploying, or ticking fails.
+- **Applied:** yes (checked 2027-01-02: both columns exist)
+
 ## 2026-12-30 — Hide a product from the home page only
 - **Migration:** migrations/2026-12-30_show-on-home.sql
 - **Why:** the owner wants the home page to show unique products, without removing similar ones from the shop.

@@ -21,6 +21,32 @@ export const Route = createFileRoute("/admin")({
 });
 
 const ORDER_STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancelled"];
+const STATUS_COLORS: Record<string, string> = {
+  payment_pending: "bg-orange-100 text-orange-800 border-orange-300",
+  pending: "bg-yellow-100 text-yellow-800 border-yellow-300",
+  confirmed: "bg-blue-100 text-blue-800 border-blue-300",
+  shipped: "bg-purple-100 text-purple-800 border-purple-300",
+  delivered: "bg-green-100 text-green-800 border-green-300",
+  cancelled: "bg-red-100 text-red-800 border-red-300",
+  payment_failed: "bg-pink-100 text-pink-800 border-pink-300",
+  payment_cancelled: "bg-slate-100 text-slate-700 border-slate-300",
+};
+const StatusBadge = ({ status }: { status: string }) => <span className={`inline-block rounded-full border px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[status] ?? ""}`}>{status}</span>;
+// Your own work list, apart from the order status. Unpaid, failed and cancelled orders have nothing to pack.
+const toHandle = (o: AdminOrder) => !["payment_pending", "payment_failed", "payment_cancelled", "cancelled"].includes(o.status);
+const WORK = {
+  all: { label: "All", match: () => true },
+  pack: { label: "To pack", match: (o: AdminOrder) => toHandle(o) && !o.packed_at && !o.couriered_at },
+  courier: { label: "To courier", match: (o: AdminOrder) => toHandle(o) && !!o.packed_at && !o.couriered_at },
+  done: { label: "Couriered", match: (o: AdminOrder) => !!o.couriered_at },
+};
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+const Ticks = ({ o }: { o: AdminOrder }) => (
+  <div className="text-xs text-muted-foreground mt-1">
+    {o.packed_at && <div>✓ Packed {day(o.packed_at)}</div>}
+    {o.couriered_at && <div>✓ Couriered {day(o.couriered_at)}</div>}
+  </div>
+);
 const inr = (n: number) => `₹${Number(n).toLocaleString("en-IN")}`;
 // image_url is a storage path in the "products" bucket (or already a full URL).
 const imgUrl = (path?: string | null) =>
@@ -366,6 +392,7 @@ function Orders() {
   const [status, setStatus] = useState("");
   const [open, setOpen] = useState<AdminOrder | null>(null);
   const [shooting, setShooting] = useState(false);
+  const [work, setWork] = useState<keyof typeof WORK>("all");
   const popup = useRef<HTMLDivElement>(null);
 
   const load = useCallback(() => adminApi.orders(status).then(setRows).catch((e) => toast.error(errMsg(e))), [status]);
@@ -418,6 +445,37 @@ function Orders() {
   };
 
   const profit = open && orderProfit(open);
+  const visible = rows.filter(WORK[work].match);
+
+  // Step through the listed orders (newest first) without closing the popup.
+  const at = open ? visible.findIndex((o) => o.id === open.id) : -1;
+  const slideFrom = useRef("");
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const go = (step: 1 | -1) => {
+    const next = at < 0 ? undefined : visible[at + step];
+    if (next) show(next, step);
+  };
+  const show = (next: AdminOrder, step: 1 | -1) => {
+    (document.activeElement as HTMLElement | null)?.blur(); // saves a half-typed note or courier cost
+    slideFrom.current = step > 0 ? "animate-in fade-in slide-in-from-right-8" : "animate-in fade-in slide-in-from-left-8";
+    setOpen(next);
+    popup.current?.scrollTo(0, 0);
+    popup.current?.focus();
+  };
+
+  const tick = async (o: AdminOrder, step: "packed" | "couriered", done: boolean) => {
+    try {
+      const { at: when } = await adminApi.setOrderDone(o.id, step, done);
+      const ticked = (x: AdminOrder) => (x.id === o.id ? { ...x, [`${step}_at`]: when } : x);
+      setRows((r) => r.map(ticked));
+      setOpen((x) => x && ticked(x));
+      toast.success("Saved");
+      // Ticked off the list you are working through: go straight to the next one.
+      const next = visible[at + 1] ?? visible[at - 1];
+      if (!done || WORK[work].match(ticked(o))) return;
+      if (next) show(next, 1); else setOpen(null);
+    } catch (e) { toast.error(`Not saved: ${errMsg(e)}`); }
+  };
 
   return (
     <div className="space-y-4">
@@ -425,20 +483,23 @@ function Orders() {
         <option value="">All statuses</option>
         {["payment_pending", ...ORDER_STATUSES, "payment_failed", "payment_cancelled"].map((s) => <option key={s}>{s}</option>)}
       </select>
+      <div className="flex flex-wrap gap-2">
+        {(Object.keys(WORK) as (keyof typeof WORK)[]).map((k) => <Button key={k} size="sm" variant={work === k ? "default" : "outline"} aria-pressed={work === k} onClick={() => setWork(k)}>{WORK[k].label} ({rows.filter(WORK[k].match).length})</Button>)}
+      </div>
       <Table className={CARDS}>
         <TableHeader><TableRow><TableHead>#</TableHead><TableHead>Date</TableHead><TableHead>Customer</TableHead><TableHead>City</TableHead><TableHead>Items</TableHead><TableHead>Total</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
         <TableBody>
-          {rows.map((o) => {
+          {visible.map((o) => {
             const kites = kiteCount(o);
             return (
-            <TableRow key={o.id} className="cursor-pointer" onClick={() => setOpen(o)}>
+            <TableRow key={o.id} className="cursor-pointer" onClick={() => { slideFrom.current = ""; setOpen(o); }}>
               <TableCell data-label="Order">{o.id}</TableCell>
               <TableCell data-label="Date">{new Date(o.created_at).toLocaleString("en-IN")}</TableCell>
               <TableCell data-label="Customer">{o.first_name} {o.last_name}<div className="text-xs text-muted-foreground">{o.phone}</div></TableCell>
               <TableCell data-label="City">{o.city}<div className="text-xs text-muted-foreground">{o.state}</div></TableCell>
               <TableCell data-label="Items">{o.order_items.length} {o.order_items.length === 1 ? "item" : "items"}{kites > 0 && <div className="text-xs text-muted-foreground">{kites} kites</div>}</TableCell>
               <TableCell data-label="Total">{inr(o.total)}</TableCell>
-              <TableCell data-label="Status">{o.status}</TableCell>
+              <TableCell data-label="Status"><StatusBadge status={o.status} /><Ticks o={o} /></TableCell>
             </TableRow>
             );
           })}
@@ -447,13 +508,17 @@ function Orders() {
 
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
         {/* Focus the popup, not the first note box, so phones don't open the keyboard. */}
-        <DialogContent ref={popup} className="sm:max-w-2xl max-h-[90vh] overflow-y-auto outline-none" onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }} onEscapeKeyDown={() => (document.activeElement as HTMLElement | null)?.blur()}>
+        <DialogContent ref={popup} className="sm:max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden outline-none" onTouchStart={(e) => { touch.current = e.touches.length === 1 && !(e.target as HTMLElement).closest("input") ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }} onTouchEnd={(e) => { if (!touch.current) return; const dx = e.changedTouches[0].clientX - touch.current.x; const dy = e.changedTouches[0].clientY - touch.current.y; touch.current = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1); }} onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }} onEscapeKeyDown={() => (document.activeElement as HTMLElement | null)?.blur()}>
           <DialogHeader><DialogTitle>Order #{open?.id}</DialogTitle></DialogHeader>
           {open && (
-            <div className="space-y-3 text-sm">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-muted-foreground">Placed {new Date(open.created_at).toLocaleString("en-IN")} · {open.status}</p>
-                <Button data-no-shot size="sm" variant="outline" disabled={shooting} onClick={() => saveScreenshot(open.id)}>{shooting ? "Saving…" : "Save screenshot"}</Button>
+            <div key={open.id} className={`space-y-3 text-sm ${slideFrom.current}`}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-muted-foreground">Placed {new Date(open.created_at).toLocaleString("en-IN")} · <StatusBadge status={open.status} /></p>
+                <div data-no-shot className="flex gap-2">
+                  <Button size="sm" variant="outline" aria-label="Previous order" disabled={at <= 0} onClick={() => go(-1)}>‹ Prev</Button>
+                  <Button size="sm" variant="outline" aria-label="Next order" disabled={at < 0 || at >= visible.length - 1} onClick={() => go(1)}>Next ›</Button>
+                  <Button size="sm" variant="outline" disabled={shooting} onClick={() => saveScreenshot(open.id)}>{shooting ? "Saving…" : "Save screenshot"}</Button>
+                </div>
               </div>
               <p><b>{open.first_name} {open.last_name}</b><br />{[open.phone, open.email].filter(Boolean).join(" · ")}<br />{open.address}, {open.city}, {open.state} {open.pin}</p>
               {open.notes && <p>Notes: {open.notes}</p>}
@@ -493,6 +558,12 @@ function Orders() {
               <p className="break-words">{open.razorpay_payment_id ? `Payment ID: ${open.razorpay_payment_id}` : `No payment recorded${open.payment_error ? `: ${open.payment_error}` : ""}`}</p>
               {/* Left out of the screenshot: your costs and profit are private. */}
               <div id="order-costs" data-no-shot className="border rounded-md p-2 space-y-2">
+                <div className="flex flex-wrap gap-2">
+                  {(["packed", "couriered"] as const).map((step) => {
+                    const when = open[`${step}_at`];
+                    return <Button key={step} size="sm" variant={when ? "default" : "outline"} aria-pressed={!!when} className="capitalize" onClick={() => tick(open, step, !when)}>{when ? `✓ ${step} ${day(when)}` : `Mark ${step}`}</Button>;
+                  })}
+                </div>
                 <Label htmlFor="courier">Courier & packing you paid (₹, optional)</Label>
                 <Input
                   id="courier"
@@ -514,7 +585,7 @@ function Orders() {
                 )}
               </div>
               <div className="flex flex-wrap gap-2">
-                {ORDER_STATUSES.map((s) => <Button key={s} size="sm" variant={open.status === s ? "default" : "outline"} onClick={() => change(open, s)}>{s}</Button>)}
+                {ORDER_STATUSES.map((s) => <Button key={s} size="sm" variant="outline" aria-pressed={open.status === s} className={open.status === s ? `${STATUS_COLORS[s]} font-semibold ring-2 ring-current` : ""} onClick={() => change(open, s)}>{s}</Button>)}
               </div>
             </div>
           )}

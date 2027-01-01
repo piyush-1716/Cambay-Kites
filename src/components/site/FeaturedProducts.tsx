@@ -187,7 +187,7 @@ const SHELVES = [
   },
   {
     title: "Manja & dor",
-    desc: "Pure cotton threads with rice & glass coating",
+    desc: "Pure cotton threads in a choice of lengths and cords",
     slug: "manja-threads",
     linkText: "View all thread →",
     match: (p: Product) => p.categorySlug === "manja-threads" || !!p.manja_cord,

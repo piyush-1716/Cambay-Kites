@@ -41,7 +41,7 @@ export function OurStory() {
             </p>
 
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
-              Our manja partners in Bareilly and Surat follow the same dedication — using pure 6, 9, and 12-cord cotton threads seasoned with organic starches and diamond glass powder for devastating cutting sharpness without the lethal hazards of Chinese plastic nylon.
+              Our manja partners in Bareilly and Surat follow the same dedication — using pure 6, 9, and 12-cord cotton threads seasoned with organic starches, with no Chinese plastic nylon.
             </p>
 
             <div className="grid grid-cols-2 gap-3 mb-6 text-xs font-semibold text-[#2B1B17]">

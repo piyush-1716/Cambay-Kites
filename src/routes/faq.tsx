@@ -12,7 +12,7 @@ const faqs = [
   },
   {
     q: "What cord strength of Manja should I purchase?",
-    a: "For beginners and family terrace flying, 6-cord cotton is ideal and safe. For competitive flyers and breezy rooftops, 9-cord or 12-cord Bareilly/Surati thread provides ideal cutting power and wind control.",
+    a: "For beginners and family terrace flying, 6-cord cotton is a good start. For experienced flyers and breezy rooftops, 9-cord or 12-cord Bareilly/Surati thread gives more strength and wind control.",
   },
   {
     q: "How early should I place an order for Makar Sankranti / Uttarayan?",

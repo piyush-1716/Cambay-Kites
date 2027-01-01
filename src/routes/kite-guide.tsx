@@ -12,7 +12,7 @@ export const Route = createFileRoute("/kite-guide")({
       {
         name: "description",
         content:
-          "Complete guide to choosing Indian fighter kites (Addhi, Pauni), cord thread strengths (6, 9, 12, 16 cord manja), firkis and essential flying safety tips.",
+          "Complete guide to choosing Indian kites (Addhi, Pauni), cord thread strengths (6, 9, 12, 16 cord manja), firkis and essential flying safety tips.",
       },
       ...og({
         title: "Kite & Manja Buying Guide — Khambhati Kites",
@@ -39,7 +39,7 @@ const kiteTypes = [
     name: "Pauni Patang",
     size: "Approx 22 × 22 inches",
     idealWind: "Moderate to High Wind",
-    desc: "3/4 size fighter kite with a heavier backbone. Provides extreme pulling torque for long-distance cutting duels.",
+    desc: "3/4 size kite with a heavier backbone. Provides extreme pulling torque for long-distance flying.",
   },
   {
     name: "Bana & Cheel",
@@ -57,9 +57,9 @@ const kiteTypes = [
 
 const cordGuide = [
   { cords: "6-Cord Cotton Manja", bestFor: "Casual & Family Flying", skill: "Beginner", stretch: "Moderate", strength: "Light" },
-  { cords: "9-Cord Surati Manja", bestFor: "Street & Terrace Battles", skill: "Intermediate", stretch: "Low", strength: "High" },
-  { cords: "12-Cord Bareilly Manja", bestFor: "Long-Range Competitive Cutting", skill: "Advanced", stretch: "Very Low", strength: "Very High" },
-  { cords: "16-Cord Championship", bestFor: "Heavy Wind & Tournament Duels", skill: "Expert", stretch: "Zero", strength: "Maximum" },
+  { cords: "9-Cord Surati Manja", bestFor: "Street & Terrace Flying", skill: "Intermediate", stretch: "Low", strength: "High" },
+  { cords: "12-Cord Bareilly Manja", bestFor: "Long-Range Flying", skill: "Advanced", stretch: "Very Low", strength: "Very High" },
+  { cords: "16-Cord Championship", bestFor: "Heavy Wind Flying", skill: "Expert", stretch: "Zero", strength: "Maximum" },
 ];
 
 function KiteGuidePage() {
@@ -126,7 +126,7 @@ function KiteGuidePage() {
                   <th className="p-4">Thread Grade</th>
                   <th className="p-4">Best For</th>
                   <th className="p-4">Recommended Skill</th>
-                  <th className="p-4">Cutting Power</th>
+                  <th className="p-4">Strength</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-muted-foreground">
@@ -165,7 +165,7 @@ function KiteGuidePage() {
             </div>
             <div className="flex items-start gap-3">
               <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-              <span>Ensure roof parapet walls are high enough before engaging in fast backward steps during dogfights.</span>
+              <span>Ensure roof parapet walls are high enough before engaging in fast backward steps while flying.</span>
             </div>
             <div className="flex items-start gap-3">
               <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />

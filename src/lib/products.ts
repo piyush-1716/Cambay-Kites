@@ -113,7 +113,7 @@ export const FALLBACK_CATEGORIES: Category[] = [
     img: "/images/homepage/bareilly-manja-9cord.jpg",
     available: true,
     home: true,
-    description: "Tournament grade 9 cord manja with high cutting sharpness.",
+    description: "9 cord cotton manja for regular terrace flying.",
   },
   {
     id: 3,
@@ -122,7 +122,7 @@ export const FALLBACK_CATEGORIES: Category[] = [
     img: "/images/homepage/silk-velvet-16cord.jpg",
     available: true,
     home: true,
-    description: "Heavy duty 12 cord manja for tournament combat and large kites.",
+    description: "Heavy duty 12 cord manja for large kites.",
   },
   {
     id: 4,
@@ -140,7 +140,7 @@ export const FALLBACK_CATEGORIES: Category[] = [
     img: "/images/homepage/bareilly-manja-9cord.jpg",
     available: true,
     home: true,
-    description: "Heritage Gujarat formula glass and starch coated cotton dor.",
+    description: "Traditional Gujarat cotton dor.",
   },
   {
     id: 6,
@@ -158,7 +158,7 @@ export const FALLBACK_CATEGORIES: Category[] = [
     img: "https://hdzresjxhnakbzcmzqbr.supabase.co/storage/v1/object/public/products/kite-384e1fe0.jpg",
     available: true,
     home: true,
-    description: "Handcrafted Half-Sheet Gujarati combat kites.",
+    description: "Handcrafted Half-Sheet Gujarati kites.",
   },
   {
     id: 8,

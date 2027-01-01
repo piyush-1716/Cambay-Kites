@@ -8,6 +8,7 @@ import { kiteSizeLabel } from "@/lib/products";
 import { adminApi, productImages, type AdminProduct, type AdminOrder, type AdminReview } from "@/services/adminApi";
 import { fetchAllCategories, fetchSettings, type ApiCategory, type ApiSettings } from "@/services/api";
 import { Arrange } from "@/components/admin/Arrange";
+import { BulkPrice } from "@/components/admin/BulkPrice";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -225,6 +226,7 @@ function Products() {
   const [deleting, setDeleting] = useState<AdminProduct | null>(null);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const [bulk, setBulk] = useState(false);
 
   const load = useCallback(() => adminApi.products().then(setRows).catch((e) => toast.error(errMsg(e))), []);
   useEffect(() => { load(); fetchAllCategories().then((r) => r.data && setCats(r.data)); }, [load]);
@@ -283,7 +285,8 @@ function Products() {
     <div className="space-y-4">
       <div className="flex gap-2">
         <Input placeholder="Search products…" value={q} onChange={(e) => setQ(e.target.value)} className="max-w-xs" />
-        <Button className="ml-auto" onClick={() => edit()}>+ Add product</Button>
+        <Button className="ml-auto" variant="outline" onClick={() => setBulk(true)}>Bulk price</Button>
+        <Button onClick={() => edit()}>+ Add product</Button>
       </div>
       <Table className={CARDS}>
         <TableHeader><TableRow><TableHead>Images</TableHead><TableHead>Title</TableHead><TableHead>Description</TableHead><TableHead>Category</TableHead><TableHead>Kite size</TableHead><TableHead>Min kites</TableHead><TableHead>Price</TableHead><TableHead>Extra 5 kites</TableHead><TableHead>Your cost / kite</TableHead><TableHead>Visible</TableHead><TableHead>Home page</TableHead><TableHead /></TableRow></TableHeader>
@@ -315,6 +318,8 @@ function Products() {
           ))}
         </TableBody>
       </Table>
+
+      {bulk && <BulkPrice products={rows} onSaved={load} onClose={() => setBulk(false)} />}
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">

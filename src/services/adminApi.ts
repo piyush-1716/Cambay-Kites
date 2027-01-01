@@ -38,6 +38,9 @@ export const adminApi = {
   products: () => call<AdminProduct[]>("/products"),
   saveProduct: (id: number | null, p: Record<string, unknown>) =>
     id ? call<AdminProduct>(`/products/${id}`, "PATCH", p) : call<AdminProduct>("/products", "POST", p),
+  /** One price for many kites of the same pack size (`moq` null: sold per piece). */
+  savePrices: (body: { ids: number[]; moq: number | null; price?: number; step_price?: number; old_price?: number | null }) =>
+    call<{ updated: number }>("/products/prices", "PATCH", body),
   /** `ids` get positions 1, 2, 3…; `unpin` go back to newest-first. */
   saveOrder: (ids: number[], unpin: number[]) => call<{ success: boolean }>("/products/order", "PUT", { ids, unpin }),
   deleteProduct: (id: number) => call<{ success: boolean }>(`/products/${id}`, "DELETE"),

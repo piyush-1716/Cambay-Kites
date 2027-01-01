@@ -140,6 +140,32 @@ export async function setProductOrder(req, res, next) {
   } catch (e) { next(e); }
 }
 
+/**
+ * PATCH /api/admin/products/prices { ids, moq, price?, step_price?, old_price? } — one price for many kites.
+ * `moq` is the pack size those prices are for (null: sold per piece), so a price never lands on another pack size.
+ * Writes products only: orders keep their own copy of what was charged.
+ */
+export async function setBulkPrices(req, res, next) {
+  try {
+    const { ids, moq } = req.body ?? {};
+    const data = {};
+    for (const k of ["price", "step_price", "old_price"]) if (req.body?.[k] !== undefined) data[k] = req.body[k];
+    const idsOk = Array.isArray(ids) && ids.length > 0 && ids.length <= 500 && ids.every(Number.isInteger) && new Set(ids).size === ids.length;
+    const moqOk = moq === null || (Number.isInteger(moq) && moq > 0);
+    // null only removes a struck-through price.
+    const pricesOk = Object.entries(data).every(([k, v]) => (k === "old_price" && v === null) || (typeof v === "number" && v > 0 && v < 1e6));
+    if (!idsOk || !moqOk || !Object.keys(data).length || !pricesOk || (moq === null && data.step_price !== undefined)) {
+      return res.status(400).json({ error: "Pick kites and enter prices above 0" });
+    }
+    // One statement, so the group changes together or not at all. Manja has its own price table.
+    let query = supabase.from("products").update(data).in("id", ids).is("variants", null);
+    query = moq === null ? query.or("min_wholesale_qty.is.null,step_price.is.null") : query.eq("min_wholesale_qty", moq).not("step_price", "is", null);
+    const { data: rows, error } = await query.select("id");
+    if (error) return fail(res, error);
+    res.json({ updated: rows.length });
+  } catch (e) { next(e); }
+}
+
 export async function deleteProduct(req, res, next) {
   try {
     // order_items.product_id is ON DELETE SET NULL, so past orders keep their title/price snapshot.

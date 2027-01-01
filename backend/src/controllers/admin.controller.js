@@ -13,7 +13,7 @@ const ORDER_STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancell
 const PRODUCT_FIELDS = [
   "title", "slug", "description", "price", "old_price", "image_url", "category_id",
   "available", "show_on_home", "bestseller", "kite_size", "kite_type", "manja_cord", "is_combo", "min_wholesale_qty",
-  "step_price", "variants",
+  "step_price", "variants", "position",
 ];
 
 const slugify = (s) => s.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-");
@@ -42,6 +42,7 @@ function pickProduct(body, { partial }) {
     out.slug = out.slug || slugify(out.title);
   }
   if (out.price !== undefined && !(Number(out.price) >= 0)) return { error: "price must be a number >= 0" };
+  if (out.position != null && !(Number.isInteger(out.position) && out.position > 0 && out.position < 10000)) return { error: "Position must be a whole number from 1 to 9999" };
   // Sizes are always inches: store "27", not "27 inch".
   if (typeof out.kite_size === "string") out.kite_size = out.kite_size.trim().replace(/\s*(inch(es)?|in|"|″)\.?$/i, "") || null;
   return { data: out };
@@ -121,6 +122,21 @@ export async function updateProduct(req, res, next) {
     const costError = await saveCost(req.params.id, cost);
     if (costError) return fail(res, costError);
     res.json(row);
+  } catch (e) { next(e); }
+}
+
+/** PUT /api/admin/products/order { ids, unpin } — ids get positions 1, 2, 3…; unpin are cleared. */
+export async function setProductOrder(req, res, next) {
+  try {
+    const { ids, unpin = [] } = req.body ?? {};
+    const all = Array.isArray(ids) && Array.isArray(unpin) ? [...ids, ...unpin] : [];
+    if (!all.length || all.length > 1000 || !all.every(Number.isInteger) || new Set(all).size !== all.length) {
+      return res.status(400).json({ error: "ids and unpin must be lists of different product ids" });
+    }
+    const results = await Promise.all(all.map((id, i) => supabase.from("products").update({ position: i < ids.length ? i + 1 : null }).eq("id", id)));
+    const failed = results.find((r) => r.error);
+    if (failed) return fail(res, failed.error);
+    res.json({ success: true });
   } catch (e) { next(e); }
 }
 

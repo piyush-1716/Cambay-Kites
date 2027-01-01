@@ -96,6 +96,10 @@ function normaliseCategory(row) {
 
 // ─── Products ─────────────────────────────────────────────────────────────────
 
+/** Admin's position number first (1 = top), the rest keep the query's newest-first order. */
+// Sorted here, not in the query, so the shop still loads if the column hasn't been added yet.
+const byPosition = (a, b) => (a.position ?? Infinity) - (b.position ?? Infinity) || 0;
+
 /** GET /api/products — all available products */
 export async function getProducts(req, res, next) {
   try {
@@ -112,7 +116,7 @@ export async function getProducts(req, res, next) {
       return res.status(500).json({ error: error.message });
     }
 
-    const products = (data ?? []).map(normaliseProduct);
+    const products = (data ?? []).sort(byPosition).map(normaliseProduct);
     console.log(`[products] Returning ${products.length} products`);
     res.json(products);
   } catch (err) {
@@ -270,7 +274,7 @@ export async function getProductsByCategory(req, res, next) {
       return res.status(500).json({ error: error.message });
     }
 
-    const products = (data ?? []).map(normaliseProduct);
+    const products = (data ?? []).sort(byPosition).map(normaliseProduct);
     console.log(`[products] Category "${categorySlug}" has ${products.length} products`);
     res.json(products);
   } catch (err) {

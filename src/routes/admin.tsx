@@ -7,6 +7,7 @@ import { hasOptions, PACK_STEP, perKite, isPack, linePrice, orderProfit, PAYMENT
 import { kiteSizeLabel } from "@/lib/products";
 import { adminApi, productImages, type AdminProduct, type AdminOrder, type AdminReview } from "@/services/adminApi";
 import { fetchAllCategories, fetchSettings, type ApiCategory, type ApiSettings } from "@/services/api";
+import { Arrange } from "@/components/admin/Arrange";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -74,10 +75,16 @@ const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Something went
 // UX gate only — the backend re-checks the admin role on every request.
 const isAdmin = (s: Session | null) => s?.user.app_metadata?.role === "admin";
 
+const TABS = ["products", "arrange", "orders", "reviews", "settings"] as const;
+type Tab = (typeof TABS)[number];
+// The open page is kept in the address (/admin#orders), so a refresh stays on it.
+const tabFromAddress = (): Tab => TABS.find((t) => `#${t}` === globalThis.location?.hash) ?? "products";
+
 function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
-  const [tab, setTab] = useState<"products" | "orders" | "reviews" | "settings">("products");
+  const [tab, setTab] = useState<Tab>(tabFromAddress);
+  const open = (t: Tab) => { setTab(t); window.history.replaceState(window.history.state, "", `#${t}`); };
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
@@ -93,13 +100,13 @@ function AdminPage() {
       <header className="border-b px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="font-semibold">Khambhati Kites Admin</h1>
         <nav className="flex gap-4 max-sm:order-last max-sm:w-full max-sm:justify-between max-sm:gap-1">
-          {(["products", "orders", "reviews", "settings"] as const).map((t) => (
-            <Button key={t} size="sm" variant={tab === t ? "default" : "ghost"} onClick={() => setTab(t)} className="capitalize">{t}</Button>
+          {TABS.map((t) => (
+            <Button key={t} size="sm" variant={tab === t ? "default" : "ghost"} onClick={() => open(t)} className="capitalize max-sm:flex-1 max-sm:px-0 max-sm:text-xs">{t}</Button>
           ))}
         </nav>
         <Button size="sm" variant="outline" className="ml-auto" onClick={() => supabase.auth.signOut()}>Sign out</Button>
       </header>
-      <main className="max-w-7xl mx-auto p-4">{tab === "products" ? <Products /> : tab === "orders" ? <Orders /> : tab === "reviews" ? <Reviews /> : <Settings />}</main>
+      <main className="max-w-7xl mx-auto p-4">{tab === "products" ? <Products /> : tab === "arrange" ? <Arrange /> : tab === "orders" ? <Orders /> : tab === "reviews" ? <Reviews /> : <Settings />}</main>
     </div>
   );
 }

@@ -236,3 +236,31 @@ test("only an admin can tick an order packed or couriered", async () => {
   assert.equal((await tick({ step: "couriered", done: false }, admin)).status, 200);
   assert.deepEqual(written("orders", "PATCH").body, { couriered_at: null });
 });
+
+test("position numbers come first, the rest keep their order; only whole numbers are saved", async () => {
+  const [cheap, manja] = PRODUCTS;
+  manja.position = 1;
+  try {
+    const res = await realFetch(base + "/api/products");
+    assert.deepEqual((await res.json()).map((p) => p.id), [manja.id, cheap.id]);
+  } finally { delete manja.position; }
+  const { default: jwt } = await import("jsonwebtoken");
+  const admin = { Authorization: `Bearer ${jwt.sign({ sub: "me", app_metadata: { role: "admin" } }, "fake-jwt-secret")}` };
+  const save = (position) => send("PATCH", "/api/admin/products/2", { position }, admin);
+  for (const bad of [0, -1, 1.5, "2", 10000]) assert.equal((await save(bad)).status, 400);
+  assert.equal(written("products", "PATCH"), undefined);
+  assert.equal((await save(null)).status, 200);
+  assert.deepEqual(written("products", "PATCH").body, { position: null });
+});
+
+test("only an admin can save the product order; picks are numbered and removed ones cleared", async () => {
+  const { default: jwt } = await import("jsonwebtoken");
+  const admin = { Authorization: `Bearer ${jwt.sign({ sub: "me", app_metadata: { role: "admin" } }, "fake-jwt-secret")}` };
+  const save = (body, headers = admin) => send("PUT", "/api/admin/products/order", body, headers);
+  assert.equal((await save({ ids: [2, 1] }, {})).status, 401);
+  for (const bad of [{}, { ids: [] }, { ids: ["2"] }, { ids: [2, 2] }, { ids: [2], unpin: [2] }, { ids: "2" }]) assert.equal((await save(bad)).status, 400);
+  assert.equal(written("products", "PATCH"), undefined);
+  assert.equal((await save({ ids: [2, 1], unpin: [3] })).status, 200);
+  const saved = calls.filter((c) => c.method === "PATCH").map((c) => [c.query.get("id"), c.body.position]).sort();
+  assert.deepEqual(saved, [["eq.1", 2], ["eq.2", 1], ["eq.3", null]]);
+});

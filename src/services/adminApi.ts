@@ -38,6 +38,8 @@ export const adminApi = {
   products: () => call<AdminProduct[]>("/products"),
   saveProduct: (id: number | null, p: Record<string, unknown>) =>
     id ? call<AdminProduct>(`/products/${id}`, "PATCH", p) : call<AdminProduct>("/products", "POST", p),
+  /** `ids` get positions 1, 2, 3…; `unpin` go back to newest-first. */
+  saveOrder: (ids: number[], unpin: number[]) => call<{ success: boolean }>("/products/order", "PUT", { ids, unpin }),
   deleteProduct: (id: number) => call<{ success: boolean }>(`/products/${id}`, "DELETE"),
   orders: (status = "") => call<AdminOrder[]>(`/orders${status ? `?status=${status}` : ""}`),
   setOrderStatus: (id: number, status: string) => call<{ success: boolean }>(`/orders/${id}/status`, "PATCH", { status }),

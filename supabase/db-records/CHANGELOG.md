@@ -2,6 +2,12 @@
 
 Newest first. One entry per change. See [README.md](README.md) for the rules.
 
+## 2027-01-02 — Product position (manual order)
+- **Migration:** migrations/2027-01-02_product-position.sql
+- **Why:** the owner picks which products show first on the home and category pages.
+- **Changes:** `products.position` (`int`, nullable, > 0). Numbered products show first (1 = top), the rest newest first. Run before deploying, or saving a position fails.
+- **Applied:** yes (2027-01-02, per owner)
+
 ## 2027-01-02 — Private packed / couriered ticks on orders
 - **Migration:** migrations/2027-01-02_order-packed-couriered.sql
 - **Why:** the owner tracks which orders are packed and handed to the courier, apart from the order status customers see.

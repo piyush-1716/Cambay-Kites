@@ -79,6 +79,7 @@ export type ApiProduct = {
   category_id: number | null;
   available: boolean;
   show_on_home?: boolean; // false = off the home page only
+  position?: number | null; // 1 = shown first; null = newest first, after the numbered ones
   bestseller: boolean;
   gallery: string[];
   categorySlug?: string;

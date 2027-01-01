@@ -177,7 +177,7 @@ function ProductCard({ p }: { p: Product }) {
 }
 
 // shortcut: every matching product ticked "Home page" in Admin is shown on its shelf; add a cap here if the catalogue grows to dozens per category.
-const SHELVES = [
+export const SHELVES = [
   {
     title: "Kites · પતંગ",
     desc: "Handmade in Khambhat · Mix any designs in one order",
